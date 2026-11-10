@@ -1,3 +1,7 @@
+/**
+ * Présence Discord (Rich Presence) : état « au menu » ou « en jeu » avec
+ * la version et le pseudo. Silencieux si Discord n'est pas lancé.
+ */
 import { Client } from 'discord-rpc';
 import pino from 'pino';
 

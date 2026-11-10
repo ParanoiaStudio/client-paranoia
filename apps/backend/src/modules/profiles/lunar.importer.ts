@@ -1,3 +1,6 @@
+/**
+ * Import d'un pack Lunar : retrouve les mods par empreinte sur Modrinth et les télécharge.
+ */
 import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
@@ -7,7 +10,7 @@ import { instanceDir } from "../launcher/paths.js";
 async function resolveModrinthHash(hash: string): Promise<string | null> {
 	try {
 		const res = await fetch(`https://api.modrinth.com/v2/version_file/${hash}?algorithm=sha1`);
-		if (!res.ok) return null; // Ignore silencieusement les 404 (mods Lunar internes)
+		if (!res.ok) return null;
 		const data = await res.json();
 		return data.files?.[0]?.url || null;
 	} catch (e) {

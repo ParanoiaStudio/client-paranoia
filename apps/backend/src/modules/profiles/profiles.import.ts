@@ -1,4 +1,7 @@
-// apps/backend/src/modules/profiles/profiles.importer.ts
+/**
+ * Import de profils depuis des chemins locaux (glisser-déposer) : choisit
+ * le bon importeur selon le type de fichier.
+ */
 import fs from "node:fs";
 import path from "node:path";
 import { createProfile } from "./profiles.store.js";
@@ -38,7 +41,6 @@ export async function importProfilesFromPaths(paths: string[]) {
 				logger.warn({ filePath }, `[Import] ${warning}`);
 			}
 		} else if (fs.statSync(filePath).isDirectory()) {
-            // Lunar/Dawn
 			createProfile({
 				name: path.basename(filePath),
 				minecraftVersion: "1.20.4",

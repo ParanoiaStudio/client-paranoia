@@ -1,3 +1,7 @@
+/**
+ * Import d'un .mrpack : lit l'index, télécharge les fichiers listés et
+ * copie les surcharges en refusant les chemins qui sortent de l'instance.
+ */
 import { existsSync, mkdirSync, createWriteStream, writeFileSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import AdmZip from "adm-zip";
@@ -8,10 +12,6 @@ import { ensureFabricApi } from "../launcher/fabricApi.js";
 import { pipeline } from "node:stream/promises";
 import { logger } from "../../logger.js";
 
-/**
- * Joint sans sortir de l'instance: un .mrpack vient d'internet, et un chemin
- * comme « ../../x » ecrirait hors du dossier (zip-slip).
- */
 function insideInstance(root: string, relative: string): string | null {
   const base = resolve(root);
   const target = resolve(base, relative);
@@ -41,7 +41,6 @@ export async function importMrPack(archivePath: string) {
   const fabricVersion = indexData.dependencies?.["fabric-loader"];
   const profileType = fabricVersion ? "fabric" : "vanilla";
   
-  // Create profile
   const profile = createProfile({
     name: indexData.name || "Import Modrinth",
     minecraftVersion: minecraftVersion,
@@ -54,12 +53,11 @@ export async function importMrPack(archivePath: string) {
   await ensureInstanceLayout(profile.id);
   const instDir = instanceDir(profile.id);
 
-  // Download files
   if (Array.isArray(indexData.files)) {
     for (const file of indexData.files) {
       if (file.downloads && file.downloads.length > 0) {
         const url = file.downloads[0];
-        const targetPath = insideInstance(instDir, file.path); // e.g. "mods/sodium.jar"
+        const targetPath = insideInstance(instDir, file.path);
         if (!targetPath) {
           logger.warn(`Chemin suspect ignore dans le mrpack: ${file.path}`);
           continue;
@@ -86,7 +84,6 @@ export async function importMrPack(archivePath: string) {
     }
   }
 
-  // Extract overrides
   const overridesPrefix = "overrides/";
   for (const entry of zipEntries) {
     if (entry.entryName.startsWith(overridesPrefix) && !entry.isDirectory) {
@@ -102,16 +99,11 @@ export async function importMrPack(archivePath: string) {
         mkdirSync(targetDir, { recursive: true });
       }
 
-      // Ecrit avant de rendre la main: la creation du profil promettait une
-      // instance complete alors que ses fichiers de config s'ecrivaient encore.
       writeFileSync(targetPath, entry.getData());
     }
   }
 
-  // Extract Lunar/Custom standard zips (if no overrides folder but just root)
-  // But wait, this is strictly mrpack!
 
-  // Ensure Fabric API is ready
   void ensureFabricApi(instDir, minecraftVersion, () => {}).catch(e => console.warn(e));
 
   return profile;

@@ -1,25 +1,19 @@
+/**
+ * Lecture et import des touches depuis un `options.txt` d'une autre
+ * instance, en gérant les deux formats de noms (ancien et moderne).
+ */
 import fs from "node:fs";
 import path from "node:path";
 
-/** Taille maximale lue: un options.txt reel fait quelques Ko. */
 const MAX_OPTIONS_BYTES = 1024 * 1024;
 
 export interface KeybindImportResult {
-	/** Touches ecrites dans l'instance cible. */
 	applied: number;
-	/** Touches deja identiques, laissees telles quelles. */
 	unchanged: number;
 }
 
 export class KeybindImportError extends Error {}
 
-/**
- * Lit les touches d'un options.txt.
- *
- * <p>Seules les lignes {@code key_*} comptent: copier tout le fichier
- * ecraserait aussi la langue, le son et les graphismes que le joueur a
- * regles pour cette instance-ci.
- */
 export function readKeybinds(optionsPath: string): Map<string, string> {
 	const stat = fs.statSync(optionsPath);
 	if (!stat.isFile() || stat.size > MAX_OPTIONS_BYTES) {
@@ -27,7 +21,6 @@ export function readKeybinds(optionsPath: string): Map<string, string> {
 	}
 
 	const keys = new Map<string, string>();
-	// \r?\n: un options.txt venu de Windows est en CRLF.
 	for (const line of fs.readFileSync(optionsPath, "utf-8").split(/\r?\n/)) {
 		const separator = line.indexOf(":");
 		if (separator <= 0) continue;
@@ -40,14 +33,6 @@ export function readKeybinds(optionsPath: string): Map<string, string> {
 	return keys;
 }
 
-/**
- * Deux ecritures incompatibles des touches.
- *
- * <p>Avant la 1.13 une touche s'ecrit en code numerique ({@code key_key.forward:17}),
- * ensuite en nom ({@code key_key.forward:key.keyboard.w}). Copier l'une dans
- * l'autre donnerait des touches que le jeu ne sait pas lire, et il les
- * remplacerait par ses valeurs par defaut sans rien dire.
- */
 function styleOf(keys: Map<string, string>): "legacy" | "modern" | null {
 	for (const value of keys.values()) {
 		if (/^-?\d+$/.test(value)) return "legacy";
@@ -68,7 +53,6 @@ function setOption(content: string, key: string, value: string): string {
 	return separated + line + "\n";
 }
 
-/** Copie les touches de {@code sourceOptionsPath} dans l'options.txt de {@code gameDir}. */
 export function importKeybinds(gameDir: string, sourceOptionsPath: string): KeybindImportResult {
 	if (path.basename(sourceOptionsPath) !== "options.txt" || !fs.existsSync(sourceOptionsPath)) {
 		throw new KeybindImportError("options.txt introuvable pour l'instance source.");

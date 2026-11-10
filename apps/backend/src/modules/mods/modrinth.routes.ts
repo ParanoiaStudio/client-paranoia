@@ -1,3 +1,7 @@
+/**
+ * Routes /v1/mods : recherche, fiche projet, versions, installation d'un
+ * mod ou d'un modpack et liste des contenus installés.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { exportProfile } from "../profiles/profiles.store.js";
@@ -86,7 +90,6 @@ const modpackSchema = z.object({
   name: z.string().min(1).max(80).optional(),
 });
 
-/** Cree une instance a partir d'un modpack du catalogue. */
 modsRouter.post("/modpacks/install", async (req, res, next) => {
   try {
     const { profile, warnings } = await installModpack(modpackSchema.parse(req.body));

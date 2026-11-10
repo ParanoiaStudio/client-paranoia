@@ -1,16 +1,7 @@
-// Eprouve le reglage de Sodium sur de vrais fichiers.
-//
-// Le risque ici n'est pas de rater un gain, c'est d'abimer la configuration d'un
-// joueur: ce module ecrit dans un fichier que Sodium relira, et qui contient
-// aussi tout ce que le joueur y a regle lui-meme. Une ecriture maladroite ne se
-// verrait pas dans la CI et se verrait tres bien en jeu.
-//
-// Le gabarit ci-dessous n'est pas invente: c'est la forme lue dans le jar par la
-// sonde de build-mod.yml -- sections quality / performance / advanced / debug /
-// notifications, cles en camelCase. C'est tout l'interet d'etre passe par la
-// sonde plutot que par un guide en ligne, qui les ecrit en snake_case.
-//
-// Usage: pnpm exec tsx scripts/test-sodium-preset.ts
+/**
+ * Test : préréglage Sodium (fichier de configuration JSON) fusionné sans
+ * écraser les réglages existants de l'utilisateur.
+ */
 
 import fs from "node:fs";
 import os from "node:os";
@@ -19,7 +10,6 @@ import { applySodiumPreset } from "../src/modules/launcher/sodiumPreset.js";
 
 const MARQUEUR = ".paranoia-sodium.json";
 
-/** La forme reelle, telle que la sonde l'a lue dans SodiumGameOptions. */
 function fichierDOrigine(): Record<string, unknown> {
   return {
     quality: {
@@ -87,8 +77,6 @@ console.log("--- le cas ordinaire");
   verifie(apres.quality.enableVignette === false, "enableVignette passe a false");
   verifie(fs.existsSync(path.join(dir, MARQUEUR)), "le temoin est ecrit");
 
-  // Le point le plus important du banc: on ecrit dans un fichier qui contient
-  // aussi les choix du joueur.
   const origine = fichierDOrigine() as any;
   verifie(
     JSON.stringify(apres.performance) === JSON.stringify(origine.performance),
@@ -129,7 +117,6 @@ console.log("\n--- le fichier n'existe pas encore");
     "aucun fichier cree: c'est a Sodium de l'ecrire",
   );
 
-  // Sodium l'ecrit, puis le lancement suivant pose le reglage.
   const fichier = ecrit(dir, "config/sodium-options.json", fichierDOrigine());
   await applySodiumPreset(dir);
   verifie(
@@ -143,7 +130,6 @@ console.log("\n--- le joueur a repris la main");
   const dir = dossier();
   const fichier = ecrit(dir, "config/sodium-options.json", fichierDOrigine());
   await applySodiumPreset(dir);
-  // Il remet ce qu'il veut, et relance.
   const sien = relit(fichier);
   sien.advanced.cpuRenderAheadLimit = 3;
   sien.quality.enableVignette = true;
@@ -172,8 +158,8 @@ console.log("\n--- une version de Sodium qui a change sa forme");
 {
   const dir = dossier();
   const bizarre = fichierDOrigine() as any;
-  bizarre.advanced.cpuRenderAheadLimit = "trois"; // retype
-  delete bizarre.quality; // section disparue
+  bizarre.advanced.cpuRenderAheadLimit = "trois";
+  delete bizarre.quality;
   const fichier = ecrit(dir, "config/sodium-options.json", bizarre);
 
   await applySodiumPreset(dir);

@@ -1,3 +1,6 @@
+/**
+ * Installation d'un modpack Modrinth (.mrpack) dans un profil.
+ */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,23 +12,10 @@ import { listProjectVersions } from "./modrinth.service.js";
 
 export class ModpackError extends Error {}
 
-/**
- * Cree une instance a partir d'un modpack Modrinth.
- *
- * <p>Un modpack n'est pas un contenu qu'on pose dans une instance: c'est une
- * instance entiere. On telecharge donc son .mrpack, verifie par son hash, puis
- * on le confie a l'importeur d'archives, qui sait deja le lire -- une seule
- * facon de transformer un mrpack en profil, qu'il vienne d'un fichier ou du
- * catalogue.
- *
- * <p>Sans {@code versionId}, on prend la plus recente, en preferant celle qui
- * cible la version de Minecraft demandee.
- */
 export async function installModpack(opts: {
   projectId: string;
   versionId?: string | undefined;
   gameVersion?: string | undefined;
-  /** Le titre du catalogue: celui que le joueur a clique, et non le nom interne du .mrpack. */
   name?: string | undefined;
 }): Promise<ArchiveImportResult> {
   let versions = await listProjectVersions(opts.projectId, {
@@ -54,16 +44,12 @@ export async function installModpack(opts: {
       value: version.sha512,
     });
     const result = await importArchive(target);
-    // Le nom interne d'un .mrpack est libre: « 2.4.7 SERVER » pour un pack que
-    // le catalogue appelle « Sodium Plus ». Le joueur retrouve ce qu'il a clique.
     if (opts.name) {
       const renamed = updateProfile(result.profile.id, { name: opts.name });
       if (renamed) return { ...result, profile: renamed };
     }
     return result;
   } finally {
-    // Le .mrpack n'a plus d'utilite une fois l'instance creee, et il peut peser
-    // plusieurs dizaines de Mo.
     await fs.promises.rm(dir, { recursive: true, force: true });
   }
 }

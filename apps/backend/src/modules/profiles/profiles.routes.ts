@@ -1,3 +1,7 @@
+/**
+ * Routes /v1/profiles : liste, création, import, export, duplication,
+ * favori, modification, suppression, dossier de l'instance et import des touches.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { ensureInstanceLayout, instanceDir } from "../launcher/paths.js";
@@ -7,7 +11,10 @@ import { importArchive, UnknownArchiveError } from "./archive.importer.js";
 import { describeSource, inspectSourceInstance } from "./sourceInstance.js";
 import { importKeybinds, KeybindImportError } from "./keybinds.service.js";
 import { basename, dirname, join } from "node:path";
-import { cpSync, existsSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import axios from "axios";
+import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { ensurePerformanceMods } from "../launcher/performanceMods.js";
 import {
 	createProfile,
@@ -23,14 +30,16 @@ import { logger } from "../../logger.js";
 
 export const profilesRouter = Router();
 
+const identifierSchema = z.string().min(1).max(64).regex(/^[A-Za-z0-9._-]+$/);
+
 const profileCreateSchema = z.object({
 	name: z.string().min(1).max(64),
-	minecraftVersion: z.string().min(1),
-	profileTypeId: z.string().min(1),
-	graphicsModeId: z.string().min(1),
+	minecraftVersion: identifierSchema,
+	profileTypeId: identifierSchema,
+	graphicsModeId: identifierSchema,
 	ramMb: z.number().int().min(1024).max(65536).default(4096),
 	resolution: z.string().min(3).max(32).default("1920x1080"),
-	optionsTxtPath: z.string().optional(),
+	optionsTxtPath: z.string().max(1024).optional(),
 });
 
 const profilePatchSchema = profileCreateSchema.partial();
@@ -40,9 +49,6 @@ profilesRouter.get("/", (_req, res) => {
 });
 
 profilesRouter.post("/import-paths", async (req, res) => {
-	// Le corps en champ structure et non en second argument: `req.body` etant
-	// typé `any`, la forme console.log passait le controle de types puis
-	// partait en interpolation printf, sans rien afficher du corps.
 	logger.info({ body: req.body }, "[Import] Requête reçue sur /import-paths");
 	try {
 		const { paths } = req.body;
@@ -56,8 +62,6 @@ profilesRouter.post("/import-paths", async (req, res) => {
 		res.json({ success: true });
 	} catch (err) {
 		logger.error({ err }, "[Import] Erreur");
-		// Une exception qui n'est pas une Error renvoyait `{ error: undefined }`,
-		// donc une 500 muette cote launcher.
 		res
 			.status(500)
 			.json({ error: err instanceof Error ? err.message : String(err) });
@@ -65,14 +69,6 @@ profilesRouter.post("/import-paths", async (req, res) => {
 });
 
 
-/**
- * Prepare une instance neuve: arborescence, puis Fabric API.
- *
- * <p>Fabric API part en tache de fond: la creation d'un profil doit rester
- * instantanee, et elle ne doit pas echouer parce que Modrinth est lent ou
- * injoignable. Le lancement le refait de toute facon, cette fois en bloquant,
- * avec la barre de progression et un message clair en cas d'echec.
- */
 async function prepareInstance(
 	profile: { id: string; minecraftVersion: string },
 	options: { fabricApi?: boolean; performanceMods?: boolean } = {},
@@ -93,17 +89,12 @@ async function prepareInstance(
 			);
 		})
 		.catch((err) => {
-			// Jamais fatal ici: seul le lancement a besoin d'une garantie.
 			console.warn(
 				`[Profils] Fabric API non installe pour ${profile.id}:`,
 				err,
 			);
 		});
 
-	// Les mods d'optimisation suivent le meme regime que Fabric API: en tache de
-	// fond, jamais bloquants. Ils sont un confort, pas une condition -- un profil
-	// sans Sodium reste un profil qui se lance, et le joueur peut les retirer
-	// depuis l'onglet Mods sans qu'on les lui remette.
 	if (performanceMods) void ensurePerformanceMods(
 		profile.id,
 		instanceDir(profile.id),
@@ -127,7 +118,6 @@ profilesRouter.post("/", async (req, res, next) => {
 	}
 });
 
-/** Chemin du dossier de l'instance, pour l'ouvrir depuis le launcher. */
 profilesRouter.get("/:id/folder", async (req, res) => {
 	const profile = exportProfile(req.params.id);
 	if (!profile) {
@@ -222,13 +212,37 @@ profilesRouter.post("/import-archive", async (req, res, next) => {
 });
 
 
-/**
- * Decrit des instances d'autres launchers avant de les importer.
- *
- * <p>Les chemins viennent du launcher, qui les a detectes sur la machine.
- * On n'accepte pourtant que des fichiers nommes options.txt: une route qui
- * lirait n'importe quel chemin servirait a explorer le disque.
- */
+profilesRouter.post("/import-url", async (req, res, next) => {
+	let url: URL;
+	try {
+		url = new URL(String(req.body?.url));
+	} catch {
+		return res.status(400).json({ message: "Lien invalide" });
+	}
+	if (url.protocol !== "https:") {
+		return res.status(400).json({ message: "Seuls les liens https sont acceptes" });
+	}
+
+	const file = join(tmpdir(), `paranoia-${randomUUID()}.mrpack`);
+	try {
+		const { data } = await axios.get<ArrayBuffer>(url.href, {
+			responseType: "arraybuffer",
+			timeout: 60_000,
+			maxContentLength: 256 * 1024 * 1024,
+		});
+		writeFileSync(file, Buffer.from(data));
+		const { profile, warnings } = await importArchive(file);
+		return res.status(201).json({ ...profile, warnings });
+	} catch (err) {
+		if (err instanceof UnknownArchiveError) {
+			return res.status(422).json({ message: err.message });
+		}
+		return next(err);
+	} finally {
+		rmSync(file, { force: true });
+	}
+});
+
 profilesRouter.post("/inspect-sources", (req, res, next) => {
 	try {
 		const { paths } = z
@@ -254,13 +268,6 @@ const keybindsSchema = z
 		message: "sourceProfileId ou sourceOptionsPath requis",
 	});
 
-/**
- * Reprend les touches d'une autre instance.
- *
- * <p>La source est soit une instance du launcher, soit l'options.txt d'un
- * autre launcher detecte: c'est ce qui permet de retrouver ses touches apres
- * avoir quitte Lunar ou Prism.
- */
 profilesRouter.post("/:id/import-keybinds", (req, res, next) => {
 	try {
 		const profile = exportProfile(req.params.id);
@@ -293,9 +300,6 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 				.json({ message: "optionsTxtPath is required for migration" });
 		}
 
-		// La version et le loader viennent de l'instance source quand on sait les
-		// lire: l'interface n'envoie qu'une valeur par defaut, et la garder
-		// ouvrirait une instance 1.20.1 en 1.21.1.
 		const detected = inspectSourceInstance(optionsPath);
 		const profile = createProfile({
 			...input,
@@ -306,7 +310,6 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 		await ensureInstanceLayout(profile.id);
 		const instDir = instanceDir(profile.id);
 
-		// Copy entire instance contents from the other launcher
 		const sourceDir = dirname(optionsPath);
 		try {
 			cpSync(sourceDir, instDir, { recursive: true, force: false });
@@ -314,9 +317,6 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 			console.error("Failed to copy instance data", e);
 		}
 
-		// Une instance reprise garde les mods que le joueur a choisis: on n'y
-		// ajoute pas ceux d'optimisation, et Fabric API seulement si c'est une
-		// instance Fabric -- le poser dans une instance Forge n'y servirait a rien.
 		await prepareInstance(profile, {
 			fabricApi: profile.profileTypeId === "fabric",
 			performanceMods: false,

@@ -1,3 +1,6 @@
+/**
+ * Route /v1/server-status : état du serveur de jeu Paranoia.
+ */
 import { Router } from "express";
 import type { ServerStatus } from "@paranoia/contracts";
 

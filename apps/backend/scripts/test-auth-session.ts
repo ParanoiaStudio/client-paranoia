@@ -1,21 +1,7 @@
-// Eprouve le renouvellement de session contre un faux Microsoft servi en local.
-//
-// Ce que ce banc protege: ne pas avoir a se reconnecter.
-//
-// La chaine compte cinq appels reseau -- Microsoft, Xbox Live, XSTS, Minecraft,
-// le profil -- et le code supprimait le compte enregistre des que l'un d'eux
-// echouait, quelle que soit la raison. Un Wi-Fi pas encore associe au demarrage
-// du launcher, un Xbox Live en panne trois secondes, un 500 passager: le joueur
-// repassait par la fenetre Microsoft alors que son jeton de renouvellement
-// etait parfaitement valide, et il n'y avait aucun moyen de le recuperer.
-//
-// La regle est donc: on n'oublie un compte que lorsque Microsoft refuse
-// explicitement son jeton (`invalid_grant`). Tout le reste se retente.
-//
-// Aucun appel reseau: les quatre services sont servis par un serveur local, via
-// les variables d'environnement que auth.microsoft.ts accepte pour cela.
-//
-// Usage: pnpm exec tsx scripts/test-auth-session.ts
+/**
+ * Test : session de lancement (jeton utilisable, renouvellement, repli par
+ * pseudo) contre de faux serveurs Microsoft/Mojang.
+ */
 
 import fs from "node:fs";
 import http from "node:http";
@@ -33,11 +19,8 @@ function verifie(condition: boolean, message: string): void {
   console.log(`  ECHEC ${message}`);
 }
 
-/** Ce que le faux Microsoft doit repondre, scenario par scenario. */
 interface Reglage {
-  /** Codes HTTP a rendre sur /oauth20_token.srf, un par appel. 200 ensuite. */
   jeton?: Array<{ status: number; corps: string }>;
-  /** Code HTTP a rendre sur Xbox Live. 200 par defaut. */
   xbl?: number;
 }
 
@@ -60,8 +43,6 @@ function sers(reglage: Reglage): Promise<Faux> {
       res.end(typeof corps === "string" ? corps : JSON.stringify(corps));
     };
 
-    // Les corps de requete sont lus et jetes: ce banc verifie le comportement
-    // du launcher face aux reponses, pas la forme de ses envois.
     req.resume();
 
     if (chemin === "/oauth20_token.srf") {
@@ -71,9 +52,6 @@ function sers(reglage: Reglage): Promise<Faux> {
       }
       return repond(200, {
         access_token: "oauth-neuf",
-        // Microsoft fait tourner ses jetons de renouvellement: celui-ci doit
-        // se retrouver dans le fichier des comptes, sinon le renouvellement
-        // suivant echouerait avec l'ancien.
         refresh_token: "refresh-tourne",
       });
     }
@@ -125,13 +103,6 @@ function sers(reglage: Reglage): Promise<Faux> {
 
 let compteur = 0;
 
-/**
- * Charge les modules a neuf, avec leur environnement.
- *
- * <p>Les URL des services sont lues au chargement du module, et le dossier de
- * donnees a chaque appel: il faut donc un module neuf par scenario, et la
- * chaine de requete suffit a l'ESM pour en fabriquer un.
- */
 async function charge(base: string, donnees: string) {
   process.env.MICROSOFT_LOGIN_BASE_URL = base;
   process.env.XBOX_LIVE_BASE_URL = base;
@@ -153,7 +124,6 @@ function dossierJetable(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "auth-"));
 }
 
-/** Un compte enregistre, dont la session expire quand on le demande. */
 function enregistre(magasin: any, expiree: boolean) {
   return magasin.saveAccount({
     minecraftUuid: "uuid-joueur",
@@ -167,7 +137,6 @@ function enregistre(magasin: any, expiree: boolean) {
   });
 }
 
-/** Un compte nomme, pour les scenarios a plusieurs joueurs. */
 function enregistreNomme(magasin: any, uuid: string, pseudonyme: string) {
   return magasin.saveAccount({
     minecraftUuid: uuid,
@@ -303,7 +272,6 @@ async function principal() {
       id: compte.id,
       minecraftUuid: compte.minecraftUuid,
       minecraftUsername: compte.minecraftUsername,
-      // Ce que l'interface a en memoire depuis le demarrage du launcher.
       accessToken: "minecraft-perime",
     });
 
@@ -367,9 +335,6 @@ async function principal() {
     );
     verifie(premier.id !== second.id, "ils ont deux identifiants distincts");
 
-    // Le cas qui comptait: le joueur se reconnecte avec le premier compte
-    // alors que le second est enregistre. Le magasin remplace le premier, et
-    // le second ne doit pas partir avec.
     const premierANeuf = enregistreNomme(magasin, "uuid-un", "Joueur");
     verifie(
       premierANeuf.id === premier.id,
@@ -380,8 +345,6 @@ async function principal() {
       "LE SECOND COMPTE SURVIT a la reconnexion du premier",
     );
 
-    // Et au redemarrage du launcher: le magasin est relu depuis le disque, et
-    // sa deduplication passe sur chaque lecture.
     compteur++;
     const relu = await import(
       `../src/modules/auth/accounts.store.js?essai=${compteur}`
@@ -408,9 +371,6 @@ async function principal() {
     const { magasin } = await charge(faux.base, dossierJetable());
 
     enregistreNomme(magasin, "uuid-un", "Joueur");
-    // Microsoft renvoie l'UUID sans tirets ici, avec ailleurs, et le
-    // pseudonyme peut changer de casse: aucune des trois formes ne doit
-    // produire un doublon.
     enregistreNomme(magasin, "UUID-UN", "joueur");
 
     verifie(

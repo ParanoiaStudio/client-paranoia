@@ -1,3 +1,7 @@
+/**
+ * Routes /v1/skins : lecture, envoi (PNG validé) et réinitialisation du skin
+ * du compte via l'API Minecraft Services.
+ */
 import { Router } from "express";
 import { z } from "zod";
 
@@ -5,19 +9,11 @@ import { listAccounts, updateAccountSkin } from "../auth/accounts.store.js";
 import { EchecRenouvellement } from "../auth/auth.microsoft.js";
 import { sessionUtilisable } from "../auth/auth.session.js";
 
-/**
- * Changement de skin sur le compte Minecraft.
- *
- * <p>Le jeton reste dans le sidecar: la webview envoie l'image, et c'est ici
- * qu'on parle a Mojang. Le skin change reellement sur le compte, donc partout
- * -- pas seulement dans ce launcher.
- */
 export const skinsRouter = Router();
 
 const PROFILE_URL = "https://api.minecraftservices.com/minecraft/profile";
 const SKINS_URL = `${PROFILE_URL}/skins`;
 
-/** Un skin fait quelques Ko; Mojang refuse au-dela de 24 Ko. */
 const MAX_SKIN_BYTES = 24 * 1024;
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -31,12 +27,6 @@ class SkinError extends Error {
   }
 }
 
-/**
- * Verifie qu'il s'agit bien d'un skin avant de le faire partir chez Mojang.
- *
- * <p>Mojang repond 400 sans dire pourquoi; mieux vaut dire au joueur que son
- * image fait 128x128 que de lui renvoyer « Reponse 400 ».
- */
 function validateSkinPng(png: Buffer): void {
   if (png.length > MAX_SKIN_BYTES) {
     throw new SkinError(413, "Image trop lourde: un skin pese moins de 24 Ko.");
@@ -47,7 +37,6 @@ function validateSkinPng(png: Buffer): void {
 
   const width = png.readUInt32BE(16);
   const height = png.readUInt32BE(20);
-  // 64x64 (moderne) ou 64x32 (ancien format).
   if (width !== 64 || (height !== 64 && height !== 32)) {
     throw new SkinError(422, `Dimensions invalides (${width}x${height}): un skin fait 64x64 ou 64x32.`);
   }
@@ -91,7 +80,6 @@ async function mojang(
       const body = (await response.json()) as { errorMessage?: string };
       if (body.errorMessage) detail = body.errorMessage;
     } catch {
-      // Corps absent: le code suffit.
     }
     throw new SkinError(response.status === 401 ? 401 : 502, detail);
   }
@@ -105,7 +93,6 @@ function fail(res: any, next: any, err: unknown) {
   return next(err);
 }
 
-/** Le skin actif et les capes du compte, tels que Mojang les voit. */
 skinsRouter.get("/current", async (req, res, next) => {
   try {
     const account = await accountFor(req.query.accountId);
@@ -122,9 +109,7 @@ skinsRouter.get("/current", async (req, res, next) => {
 const uploadSchema = z.object({
   accountId: z.string().optional(),
   variant: z.enum(["classic", "slim"]).default("classic"),
-  /** PNG en base64, sans prefixe data:. */
   png: z.string().min(1).max(40_000).optional(),
-  /** Alternative: un pseudo dont on reprend le skin. */
   username: z.string().regex(/^[A-Za-z0-9_]{1,16}$/).optional(),
 });
 
@@ -140,7 +125,6 @@ skinsRouter.post("/", async (req, res, next) => {
     if (input.png) {
       png = Buffer.from(input.png, "base64");
     } else {
-      // Skin d'un autre joueur, recupere chez Minotar puis envoye comme une image.
       const source = await fetch(`https://minotar.net/skin/${input.username}`, {
         signal: AbortSignal.timeout(15_000),
       });
@@ -164,7 +148,6 @@ skinsRouter.post("/", async (req, res, next) => {
   }
 });
 
-/** Retire le skin personnalise: le compte retombe sur Steve ou Alex. */
 skinsRouter.delete("/", async (req, res, next) => {
   try {
     const account = await accountFor(req.query.accountId);

@@ -1,3 +1,7 @@
+/**
+ * Import d'archives d'autres launchers (CurseForge, export MultiMC/Prism) :
+ * extraction sûre des fichiers et création du profil correspondant.
+ */
 import fs from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
@@ -9,19 +13,11 @@ import type { StoredLauncherProfile } from "./profiles.store.js";
 
 export interface ArchiveImportResult {
 	profile: StoredLauncherProfile;
-	/** Ce qui n'a pas pu etre repris: affiche au joueur, jamais cache. */
 	warnings: string[];
 }
 
 export class UnknownArchiveError extends Error {}
 
-/**
- * Joint sans jamais sortir de {@code root}.
- *
- * <p>Une archive vient d'internet. Un nom d'entree comme {@code ../../x}
- * ecrirait hors de l'instance (zip-slip), donc on le refuse au lieu de
- * faire confiance au nom.
- */
 function safeJoin(root: string, relative: string): string | null {
 	const target = path.resolve(root, relative);
 	return target === root || target.startsWith(root + path.sep) ? target : null;
@@ -51,7 +47,6 @@ function loaderOf(id: string): { type: "fabric" | "vanilla"; unsupported?: strin
 	return { type: "vanilla" };
 }
 
-/** CurseForge: manifest.json + overrides/, les mods etant a telecharger. */
 async function importCurseForge(zip: AdmZip, manifest: any): Promise<ArchiveImportResult> {
 	const warnings: string[] = [];
 	const version = manifest.minecraft?.version;
@@ -80,7 +75,6 @@ async function importCurseForge(zip: AdmZip, manifest: any): Promise<ArchiveImpo
 	const overrides = `${manifest.overrides || "overrides"}/`;
 	extractPrefix(zip, overrides, dir, warnings);
 
-	// Route de telechargement publique: elle redirige vers le CDN sans cle d'API.
 	let missing = 0;
 	const files: any[] = Array.isArray(manifest.files) ? manifest.files : [];
 	const modsDir = path.join(dir, "mods");
@@ -108,7 +102,6 @@ async function importCurseForge(zip: AdmZip, manifest: any): Promise<ArchiveImpo
 	return { profile, warnings };
 }
 
-/** Export MultiMC / Prism: mmc-pack.json + .minecraft/. */
 async function importMmcExport(zip: AdmZip, packJson: any, prefix: string): Promise<ArchiveImportResult> {
 	const warnings: string[] = [];
 	const components: any[] = Array.isArray(packJson.components) ? packJson.components : [];
@@ -148,12 +141,6 @@ async function importMmcExport(zip: AdmZip, packJson: any, prefix: string): Prom
 	return { profile, warnings };
 }
 
-/**
- * Importe une archive d'un autre launcher en reconnaissant son format.
- *
- * <p>On regarde le contenu et non l'extension: un {@code .zip} peut etre
- * aussi bien un export CurseForge que Prism, et c'est lui qui le dit.
- */
 export async function importArchive(archivePath: string): Promise<ArchiveImportResult> {
 	if (!fs.existsSync(archivePath)) {
 		throw new UnknownArchiveError(`Archive introuvable: ${archivePath}`);
@@ -170,7 +157,6 @@ export async function importArchive(archivePath: string): Promise<ArchiveImportR
 		if (manifest?.minecraft) return importCurseForge(zip, manifest);
 	}
 
-	// Prism/MultiMC range parfois tout dans un dossier racine portant le nom de l'instance.
 	const mmcEntry = zip.getEntries().find((e) => /(^|\/)mmc-pack\.json$/.test(e.entryName));
 	if (mmcEntry) {
 		const prefix = mmcEntry.entryName.slice(0, mmcEntry.entryName.length - "mmc-pack.json".length);

@@ -1,12 +1,7 @@
-// Inscrit le mod Paranoia dans le catalogue d'installation, avec son empreinte
-// reelle et l'URL de la release en cours.
-//
-// Le catalogue est un fichier statique embarque dans le backend, mais le jar
-// change a chaque build: ecrire son sha256 a la main garantissait une empreinte
-// perimee des la release suivante, donc un telechargement refuse chez le joueur.
-// La CI appelle donc ce script avant d'empaqueter le backend.
-//
-// Usage: node scripts/inject-client-mod.mjs <dossier-des-jars> <tag> <repo>
+/**
+ * Copie le mod client Paranoia dans les ressources du launcher et calcule
+ * son empreinte SHA-256 pour la vérification au téléchargement.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -22,12 +17,6 @@ async function sha256(filePath) {
   return hash.digest("hex");
 }
 
-/**
- * Retrouve la version de Minecraft d'un jar a partir de son nom.
- *
- * <p>Les jars sont nommes paranoia-client-<mod>+<minecraft>.jar par Gradle,
- * la version du sous-projet valant "<mod_version>+<nom du sous-projet>".
- */
 function minecraftVersionOf(fileName) {
   const match = /\+([0-9][0-9.]*)\.jar$/.exec(fileName);
   return match ? match[1] : null;
@@ -91,9 +80,6 @@ async function main() {
       entry.clientMod = clientMod;
       injected++;
     } else {
-      // Version de Minecraft proposee par le launcher mais pour laquelle le mod
-      // n'est pas compile: on retire toute reference perimee plutot que de
-      // laisser pointer vers un jar d'une autre version.
       delete entry.clientMod;
       skipped++;
     }

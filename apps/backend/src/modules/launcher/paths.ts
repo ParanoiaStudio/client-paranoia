@@ -1,11 +1,11 @@
+/**
+ * Chemins des données : dossier Paranoia par OS, dossier d'une instance
+ * et création de son arborescence (mods, shaders, saves…).
+ */
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-/**
- * Per-OS locations. Everything used to assume `%APPDATA%` on Windows, which
- * silently produced a bogus `~/AppData/Roaming` folder on macOS and Linux.
- */
 
 export function paranoiaDataDir(): string {
   const home = os.homedir();
@@ -26,15 +26,7 @@ export function paranoiaDataDir(): string {
   }
 }
 
-/**
- * Per-profile game folder: mods, saves, config, resource packs, options.txt.
- * Versions, libraries, assets and the Java runtime stay in the shared root —
- * duplicating those per profile would cost gigabytes for nothing.
- */
 export function instanceDir(profileId: string): string {
-  // profileId vient d'un randomUUID cote store, mais il transite par l'API:
-  // on refuse tout ce qui n'est pas un identifiant simple pour qu'il ne puisse
-  // pas servir a remonter hors du dossier des instances.
   if (!/^[A-Za-z0-9._-]+$/.test(profileId)) {
     throw new Error(`Identifiant de profil invalide: ${profileId}`);
   }
@@ -42,7 +34,6 @@ export function instanceDir(profileId: string): string {
   return path.join(paranoiaDataDir(), "instances", profileId);
 }
 
-/** Folders a player expects to find, even before installing anything. */
 export const INSTANCE_SUBFOLDERS = [
   "mods",
   "resourcepacks",
@@ -52,11 +43,6 @@ export const INSTANCE_SUBFOLDERS = [
   "screenshots",
 ] as const;
 
-/**
- * Create the instance layout up front. They used to appear only once a mod was
- * installed or the game had run once, so a fresh profile had no `mods` folder
- * to drop a jar into.
- */
 export async function ensureInstanceLayout(profileId: string): Promise<string> {
   const dir = instanceDir(profileId);
   await fs.mkdir(dir, { recursive: true });
@@ -68,7 +54,6 @@ export async function ensureInstanceLayout(profileId: string): Promise<string> {
   return dir;
 }
 
-/** Where the official Minecraft launcher keeps its `.minecraft` folder. */
 export function vanillaMinecraftDir(): string {
   const home = os.homedir();
 

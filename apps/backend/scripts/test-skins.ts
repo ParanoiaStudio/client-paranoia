@@ -1,8 +1,6 @@
-// Banc des routes de skin: valide les refus avant tout appel a Mojang.
-//
-// Hermetique: le dossier de donnees est detourne vers un dossier temporaire,
-// avec un faux compte au jeton non expire. Rien n'est lu des vrais comptes de
-// la machine, et rien ne part sur le reseau -- chaque cas echoue avant l'envoi.
+/**
+ * Test : route /v1/skins (validation PNG, dimensions, rejet des fichiers invalides).
+ */
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,7 +18,6 @@ const { paranoiaDataDir } = await import("../src/modules/launcher/paths.js");
 const app = express();
 app.use(express.json());
 app.use("/v1/skins", skinsRouter);
-// Meme traduction que le serveur: une validation zod devient une 400.
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   res.status(err instanceof ZodError ? 400 : 500).json({ message: String(err) });
 });
@@ -37,7 +34,6 @@ async function post(body: unknown): Promise<[number, any]> {
   return [res.status, await res.json().catch(() => null)];
 }
 
-/** PNG minimal: signature + IHDR avec les dimensions voulues. */
 function png(width: number, height: number, padding = 0): string {
   const buf = Buffer.alloc(33 + padding);
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buf);
@@ -49,7 +45,6 @@ function png(width: number, height: number, padding = 0): string {
 }
 
 try {
-  // Aucun compte: on le dit avant d'examiner quoi que ce soit.
   assert.equal((await post({ png: png(64, 64) }))[0], 409);
 
   mkdirSync(paranoiaDataDir(), { recursive: true });
