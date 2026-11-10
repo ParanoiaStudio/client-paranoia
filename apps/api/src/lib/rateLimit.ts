@@ -1,3 +1,7 @@
+/**
+ * Limiteur de débit en mémoire par IP : `rateLimit(n)` refuse au-delà de
+ * n requêtes par minute. Suffisant pour une seule instance (pas de Redis).
+ */
 import type { NextFunction, Request, Response } from "express";
 
 interface Window {
@@ -5,25 +9,9 @@ interface Window {
   resetAt: number;
 }
 
-/**
- * Limite de debit par IP, en fenetre fixe.
- *
- * <p>Ecrite ici plutot que tiree d'une dependance: le besoin tient en trente
- * lignes, et ce service est expose a Internet -- chaque paquet supplementaire
- * est une surface a surveiller pour un gain nul.
- *
- * <p>Fenetre fixe et non glissante, en toute connaissance de cause: un client
- * peut emettre deux fois le quota a cheval sur deux fenetres. Face a un mod
- * qui envoie une requete toutes les trente secondes, cette imprecision n'a
- * aucune consequence, et une fenetre glissante couterait un tableau
- * d'horodatages par IP.
- */
 export function rateLimit(perMinute: number) {
   const windows = new Map<string, Window>();
 
-  // Sans balayage, la table grossit d'une entree par IP vue depuis le
-  // demarrage: sur un service public, c'est une fuite de memoire lente mais
-  // certaine.
   const sweep = setInterval(() => {
     const now = Date.now();
     for (const [key, window] of windows) {

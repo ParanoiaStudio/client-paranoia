@@ -1,13 +1,9 @@
+/**
+ * Présence en mémoire : un joueur est « en ligne » s'il a émis un battement
+ * de cœur récemment. Purge des entrées expirées.
+ */
 import { env } from "../../config/env.js";
 
-/**
- * Qui est en jeu avec le client Paranoia, en ce moment.
- *
- * <p>Volontairement ephemere: on ne stocke que `uuid -> instant d'expiration`,
- * jamais l'adresse du serveur ou le joueur se trouve, jamais un historique.
- * Un joueur qui ferme le jeu disparait de la memoire du service en moins de
- * deux minutes, sans qu'il reste trace de son passage.
- */
 const online = new Map<string, number>();
 
 const sweep = setInterval(() => {
@@ -30,8 +26,6 @@ export function isOnline(uuid: string): boolean {
     return false;
   }
 
-  // On verifie l'expiration a la lecture plutot que de se fier au balayage:
-  // entre deux passages, une entree perimee repondrait encore "en ligne".
   if (expiresAt <= Date.now()) {
     online.delete(uuid);
     return false;
@@ -51,7 +45,6 @@ export function onlineCount(): number {
   return count;
 }
 
-/** Uniquement pour les tests. */
 export function resetPresence(): void {
   online.clear();
 }

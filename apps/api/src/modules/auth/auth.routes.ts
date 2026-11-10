@@ -1,3 +1,7 @@
+/**
+ * Routes /v1/auth : `begin` délivre un défi (serverId), `complete` le valide
+ * auprès de Mojang et renvoie un jeton de session Paranoia.
+ */
 import { Router } from "express";
 import { z } from "zod";
 
@@ -6,13 +10,6 @@ import { consumeChallenge, issueChallenge, issueToken } from "./tokens.js";
 
 export const authRouter = Router();
 
-/**
- * Etape 1 du handshake: le mod demande un defi.
- *
- * <p>Il enchaine en appelant `join` chez Mojang avec ce `serverId`, puis
- * revient sur `/complete`. Rien n'est authentifie ici -- un defi seul ne
- * donne acces a rien.
- */
 authRouter.post("/begin", (_req, res) => {
   res.json({ serverId: issueChallenge() });
 });
@@ -22,7 +19,6 @@ const completeSchema = z.object({
   serverId: z.string().regex(/^[0-9a-f]{32}$/),
 });
 
-/** Etape 2: Mojang confirme, on emet le jeton. */
 authRouter.post("/complete", async (req, res) => {
   const parsed = completeSchema.safeParse(req.body);
   if (!parsed.success) {

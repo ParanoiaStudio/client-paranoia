@@ -1,3 +1,8 @@
+/**
+ * Tests d'intégration de l'API (node:test) : lance le serveur avec un faux
+ * Mojang et vérifie authentification, cosmétiques, présence, lancement,
+ * bannissement et en-têtes HTTP.
+ */
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -5,13 +10,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-/**
- * Tests d'integration de l'API hebergee.
- *
- * <p>Mojang est remplace par un serveur local: on ne veut ni dependre du
- * reseau, ni d'un vrai compte Minecraft. Le reste du service tourne pour de
- * bon -- meme routage, meme validation, meme stockage en memoire.
- */
 
 const UUID = "0f1e2d3c-4b5a-4968-8776-655443332211";
 const UUID_UNDASHED = UUID.replaceAll("-", "");
@@ -20,16 +18,16 @@ const AUTRE_UUID = "11223344-5566-4778-899a-abbccddeeff0";
 const dataDir = mkdtempSync(join(tmpdir(), "paranoia-api-"));
 const cosmeticsFile = join(dataDir, "cosmetics.json");
 
-// `config/env.ts` lit process.env une seule fois, au premier import. Tout
-// reglage pose apres coup serait ignore en silence -- et le test passerait
-// pour de mauvaises raisons, ou echouerait sans dire pourquoi.
 const stateFile = join(dataDir, "state.json");
 process.env.COSMETICS_STATE_FILE = stateFile;
+
+process.env.ADMIN_KEY = "cle-admin-de-test-123";
+process.env.LAUNCHER_USERS_FILE = join(dataDir, "launcher-users.json");
+process.env.LAUNCHER_BANS_FILE = join(dataDir, "bans.json");
 
 const assetsDir = mkdtempSync(join(tmpdir(), "paranoia-assets-"));
 process.env.COSMETICS_ASSETS_DIR = assetsDir;
 writeFileSync(join(assetsDir, "cape_fondateur.png"), "\x89PNG\r\n\x1a\nfaux-mais-suffit");
-// Un fichier qui n'a rien a faire la, comme un .env copie par erreur.
 writeFileSync(join(assetsDir, "secret.env"), "TOKEN=nesortpas");
 
 writeFileSync(
@@ -53,13 +51,11 @@ writeFileSync(
     ],
     players: {
       [UUID]: { owned: ["cape_fondateur"], equipped: ["cape_fondateur"] },
-      // Porte sans posseder: doit etre ecarte au chargement.
       [AUTRE_UUID]: { owned: [], equipped: ["cape_absente"] },
     },
   }),
 );
 
-/** Faux serveur de session Mojang: accepte un seul pseudo. */
 let mojang;
 let mojangUrl;
 
@@ -96,8 +92,6 @@ describe("API Paranoia", () => {
     process.env.MOJANG_SESSION_BASE_URL = mojangUrl;
     process.env.COSMETICS_FILE = cosmeticsFile;
     process.env.TRUST_PROXY = "0";
-    // Assez haut pour que les tests ne se limitent pas eux-memes, sauf celui
-    // qui vise explicitement la limite.
     process.env.RATE_LIMIT_PER_MINUTE = "1000";
 
     const { createApp } = await import("../src/app.ts");
@@ -123,7 +117,6 @@ describe("API Paranoia", () => {
       body: JSON.stringify(body ?? {}),
     });
 
-  /** Deroule le handshake complet et rend un jeton utilisable. */
   async function authentifier() {
     const begin = await post("/v1/auth/begin");
     const { serverId } = await begin.json();
@@ -144,8 +137,6 @@ describe("API Paranoia", () => {
 
     assert.ok(token, "un jeton doit etre emis");
     assert.equal(username, "Testeur");
-    // L'UUID renvoye par Mojang est sans tirets: l'API doit le normaliser,
-    // sinon il ne correspondra jamais a celui que le mod envoie.
     assert.equal(uuid, UUID);
   });
 
@@ -286,9 +277,6 @@ describe("Textures des cosmetiques", () => {
   it("autorise le chargement depuis une autre origine", async () => {
     const res = await fetch(`${base}/cosmetics/cape_fondateur.png`);
 
-    // Sans cet en-tete, l'apercu 3D du vestiaire reste vide: charger une
-    // image dans une texture WebGL exige l'accord du serveur, la poser en
-    // fond CSS non.
     assert.equal(res.headers.get("access-control-allow-origin"), "*");
     assert.equal(res.headers.get("cross-origin-resource-policy"), "cross-origin");
   });
@@ -309,20 +297,12 @@ describe("Textures des cosmetiques", () => {
   });
 });
 
-/**
- * Achat et equipement.
- *
- * <p>Suite separee avec son propre catalogue: elle a besoin d'un admin, de
- * prix et d'un solde, la ou la premiere suite verifie le badge.
- */
 describe("Paracoins, achat et equipement", () => {
   let base;
   let server;
   let token;
   let store;
   let etat;
-  // Meme chemin que la premiere suite: env est fige, un autre fichier
-  // serait tout simplement ignore.
   const catalogueFile = cosmeticsFile;
   const etatFile = stateFile;
 
@@ -396,16 +376,12 @@ describe("Paracoins, achat et equipement", () => {
   });
 
   it("refuse un achat au-dessus du solde", async () => {
-    // Lecture seule, sans remise a zero: l'etat porte les achats des tests
-    // precedents, et les effacer ici ferait echouer l'equipement plus bas
-    // pour une raison sans rapport avec le code teste.
     const solde = store.balanceOf(AUTRE_UUID);
     assert.equal(solde, 400);
     assert.equal(store.isAdmin(AUTRE_UUID), false);
   });
 
   it("debite le prix du catalogue, pas celui envoye par le client", async () => {
-    // On tente de payer moins en glissant un prix dans la requete.
     const res = await appel("POST", "/v1/cosmetics/purchase", { id: "ailes", price: 0 });
     assert.equal(res.status, 200);
 
@@ -447,5 +423,54 @@ describe("Paracoins, achat et equipement", () => {
     const disque = JSON.parse(readFileSync(etatFile, "utf8"));
     assert.ok(disque.players[UUID], "l'achat doit survivre a un redemarrage");
     assert.ok(disque.players[UUID].owned.includes("cape_chere"));
+  });
+});
+
+describe("Bans manuels (materiel / IP)", () => {
+  let server;
+  let base;
+  const HWID = "a".repeat(64);
+
+  before(async () => {
+    const { createApp } = await import("../src/app.ts");
+    server = createApp().listen(0, "127.0.0.1");
+    await new Promise((resolve) => server.once("listening", resolve));
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  after(() => server?.close());
+
+  const admin = (methode, chemin, corps, cle = process.env.ADMIN_KEY) =>
+    fetch(`${base}/v1/admin/launcher-users${chemin}`, {
+      method: methode,
+      headers: { "content-type": "application/json", "x-admin-key": cle },
+      ...(corps === undefined ? {} : { body: JSON.stringify(corps) }),
+    });
+
+  it("refuse sans cle admin", async () => {
+    assert.equal((await admin("GET", "/bans", undefined, "mauvaise-cle-123456")).status, 401);
+  });
+
+  it("refuse une valeur invalide", async () => {
+    assert.equal((await admin("POST", "/bans", { type: "ip", value: "pas-une-ip" })).status, 400);
+    assert.equal((await admin("POST", "/bans", { type: "hwid", value: "court" })).status, 400);
+  });
+
+  it("ajoute, liste puis retire un ban IP temporaire", async () => {
+    const created = await admin("POST", "/bans", { type: "ip", value: "203.0.113.7", reason: "test", hours: 1 });
+    assert.equal(created.status, 200);
+    const { ban } = await created.json();
+    assert.ok(ban.expiresAt > Date.now(), "un ban temporaire doit avoir une echeance");
+
+    const listed = (await (await admin("GET", "/bans")).json()).bans;
+    assert.ok(listed.some((b) => b.id === ban.id));
+
+    assert.equal((await admin("DELETE", `/bans/${ban.id}`)).status, 200);
+    assert.equal((await admin("DELETE", `/bans/${ban.id}`)).status, 404);
+  });
+
+  it("accepte un ban materiel", async () => {
+    const res = await admin("POST", "/bans", { type: "hwid", value: HWID, permanent: true });
+    assert.equal(res.status, 200);
   });
 });
