@@ -10,5 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo \"no lint configured\"",
     "format": "echo \"no format configured\""
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
