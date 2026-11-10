@@ -1,3 +1,7 @@
+/**
+ * Client du backend pour lancer, suivre et arrêter le jeu, lire les journaux et l'état de bannissement.
+ */
+import { invoke } from "@tauri-apps/api/core";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 import { apiRequest } from "./http";
 
@@ -13,23 +17,20 @@ export type LaunchStatusResponse = {
 	text: string;
 };
 
+// Le lancement est fait en Rust (Tauri) ; le backend ne fournit que le plan (session, profil, manifeste, réglages).
 export async function launchMinecraftGame(
 	profileId: string,
 	minecraftVersion: string,
 	ramMb: number,
 	account: MicrosoftAccount,
 ): Promise<void> {
-	await apiRequest<{ status: string }>("/v1/launcher/play", {
+	const plan = await apiRequest<unknown>("/v1/launcher/plan", {
 		method: "POST",
 		body: JSON.stringify({
 			profileId,
 			minecraftVersion,
 			ramMb,
 			account: {
-				// L'identifiant en plus du jeton: c'est lui qui permet au backend
-				// d'aller chercher la session enregistree et de la renouveler si
-				// elle a expire depuis le demarrage du launcher. Sans lui, un
-				// launcher ouvert depuis la veille lance le jeu avec un jeton mort.
 				id: account.id,
 				minecraftUuid: account.minecraftUuid,
 				minecraftUsername: account.minecraftUsername,
@@ -37,25 +38,42 @@ export async function launchMinecraftGame(
 			},
 		}),
 	});
+	await invoke("launch_game", { plan });
 }
 
 export async function getLaunchStatus(
 	profileId: string,
 ): Promise<LaunchStatusResponse> {
-	return apiRequest<LaunchStatusResponse>(
-		`/v1/launcher/status/${encodeURIComponent(profileId)}`,
-	);
+	return invoke<LaunchStatusResponse>("launch_status", { profileId });
 }
 
 export async function cancelLaunch(profileId: string): Promise<void> {
-	await apiRequest<{ status: string }>(
-		`/v1/launcher/cancel/${encodeURIComponent(profileId)}`,
-		{ method: "POST" },
-	);
+	await invoke("cancel_launch", { profileId });
+}
+
+export async function getBanStatus(): Promise<{ permanent: boolean; reason: string | null }> {
+	return apiRequest("/v1/launcher/ban");
+}
+
+export async function stopAllGames(): Promise<void> {
+	await invoke("stop_all_games");
 }
 
 export async function getGameLogs(): Promise<{ logs: string[] }> {
 	return apiRequest<{ logs: string[] }>("/v1/launcher/logs");
+}
+
+export type LiteralLogFile = {
+	fileName: string;
+	content: string;
+	linesCount: number;
+	source: "crash-report" | "latest.log" | "launcher.log" | "memory";
+	filePath?: string;
+};
+
+export async function getLiteralLogFile(profileId?: string): Promise<LiteralLogFile> {
+	const query = profileId ? `?profileId=${encodeURIComponent(profileId)}` : "";
+	return apiRequest<LiteralLogFile>(`/v1/launcher/logs/file${query}`);
 }
 
 export async function clearGameLogs(): Promise<{ status: string }> {
@@ -64,7 +82,6 @@ export async function clearGameLogs(): Promise<{ status: string }> {
 	});
 }
 
-/** Un Java trouve sur la machine par le backend. */
 export type JavaTrouve = {
 	chemin: string;
 	major: number;
@@ -74,19 +91,10 @@ export type JavaTrouve = {
 	origine: string;
 };
 
-/**
- * Les Java deja installes, interroges un par un par le backend.
- *
- * <p>Le champ « chemin Java » des parametres attendait un chemin absolu tape a
- * la main. Personne ne connait le sien, et le launcher ne regardait nulle part.
- */
 export async function detecterJava(): Promise<JavaTrouve[]> {
 	return apiRequest<JavaTrouve[]>("/v1/launcher/java");
 }
 
-/**
- * Telecharge et installe une version specifique de Java via Adoptium.
- */
 export async function installerJava(
 	major: number,
 ): Promise<{ success: boolean; java: JavaTrouve }> {

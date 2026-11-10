@@ -1,3 +1,6 @@
+/**
+ * Client du backend pour les réglages du launcher.
+ */
 import { apiRequest } from "./http";
 
 export type LauncherSettings = {

@@ -1,3 +1,6 @@
+/**
+ * Écran du catalogue Modrinth : recherche, filtres, installation dans une instance.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { AlertTriangle, Check, Download, Loader2, Package, RefreshCw, Search } from "lucide-react";
@@ -41,14 +44,6 @@ const PAGE_SIZE = 20;
 
 type Notice = { tone: "ok" | "error"; text: string; openProfileId?: string };
 
-/**
- * Le catalogue Modrinth: on cherche ici, on gere le contenu installe sur la
- * fiche de chaque instance.
- *
- * <p>Un modpack n'est pas un contenu comme les autres: il ne se pose pas dans
- * une instance, il en cree une. Le selecteur d'instance disparait donc pour
- * lui, et l'ecran le dit.
- */
 export function ModsScreen({
 	profiles,
 	selectedProfileId,
@@ -75,7 +70,6 @@ export function ModsScreen({
 	const [notice, setNotice] = useState<Notice | null>(null);
 	const [details, setDetails] = useState<ModSearchHit | null>(null);
 
-	// Une reponse lente ne doit pas ecraser celle de la recherche suivante.
 	const requestId = useRef(0);
 
 	const gameVersion = needsProfile ? profile?.minecraftVersion : undefined;
@@ -104,15 +98,12 @@ export function ModsScreen({
 		}
 	}, [query, gameVersion, searchLoader, kind]);
 
-	// La frappe est temporisee, le changement de type ou d'instance ne l'est pas moins:
-	// un seul chemin pour toutes les relances.
 	useEffect(() => {
 		if (needsProfile && !profile) return;
 		const timer = setTimeout(() => void runSearch(), 260);
 		return () => clearTimeout(timer);
 	}, [runSearch, needsProfile, profile]);
 
-	// Ce qui est deja installe sur l'instance, pour ne pas proposer deux fois la meme chose.
 	useEffect(() => {
 		setInstalledIds(new Set());
 		if (!profile || isModpack) return;
@@ -123,7 +114,6 @@ export function ModsScreen({
 				if (!cancelled) setInstalledIds(new Set(items.map((i) => i.projectId).filter((p): p is string => !!p)));
 			})
 			.catch(() => {
-				// Sans cette liste, les boutons restent « Installer »: rien de bloquant.
 			});
 		return () => {
 			cancelled = true;
@@ -168,7 +158,6 @@ export function ModsScreen({
 			if (!profile) throw new Error("Crée d'abord une instance pour y installer du contenu.");
 			const loader = kind === "mod" ? "fabric" : undefined;
 
-			// Du plus precis au plus large: version exacte du jeu, puis loader seul, puis la derniere.
 			let versions = await listProjectVersions(hit.projectId, { gameVersion: profile.minecraftVersion, loader });
 			if (versions.length === 0 && kind === "mod") versions = await listProjectVersions(hit.projectId, { loader });
 			if (versions.length === 0) versions = await listProjectVersions(hit.projectId, {});

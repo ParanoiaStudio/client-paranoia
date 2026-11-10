@@ -1,3 +1,6 @@
+/**
+ * Client du backend pour les profils : liste, création, copie, favori, modification, import / export.
+ */
 import type {
   CreateLauncherProfileRequest,
   LauncherProfile,
@@ -62,7 +65,6 @@ export async function importProfile(
   });
 }
 
-/** Un profil cree par un import, avec ce qui n'a pas pu etre repris. */
 export type ImportedProfile = LauncherProfile & { warnings?: string[] };
 
 export async function migrateProfile(
@@ -81,12 +83,18 @@ export async function importArchive(archivePath: string): Promise<ImportedProfil
   });
 }
 
+export async function importUrl(url: string): Promise<ImportedProfile> {
+  return apiRequest<ImportedProfile>("/v1/profiles/import-url", {
+    method: "POST",
+    body: JSON.stringify({ url }),
+  });
+}
+
 export interface KeybindImportResult {
   applied: number;
   unchanged: number;
 }
 
-/** Reprend les touches d'une autre instance du launcher ou d'un autre launcher. */
 export async function importKeybinds(
   profileId: string,
   source: { sourceProfileId: string } | { sourceOptionsPath: string },
@@ -106,7 +114,6 @@ export type SourceInfo = {
   unsupportedLoader?: string;
 };
 
-/** Version, loader et nombre de mods d'instances d'autres launchers. */
 export async function inspectSources(paths: string[]): Promise<SourceInfo[]> {
   return apiRequest<SourceInfo[]>("/v1/profiles/inspect-sources", {
     method: "POST",
@@ -114,7 +121,6 @@ export async function inspectSources(paths: string[]): Promise<SourceInfo[]> {
   });
 }
 
-/** Importe un fichier .lcpack ou .paraconf; les archives passent par importArchive. */
 export async function importPaths(paths: string[]): Promise<void> {
   await apiRequest<unknown>("/v1/profiles/import-paths", {
     method: "POST",

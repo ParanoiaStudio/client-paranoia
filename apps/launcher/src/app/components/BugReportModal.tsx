@@ -1,8 +1,12 @@
+/**
+ * Fenêtre de rapport de bug : description, informations système et GPU
+ * collectées, envoi via le backend.
+ */
 import { useEffect, useState } from "react";
 import { AlertTriangle, Bug, CheckCircle2, Loader2, Send, X } from "lucide-react";
 import type { LauncherProfile, MicrosoftAccount } from "@paranoia/contracts";
 import { sendBugReport } from "../../shared/api/bugReportClient";
-import { getGameLogs } from "../../shared/api/launcherClient";
+import { getGameLogs, getLiteralLogFile, type LiteralLogFile } from "../../shared/api/launcherClient";
 
 type BugReportModalProps = {
   isOpen: boolean;
@@ -56,6 +60,7 @@ export function BugReportModal({
   const [description, setDescription] = useState(initialDescription || "");
   const [attachLogs, setAttachLogs] = useState(true);
   const [detectedLogs, setDetectedLogs] = useState<string[]>([]);
+  const [literalLogInfo, setLiteralLogInfo] = useState<LiteralLogFile | null>(null);
   const [gpuInfo, setGpuInfo] = useState<string>("Inconnu");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,14 +74,24 @@ export function BugReportModal({
       if (initialCategory === "Crash" && !title) {
         setTitle("Crash détecté au lancement");
       }
-      getGameLogs()
-        .then((res) => setDetectedLogs(res.logs))
-        .catch(() => setDetectedLogs([]));
+      getLiteralLogFile(profile?.id)
+        .then((info) => {
+          setLiteralLogInfo(info);
+          if (info.content) {
+            setDetectedLogs(info.content.split("\n"));
+          }
+        })
+        .catch(() => {
+          getGameLogs()
+            .then((res) => setDetectedLogs(res.logs))
+            .catch(() => setDetectedLogs([]));
+        });
     } else {
       setError(null);
       setSuccessMessage(null);
+      setLiteralLogInfo(null);
     }
-  }, [isOpen, initialCategory, initialDescription]);
+  }, [isOpen, initialCategory, initialDescription, profile?.id]);
 
   if (!isOpen) return null;
 
@@ -92,9 +107,16 @@ export function BugReportModal({
 
     try {
       let logsToSend: string | undefined;
+      let logFileName: string | undefined;
       if (attachLogs) {
-        const latest = await getGameLogs().catch(() => ({ logs: detectedLogs }));
-        logsToSend = latest.logs.slice(-200).join("\n");
+        if (literalLogInfo?.content) {
+          logsToSend = literalLogInfo.content;
+          logFileName = literalLogInfo.fileName;
+        } else {
+          const latest = await getGameLogs().catch(() => ({ logs: detectedLogs }));
+          logsToSend = latest.logs.join("\n");
+          logFileName = "latest.log";
+        }
       }
 
       const res = await sendBugReport({
@@ -102,6 +124,8 @@ export function BugReportModal({
         description: description.trim(),
         category,
         accountName: account?.minecraftUsername,
+        profileId: profile?.id,
+        logFileName,
         systemInfo: {
           ramMaxMb,
           launcherVersion,
@@ -229,8 +253,16 @@ export function BugReportModal({
                   onChange={(e) => setAttachLogs(e.target.checked)}
                   className="rounded bg-surface border-divider text-accent size-3.5"
                 />
-                <span className="text-xs font-medium text-neutral-300">
-                  Joindre les logs récents ({detectedLogs.length} lignes) et infos système
+                <span className="text-xs font-medium text-neutral-300 flex items-center gap-1.5 flex-wrap">
+                  <span>Joindre le fichier de log</span>
+                  {literalLogInfo ? (
+                    <span className="rounded bg-accent/20 px-1.5 py-0.5 text-[11px] font-mono text-accent">
+                      {literalLogInfo.fileName} ({literalLogInfo.linesCount} lignes)
+                    </span>
+                  ) : (
+                    <span>({detectedLogs.length} lignes)</span>
+                  )}
+                  <span>et infos système</span>
                 </span>
               </label>
               <div className="text-[11px] text-neutral-500 flex flex-wrap gap-x-3 gap-y-1">

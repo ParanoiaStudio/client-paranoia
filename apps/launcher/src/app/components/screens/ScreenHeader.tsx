@@ -1,11 +1,5 @@
 /**
- * Le titre d'un ecran.
- *
- * <p>Les sept ecrans ouvrent tous de la meme facon dans la maquette: un titre
- * de vingt-six pixels et une phrase qui dit a quoi sert la page. Ecrit une
- * fois, l'ecart entre le titre et la phrase reste le meme d'un ecran a l'autre
- * -- c'est ce qui donne l'impression de passer d'une page a l'autre plutot que
- * d'ouvrir sept fenetres differentes.
+ * En-tête commun des écrans : titre, sous-titre et zone d'actions.
  */
 export function ScreenHeader({
 	title,
@@ -14,7 +8,6 @@ export function ScreenHeader({
 }: {
 	title: string;
 	subtitle: string;
-	/** Ce qui se pose a droite du titre: un filtre, une recherche. */
 	children?: React.ReactNode;
 }) {
 	return (

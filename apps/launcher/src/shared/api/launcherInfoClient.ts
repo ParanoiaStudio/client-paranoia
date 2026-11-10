@@ -1,3 +1,6 @@
+/**
+ * Client des informations publiques : actualités et état du serveur.
+ */
 import type { NewsItem, ServerStatus } from "@paranoia/contracts";
 import { apiRequest } from "./http";
 

@@ -1,3 +1,6 @@
+/**
+ * Import des touches d'une autre instance dans l'instance courante.
+ */
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -9,14 +12,6 @@ type DetectedProfile = { id: string; label: string; options_path: string; launch
 
 type Source = { key: string; label: string; body: { sourceProfileId: string } | { sourceOptionsPath: string } };
 
-/**
- * Reprend les touches d'une autre instance.
- *
- * <p>Les sources sont les autres instances de ce launcher et celles des
- * launchers detectes sur la machine; un fichier options.txt choisi a la main
- * couvre le reste. Seules les touches sont copiees: la langue, le son et les
- * graphismes de cette instance ne bougent pas.
- */
 export function KeybindsImport({ profile }: { profile: LauncherProfile }) {
   const [sources, setSources] = useState<Source[]>([]);
   const [selected, setSelected] = useState("");
@@ -34,14 +29,12 @@ export function KeybindsImport({ profile }: { profile: LauncherProfile }) {
           }
         }
       } catch {
-        // Liste indisponible: les autres sources restent utilisables.
       }
       try {
         for (const d of await invoke<DetectedProfile[]>("get_detected_profiles")) {
           found.push({ key: `d:${d.id}`, label: d.label, body: { sourceOptionsPath: d.options_path } });
         }
       } catch {
-        // Hors Tauri (navigateur de dev): pas de detection.
       }
       if (!cancelled) setSources(found);
     })();

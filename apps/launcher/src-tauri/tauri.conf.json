@@ -14,7 +14,7 @@
       {
         "title": "Paranoia Client",
         "width": 1440,
-        "height": 900,
+        "height": 800,
         "minWidth": 940,
         "minHeight": 620,
         "resizable": true,

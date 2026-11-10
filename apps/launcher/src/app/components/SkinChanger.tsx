@@ -1,3 +1,6 @@
+/**
+ * Changement de skin : choix d'un fichier PNG, aperçu 3D et envoi à Mojang.
+ */
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Shirt, Upload } from "lucide-react";
 
@@ -6,13 +9,10 @@ import { apiRequest } from "../../shared/api/http";
 type Variant = "classic" | "slim";
 
 interface SkinChangerProps {
-  /** Montre ce skin dans l'apercu sans l'appliquer; `null` revient au skin du compte. */
   onPreview: (url: string | null) => void;
-  /** Le compte porte maintenant ce skin. */
   onApplied: (url: string | undefined) => void;
 }
 
-/** Octets -> base64 sans depasser la pile d'appel sur un gros tableau. */
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunk = 0x8000;
@@ -22,13 +22,6 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-/**
- * Changement de skin du compte Minecraft.
- *
- * <p>Le skin se previsualise sur le personnage avant d'etre applique: il
- * change reellement sur le compte Mojang, donc partout, et on ne le defait
- * pas d'un clic une fois envoye.
- */
 export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
   const [open, setOpen] = useState(false);
   const [variant, setVariant] = useState<Variant>("classic");
@@ -47,8 +40,6 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
     }
   }
 
-  // Un apercu qui reste affiche apres la fermeture du panneau ferait croire
-  // que le skin est deja applique.
   useEffect(() => () => releaseObjectUrl(), []);
 
   function reset() {

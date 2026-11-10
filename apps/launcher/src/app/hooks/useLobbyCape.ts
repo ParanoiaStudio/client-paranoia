@@ -1,3 +1,6 @@
+/**
+ * Hook : cape équipée à afficher dans l'aperçu 3D du lobby.
+ */
 import { useEffect, useState } from "react";
 
 import { apiRequest } from "../../shared/api/http";
@@ -9,16 +12,6 @@ type CosmeticItem = {
 	previewUrl: string;
 };
 
-/**
- * La cape portee, pour que le personnage de l'accueil la montre.
- *
- * <p>Relue a l'ouverture puis a chaque fermeture du vestiaire: c'est le seul
- * moment ou l'equipement peut avoir change.
- *
- * <p>Un service injoignable ou un compte deconnecte rend {@code undefined}
- * plutot qu'une erreur: le personnage s'affiche alors sans cape, ce qui est
- * exactement ce qu'il faut montrer.
- */
 export function useLobbyCape(wardrobeOpen: boolean): string | undefined {
 	const [lobbyCape, setLobbyCape] = useState<string | undefined>();
 

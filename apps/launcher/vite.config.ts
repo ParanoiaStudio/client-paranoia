@@ -1,3 +1,6 @@
+/**
+ * Configuration Vite du launcher (React, Tailwind, port de développement).
+ */
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";

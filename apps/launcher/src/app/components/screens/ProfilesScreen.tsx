@@ -1,3 +1,6 @@
+/**
+ * Écran des instances : instance active, liste, favoris et actions de création / import.
+ */
 import { motion } from "motion/react";
 import { ArrowUpRight, Box, FolderInput, Loader2, Package, Play, Plus, Star } from "lucide-react";
 import type { LauncherProfile } from "@paranoia/contracts";
@@ -8,7 +11,6 @@ import { ScreenHeader } from "./ScreenHeader";
 
 type ProfilesScreenProps = {
 	profiles: LauncherProfile[];
-	/** L'instance courante: celle que le bouton Jouer de l'accueil lancerait. */
 	activeId: string | null;
 	running: boolean;
 	onOpen: (profileId: string) => void;
@@ -20,16 +22,6 @@ type ProfilesScreenProps = {
 
 const SPRING = { type: "spring", stiffness: 140, damping: 22 } as const;
 
-/**
- * Les instances installees.
- *
- * <p>L'instance courante passe devant, en grand: c'est celle qu'on lance dans
- * neuf cas sur dix, et la noyer dans une liste egale n'aidait personne. Les
- * autres suivent en lignes, sans cadre -- le trait qui les separe suffit.
- *
- * <p>La taille sur disque que montrait la maquette n'existe pas: aucun champ du
- * profil ne la porte. Les colonnes montrent ce qui est reellement enregistre.
- */
 export function ProfilesScreen({
 	profiles,
 	activeId,
@@ -145,8 +137,6 @@ function ActiveProfile({
 			aria-label="Instance courante"
 			className="grid grid-cols-1 gap-6 border-b border-divider pb-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8"
 		>
-			{/* Le numero de version est la signature de l'ecran: grand, en chasse
-			    fixe, il dit en un coup d'oeil de quelle instance on parle. */}
 			<div className="flex flex-col justify-between gap-2">
 				<span className="text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-400">
 					Instance courante

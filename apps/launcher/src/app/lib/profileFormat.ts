@@ -1,3 +1,6 @@
+/**
+ * Mise en forme des données d'un profil : loader, dernière partie, nombres et tailles.
+ */
 import type { LauncherProfile } from "@paranoia/contracts";
 
 const LOADERS: Record<string, string> = {
@@ -14,7 +17,6 @@ export function loaderLabel(profileTypeId: string): string {
 
 const relative = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
 
-/** « il y a 3 heures », ou « jamais lancée » pour une instance qui n'a pas servi. */
 export function lastPlayedLabel(profile: Pick<LauncherProfile, "lastPlayedAt">): string {
 	if (!profile.lastPlayedAt) return "Jamais lancée";
 

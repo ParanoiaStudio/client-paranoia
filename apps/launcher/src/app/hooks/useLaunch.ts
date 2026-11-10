@@ -1,14 +1,28 @@
+/**
+ * Hook de lancement du jeu : état d'installation, suivi du statut, annulation
+ * et auto-destruction si le compte est banni définitivement.
+ */
 import { useEffect, useState } from "react";
 import type { LauncherProfile, MicrosoftAccount } from "@paranoia/contracts";
 
+import { invoke } from "@tauri-apps/api/core";
 import {
 	cancelLaunch,
+	getBanStatus,
 	getLaunchStatus,
 	launchMinecraftGame,
 	type LaunchStatusResponse,
 } from "../../shared/api/launcherClient";
 
-/** Ce que l'accueil sait de l'etat du lancement. */
+const SELF_DESTRUCT_DELAY_MS = 10_000;
+
+export async function selfDestructIfPermaBanned(setError: (message: string | null) => void) {
+	const ban = await getBanStatus().catch(() => null);
+	if (!ban?.permanent) return;
+	setError(`Vous êtes banni définitivement (${ban.reason}). Le launcher va être désinstallé.`);
+	setTimeout(() => void invoke("self_destruct").catch(console.error), SELF_DESTRUCT_DELAY_MS);
+}
+
 export type InstallState = "idle" | "running" | "done";
 
 const IDLE: LaunchStatusResponse = { state: "idle", progress: 0, text: "" };
@@ -19,19 +33,6 @@ type UseLaunchOptions = {
 	setError: (message: string | null) => void;
 };
 
-/**
- * Le lancement du jeu, et ce que le backend en dit.
- *
- * <p>L'etat vit ici en double, et ce n'est pas une redondance: {@code status}
- * est ce que le backend rapporte, {@code installState} ce que l'interface
- * montre. Les deux divergent volontairement le temps d'un aller-retour --
- * cliquer sur Jouer passe l'interface en « lancement » immediatement, avant
- * que le backend n'ait rien a dire.
- *
- * <p>Le sondage tourne a la seconde tant qu'un profil est choisi. Il s'arrete
- * en changeant de profil, et l'intervalle precedent est coupe: sans cela,
- * passer d'une instance a l'autre en laissait un derriere soi a chaque fois.
- */
 export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 	const [installState, setInstallState] = useState<InstallState>("idle");
 	const [status, setStatus] = useState<LaunchStatusResponse>(IDLE);
@@ -51,6 +52,7 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 				setInstallState((prev) => {
 					if (next.state === "error" && prev === "running") {
 						setError(next.text);
+						void selfDestructIfPermaBanned(setError);
 						return "idle";
 					}
 					if (next.state === "idle" && prev === "running") {
@@ -70,8 +72,6 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 			}
 		};
 
-		// Une premiere fois tout de suite: attendre une seconde apres un
-		// changement de profil laisserait l'ecran sur l'etat du precedent.
 		void checkStatus();
 		intervalId = setInterval(checkStatus, 1000);
 
@@ -91,6 +91,7 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 			);
 		} catch (e) {
 			setError(e instanceof Error ? e.message : "Erreur au lancement du jeu");
+			void selfDestructIfPermaBanned(setError);
 			setInstallState("idle");
 		}
 	}

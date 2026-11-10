@@ -1,3 +1,6 @@
+/**
+ * Client du backend pour l'envoi d'un rapport de bug.
+ */
 import { apiRequest } from "./http";
 
 export type BugReportPayload = {
@@ -5,6 +8,8 @@ export type BugReportPayload = {
   description: string;
   category?: string | undefined;
   accountName?: string | undefined;
+  profileId?: string | undefined;
+  logFileName?: string | undefined;
   systemInfo?: {
     ramMaxMb?: number | null | undefined;
     launcherVersion?: string | undefined;

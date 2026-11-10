@@ -1,3 +1,6 @@
+/**
+ * Fenêtre modale accessible : fond, fermeture par Échap/clic extérieur, titre.
+ */
 import { ReactNode, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 

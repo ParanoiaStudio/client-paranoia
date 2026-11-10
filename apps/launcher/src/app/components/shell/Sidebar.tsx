@@ -1,3 +1,6 @@
+/**
+ * Barre latérale de navigation (entrées principales et secondaires).
+ */
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
 import type { MicrosoftAccount } from "@paranoia/contracts";
@@ -42,7 +45,7 @@ export function Sidebar({
 	return (
 		<nav
 			aria-label="Navigation principale"
-			className="flex w-[252px] shrink-0 flex-col justify-between gap-4 border-r border-divider bg-surface px-3 py-4"
+			className="enter-sweep flex w-[252px] shrink-0 flex-col justify-between gap-4 border-r border-divider bg-surface px-3 py-4"
 		>
 			<div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
 				<div className="px-2 pb-1 text-[11px] uppercase tracking-[0.14em] text-neutral-400">
@@ -176,14 +179,6 @@ export function Sidebar({
 	);
 }
 
-/**
- * Une entree de navigation.
- *
- * <p>L'etat actif est porte par une couche en position absolue plutot que par
- * les classes du bouton: le liseré de gauche et la lueur debordent du cadre, et
- * les poser sur le bouton lui-meme decalait son contenu de trois pixels a
- * chaque changement d'ecran.
- */
 function NavButton({
 	item,
 	active,
@@ -213,10 +208,6 @@ function NavButton({
 				className={`relative size-[21px] shrink-0 ${active ? "text-accent-300" : ""}`}
 			/>
 			<span className="relative flex-1 truncate">{item.label}</span>
-			{/* Sans interlettrage et sans capitales: « Cosmétiques » plus « À VENIR »
-			    espace ne tenaient pas ensemble dans les 252 pixels de la colonne, et
-			    c'est le nom de la destination qui se faisait couper -- l'etiquette
-			    mangeait ce qu'elle qualifie. */}
 			{item.upcoming && (
 				<span className="relative shrink-0 rounded-sm border border-neutral-700 bg-neutral-800/30 px-1.5 py-px text-[10px] font-medium text-neutral-400">
 					à venir

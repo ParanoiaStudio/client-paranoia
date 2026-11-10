@@ -1,3 +1,6 @@
+/**
+ * Écran d'une instance : contenu installé par type (mods, shaders, packs de ressources, datapacks).
+ */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, Loader2, Package, Play, Plus, RefreshCw, Search, Settings, Star, Trash2 } from "lucide-react";
@@ -22,7 +25,6 @@ type ProfileScreenProps = {
 	onFavorite: () => void;
 	onDelete: () => Promise<unknown>;
 	onRefresh: () => Promise<unknown>;
-	/** Ouvre le catalogue sur ce type de contenu, pour cette instance. */
 	onBrowse: (kind: ContentType) => void;
 };
 
@@ -36,13 +38,6 @@ const TABS: { kind: ContentType; label: string; empty: string; noun: string }[] 
 type Content = Record<ContentType, InstalledMod[]>;
 const EMPTY: Content = { mod: [], shader: [], resourcepack: [], datapack: [] };
 
-/**
- * La fiche d'une instance: ce qu'elle contient, et ce qu'on peut en faire.
- *
- * <p>Ouvrir un profil montre ses mods, pas un menu: c'est la question qu'on se
- * pose en cliquant dessus. Les reglages (nom, version, memoire, touches)
- * attendent derriere la molette en haut a droite et n'occupent pas la page.
- */
 export function ProfileScreen({
 	profile,
 	config,
@@ -308,7 +303,6 @@ function ContentRow({
 		setBusy(true);
 		setError(null);
 		try {
-			// Le serveur renomme le fichier (.disabled): on prend sa reponse, pas notre supposition.
 			onChange(await toggleMod(profileId, item.fileName, kind));
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Changement impossible");
@@ -384,7 +378,6 @@ function ContentRow({
 	);
 }
 
-/** Des lignes de la hauteur des vraies, pour que la page ne saute pas a l'arrivee des donnees. */
 function ContentSkeleton() {
 	return (
 		<ul aria-label="Chargement" className="m-0 flex list-none flex-col divide-y divide-divider p-0">

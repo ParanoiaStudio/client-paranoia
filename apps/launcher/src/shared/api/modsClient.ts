@@ -1,10 +1,12 @@
+/**
+ * Client du backend pour le catalogue Modrinth et les contenus installés.
+ */
 import type { LauncherProfile } from "@paranoia/contracts";
 
 import { apiRequest } from "./http";
 
 export type ContentType = "mod" | "shader" | "resourcepack" | "datapack";
 
-/** Ce qu'on peut chercher: du contenu pour une instance, ou une instance entiere. */
 export type CatalogKind = ContentType | "modpack";
 
 export type ModSearchHit = {
@@ -152,11 +154,9 @@ export async function removeMod(
   );
 }
 
-/** Cree une nouvelle instance a partir d'un modpack Modrinth. */
 export async function installModpack(input: {
   projectId: string;
   versionId?: string | undefined;
-  /** Nom de l'instance creee: le titre du modpack dans le catalogue. */
   name?: string | undefined;
 }): Promise<LauncherProfile & { warnings?: string[] }> {
   return apiRequest("/v1/mods/modpacks/install", {

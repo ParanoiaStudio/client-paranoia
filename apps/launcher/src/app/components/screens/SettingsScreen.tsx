@@ -1,3 +1,6 @@
+/**
+ * Écran des paramètres : enveloppe de l'onglet Paramètres avec retour et rafraîchissement.
+ */
 import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -11,21 +14,10 @@ type SettingsScreenProps = {
 	error: string | null;
 	setError: (message: string | null) => void;
 	refreshProfiles: () => Promise<unknown>;
-	/** Rappele apres un enregistrement, pour que le bandeau du bas suive. */
 	onSaved: () => void;
 	onLogout: () => void;
 };
 
-/**
- * Les reglages, et la deconnexion.
- *
- * <p>L'import d'un profil colle en JSON vivait dans la pile des fenetres, alors
- * qu'il ne sert qu'ici. Il redescend dans l'ecran qui l'affiche.
- *
- * <p>La deconnexion etait au fond du menu replie, sous un trait. Elle est ici,
- * en bas des reglages: c'est le seul endroit ou on la cherche, et le seul ou
- * l'on ne risque pas de cliquer dessus par megarde.
- */
 export function SettingsScreen({
 	error,
 	setError,

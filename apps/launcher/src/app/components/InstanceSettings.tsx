@@ -1,3 +1,7 @@
+/**
+ * Fenêtre de réglages d'une instance : nom et options, dossier, import
+ * des touches et zone de suppression.
+ */
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { invoke } from "@tauri-apps/api/core";
@@ -18,14 +22,6 @@ type InstanceSettingsProps = {
 
 const SPRING = { type: "spring", stiffness: 260, damping: 30 } as const;
 
-/**
- * Les reglages d'une instance, dans un panneau qui glisse depuis la droite.
- *
- * <p>Un panneau et non une fenetre centree: on garde la fiche sous les yeux,
- * donc la liste de mods dont on regle la memoire ou la version. Il se ferme a
- * Echap, au clic sur le voile et par son bouton, et rend le focus a la molette
- * qui l'a ouvert.
- */
 export function InstanceSettings({ open, profile, config, onClose, onRefresh, onDelete }: InstanceSettingsProps) {
 	const titleId = useId();
 	const closeRef = useRef<HTMLButtonElement>(null);
@@ -41,8 +37,6 @@ export function InstanceSettings({ open, profile, config, onClose, onRefresh, on
 		return () => window.removeEventListener("keydown", onKey);
 	}, [open, onClose]);
 
-	// Le panneau demarre sous la barre de titre (48 px): reduire et fermer la
-	// fenetre doivent rester accessibles pendant qu'il est ouvert.
 	return (
 		<AnimatePresence>
 			{open && (
@@ -116,7 +110,6 @@ function GeneralForm({
 	const [error, setError] = useState<string | null>(null);
 	const ids = { name: useId(), version: useId(), ram: useId(), res: useId() };
 
-	// Repart du profil quand on change d'instance ou qu'il est actualise.
 	useEffect(() => {
 		setName(profile.name);
 		setVersion(profile.minecraftVersion);
@@ -262,7 +255,6 @@ function DangerZone({
 	const [confirming, setConfirming] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	// Une confirmation oubliee ne doit pas rester armee: elle retombe seule.
 	useEffect(() => {
 		if (!confirming) return;
 		const timer = setTimeout(() => setConfirming(false), 4000);

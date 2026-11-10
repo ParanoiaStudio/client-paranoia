@@ -1,3 +1,6 @@
+/**
+ * Fenêtres superposées de l'application : création d'instance, rapport de bug, mise à jour.
+ */
 import { useTranslation } from "react-i18next";
 import type { LauncherProfile, MicrosoftAccount, RemoteConfiguration } from "@paranoia/contracts";
 
@@ -31,13 +34,6 @@ type AppOverlaysProps = {
 	bugReportData?: { category?: string | undefined; description?: string | undefined } | undefined;
 };
 
-/**
- * Ce qui s'ouvre par-dessus un ecran sans le remplacer.
- *
- * <p>Il n'en reste que deux qui meritent leur statut de fenetre: l'assistant
- * de creation, une tache qu'on mene jusqu'au bout ou qu'on abandonne, et le
- * signalement de bug. L'import et la fiche d'une instance sont des ecrans.
- */
 export function AppOverlays({
 	active,
 	onClose,
@@ -68,8 +64,7 @@ export function AppOverlays({
 				title={t("home.add_instance", "Nouvelle instance")}
 			>
 				<ProfileCreation
-					step={creation.step}
-					setStep={creation.setStep}
+					installing={creation.installing}
 					connected={connected}
 					error={error}
 					profileName={creation.profileName}
@@ -82,8 +77,7 @@ export function AppOverlays({
 					keybindSource={creation.keybindSource}
 					setKeybindSource={creation.setKeybindSource}
 					detectedProfiles={creation.detectedProfiles}
-					importOptions={creation.importOptions}
-					setImportOptions={creation.setImportOptions}
+					ownProfiles={creation.ownProfiles}
 					profileType={creation.profileType}
 					setProfileType={creation.setProfileType}
 					graphicsMode={creation.graphicsMode}
@@ -91,7 +85,6 @@ export function AppOverlays({
 					selectedType={creation.selectedType}
 					selectedGraphics={creation.selectedGraphics}
 					handleInstall={creation.install}
-					installState={running ? "running" : "idle"}
 				/>
 			</Modal>
 
@@ -125,7 +118,6 @@ export function AppOverlays({
 				initialDescription={bugReportData?.description}
 			/>
 
-			{/* Modal pour afficher les erreurs globales (ex: Ban) */}
 			<Modal
 				isOpen={!!error && active === "none" && !creation.isCreating}
 				onClose={() => onClearError?.()}

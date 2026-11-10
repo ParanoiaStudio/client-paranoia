@@ -1,3 +1,6 @@
+/**
+ * Écran d'import : détecte les instances d'autres launchers et importe le profil choisi.
+ */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -7,6 +10,7 @@ import type { LauncherProfile } from "@paranoia/contracts";
 import {
 	importArchive,
 	importPaths,
+	importUrl,
 	inspectSources,
 	migrateProfile,
 	type ImportedProfile,
@@ -20,9 +24,7 @@ type Source = DetectedProfile & { info: SourceInfo | null };
 
 type ImportScreenProps = {
 	onBack: () => void;
-	/** Rafraichit la liste des profils apres un import. */
 	onRefresh: () => Promise<unknown>;
-	/** Ouvre la fiche du profil cree. */
 	onOpenProfile: (profile: LauncherProfile) => void;
 };
 
@@ -39,14 +41,6 @@ function displayName(source: Source): string {
 	return source.info?.name ?? source.label.replace(`${source.launcher} : `, "");
 }
 
-/**
- * Reprendre ses instances depuis un autre launcher, ou depuis un fichier.
- *
- * <p>Les instances detectees montrent ce que l'import va reellement creer: la
- * version, le loader, le nombre de mods. Un chemin de dossier ne dit pas si on
- * importe la bonne instance, et un loader que le launcher ne sait pas lancer
- * vaut mieux d'etre signale avant qu'apres.
- */
 export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenProps) {
 	const [sources, setSources] = useState<Source[]>([]);
 	const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -55,6 +49,7 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 	const [name, setName] = useState("");
 	const [busy, setBusy] = useState<"instance" | "file" | null>(null);
 	const [failure, setFailure] = useState<string | null>(null);
+	const [packUrl, setPackUrl] = useState("");
 	const [result, setResult] = useState<Result | null>(null);
 
 	const detect = useCallback(async () => {
@@ -62,7 +57,6 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 		try {
 			const detected = await invoke<DetectedProfile[]>("get_detected_profiles");
 
-			// La description est un confort: sans elle, les instances restent importables.
 			let infos: SourceInfo[] = [];
 			try {
 				infos = await inspectSources(detected.map((d) => d.options_path));
@@ -141,6 +135,21 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 				await onRefresh();
 				setResult({ profile: null, warnings: [] });
 			}
+		} catch (err) {
+			setFailure(err instanceof Error ? err.message : "Import impossible");
+		} finally {
+			setBusy(null);
+		}
+	}
+
+	async function importFromUrl() {
+		setBusy("file");
+		setFailure(null);
+		setResult(null);
+		try {
+			const profile = await importUrl(packUrl.trim());
+			await onRefresh();
+			setResult({ profile, warnings: profile.warnings ?? [] });
 		} catch (err) {
 			setFailure(err instanceof Error ? err.message : "Import impossible");
 		} finally {
@@ -290,6 +299,24 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 						<p className="m-0 text-[12.5px] text-neutral-400">
 							Tu peux aussi déposer un fichier n'importe où dans la fenêtre.
 						</p>
+						<div className="flex gap-2">
+							<input
+								aria-label="Lien du modpack"
+								placeholder="https://cdn.modrinth.com/….mrpack"
+								value={packUrl}
+								onChange={(e) => setPackUrl(e.target.value)}
+								className="min-w-0 flex-1 rounded-md border border-divider bg-well px-3 py-2 text-[13px] outline-none focus:border-accent"
+							/>
+							<button
+								type="button"
+								onClick={() => void importFromUrl()}
+								disabled={busy !== null || !packUrl.trim()}
+								className="rounded-md border border-divider px-3 py-2 text-[13px] hover:bg-well disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+							>
+								Installer
+							</button>
+						</div>
+						{failure && !selected && <p role="alert" className="m-0 text-[13px] text-danger">{failure}</p>}
 						<dl className="m-0 flex flex-col gap-1.5">
 							{FORMATS.map(([ext, from]) => (
 								<div key={ext} className="flex items-baseline gap-3 text-[12.5px]">
