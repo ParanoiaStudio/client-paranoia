@@ -7,7 +7,6 @@ import gg.paranoia.client.module.Module;
 import gg.paranoia.client.module.ModuleCategory;
 import gg.paranoia.client.module.SliderSetting;
 
-/** Crosshair dessine par le client a la place de celui du jeu. */
 public final class CrosshairModule extends Module {
     public enum Shape {
         CROSS("Croix"),
@@ -60,13 +59,11 @@ public final class CrosshairModule extends Module {
         return thickness.getInt();
     }
 
-    /** Ecart au centre, elargi pendant le cooldown si l'option est active. */
     public int gap(float cooldownProgress) {
         int base = gap.getInt();
         if (!dynamic.get()) {
             return base;
         }
-        // Progression a 1 = arme prete: l'ecart revient a sa valeur de repos.
         return base + Math.round((1f - cooldownProgress) * 4f);
     }
 

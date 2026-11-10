@@ -3,7 +3,6 @@ package gg.paranoia.client.module;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
-/** Valeur numerique bornee, reglee au curseur dans le menu. */
 public final class SliderSetting extends Setting<Double> {
     private final double min;
     private final double max;
@@ -38,13 +37,10 @@ public final class SliderSetting extends Setting<Double> {
     @Override
     public void set(Double raw) {
         double clamped = Math.min(Math.max(raw, min), max);
-        // Arrondi au pas le plus proche, sinon un curseur produit des valeurs
-        // du type 0.7300000000000001 qui s'affichent mal et polluent le fichier.
         double snapped = step > 0 ? Math.round(clamped / step) * step : clamped;
         super.set(Math.min(Math.max(snapped, min), max));
     }
 
-    /** Position 0..1 du curseur, pour le dessin et la saisie a la souris. */
     public double fraction() {
         return max > min ? (value - min) / (max - min) : 0.0;
     }
@@ -57,17 +53,6 @@ public final class SliderSetting extends Setting<Double> {
         return format(value);
     }
 
-    /**
-     * Le libelle le plus large que ce curseur puisse afficher.
-     *
-     * <p>Sert a reserver la place du chiffre une fois pour toutes. Mesurer la
-     * valeur courante ferait sauter le libelle du reglage pendant qu'on fait
-     * glisser le curseur, au moment precis ou l'on regarde ailleurs.
-     *
-     * <p>Les deux bornes sont comparees plutot que la seule borne haute: un
-     * curseur qui descendrait sous zero ecrit son minimum plus large que son
-     * maximum, signe moins compris.
-     */
     public String widestDisplay() {
         String low = format(min);
         String high = format(max);

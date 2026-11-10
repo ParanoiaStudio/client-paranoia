@@ -17,35 +17,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/**
- * Lecture et ecriture de {@code config/paranoia-client.json}.
- *
- * <p>Le fichier vit dans le dossier de configuration de l'instance, donc chaque
- * profil du launcher garde ses propres reglages -- comme ses mods et ses mondes.
- *
- * <p>Un fichier corrompu ou ecrit par une version plus recente ne doit jamais
- * empecher le jeu de demarrer: toute valeur illisible retombe sur son defaut.
- */
 public final class ParanoiaConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger("ParanoiaClient/Config");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String FILE_NAME = "paranoia-client.json";
 
-    /**
-     * Version du schema, pour distinguer un choix du joueur d'un ancien defaut.
-     *
-     * <p>Un fichier sans ce champ a ete ecrit avant le style de HUD, et il pose
-     * un probleme que rien ne signalait: {@link #writeLayout} a toujours ecrit
-     * {@code background}, a chaque sauvegarde, qu'il ait ete choisi ou non.
-     * Chaque joueur avait donc {@code "background": "SOLID"} -- l'ancien defaut
-     * -- inscrit pour ses onze HUD. Relus tels quels, ces onze valeurs sont
-     * autant de derogations, et le style choisi pour le client n'atteint plus
-     * aucun module: la fonctionnalite est inerte pour quiconque a deja lance le
-     * mod une fois.
-     *
-     * <p>D'ou la version. Voir {@link #readLayout}: sur un fichier non versionne,
-     * seule la valeur qui ne peut pas etre l'ancien defaut est gardee.
-     */
     private static final int SCHEMA_VERSION = 2;
 
     private ParanoiaConfig() {
@@ -66,8 +42,6 @@ public final class ParanoiaConfig {
         try {
             root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
         } catch (IOException | RuntimeException err) {
-            // Fichier tronque, JSON invalide, disque illisible: on repart des
-            // defauts plutot que de refuser de demarrer.
             LOGGER.warn("Configuration illisible ({}), valeurs par defaut utilisees", err.toString());
             return;
         }
@@ -97,8 +71,6 @@ public final class ParanoiaConfig {
         if (settings != null && settings.isJsonObject()) {
             JsonObject settingsJson = settings.getAsJsonObject();
             for (Setting<?> setting : module.settings()) {
-                // Chaque Setting valide lui-meme ce qu'il lit et ignore ce qui
-                // ne correspond pas a son type.
                 setting.fromJson(settingsJson.get(setting.id()));
             }
         }
@@ -134,15 +106,6 @@ public final class ParanoiaConfig {
                 if (!style.name().equals(background.getAsString())) {
                     continue;
                 }
-                // Sur un fichier ecrit avant le style de HUD, SOLID est l'ancien
-                // defaut: impossible de savoir s'il a ete choisi, donc on le
-                // traite comme non choisi et le module suit le style.
-                //
-                // Rien n'est perdu au passage, meme pour qui l'avait choisi
-                // volontairement: la forme resolue de Nocturne est arrondie et
-                // celle de Feather aussi, donc le module change d'allure -- ce
-                // qui est precisement ce qu'on lui demandait. Les trois autres
-                // valeurs, elles, ne peuvent venir que d'un choix: on les garde.
                 boolean ancienDefaut = version < SCHEMA_VERSION && style == BackgroundStyle.SOLID;
                 if (!ancienDefaut) {
                     layout.setBackground(style);
@@ -175,15 +138,10 @@ public final class ParanoiaConfig {
 
     public static void save(List<Module> modules) {
         JsonObject root = new JsonObject();
-        // Ecrite en premier pour se lire d'un coup d'oeil dans le fichier. Aucun
-        // module ne s'appelle « version », la cle ne peut donc pas en masquer un.
         root.addProperty("version", SCHEMA_VERSION);
 
         for (Module module : modules) {
             JsonObject entry = new JsonObject();
-            // On enregistre le choix du joueur, pas l'etat effectif: un module
-            // interdit par le serveur ne doit pas revenir desactive une fois
-            // parti sur un autre serveur.
             entry.addProperty("enabled", module.enabledByPlayer());
 
             JsonObject settings = new JsonObject();

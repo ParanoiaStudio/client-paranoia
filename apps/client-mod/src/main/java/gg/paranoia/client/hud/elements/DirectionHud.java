@@ -8,7 +8,6 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.util.math.Direction;
 
-/** Orientation du joueur, en toutes lettres et en axes. */
 public final class DirectionHud extends HudElement {
     private final BooleanSetting showAxis =
         add(new BooleanSetting("axis", "Afficher les axes", true));
@@ -36,7 +35,6 @@ public final class DirectionHud extends HudElement {
         };
     }
 
-    /** Axes tels que les affiche le jeu en F3: utile pour s'orienter. */
     private static String axis(Direction direction) {
         return switch (direction) {
             case NORTH -> "-Z";
@@ -47,8 +45,6 @@ public final class DirectionHud extends HudElement {
         };
     }
 
-    // Un joueur regarde dans quatre directions: le texte ne peut prendre que
-    // huit valeurs, et il en change beaucoup moins souvent qu'il n'y a d'images.
     private String text = label(Direction.NORTH);
     private Direction lastFacing;
     private boolean lastAxis;

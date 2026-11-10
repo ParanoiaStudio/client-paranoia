@@ -8,16 +8,7 @@ import net.minecraft.client.gui.DrawContext;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Mode placement des HUD: la fenetre s'efface, les elements se prennent a la
- * souris et s'aimantent aux bords et entre eux.
- *
- * <p>Il fallait un mode a part. Tant que la fenetre couvrait la moitie de
- * l'ecran, on placait ses HUD sans voir ce qu'on faisait -- c'est aussi pour ca
- * que Lunar en fait un bouton separe.
- */
 public final class HudEditor {
-    /** Distance en pixels sous laquelle un bord s'aimante. */
     private static final int SNAP_DISTANCE = 5;
 
     private static final int BAR_HEIGHT = 22;
@@ -30,7 +21,6 @@ public final class HudEditor {
     private int grabX;
     private int grabY;
 
-    // Reperes d'alignement, recalcules a chaque image de deplacement.
     private final List<Integer> guidesX = new ArrayList<>();
     private final List<Integer> guidesY = new ArrayList<>();
 
@@ -49,7 +39,6 @@ public final class HudEditor {
         guidesY.clear();
     }
 
-    // ------------------------------------------------------------------ rendu
 
     public void render(
         DrawContext context, TextRenderer font, int width, int height, int mouseX, int mouseY) {
@@ -95,11 +84,9 @@ public final class HudEditor {
         int[] box = getMenuModButtonBox(width, height);
         boolean hovered = MenuTheme.inside(mouseX, mouseY, box[0], box[1], box[2], box[3]);
 
-        // Fond violet translucide
         int bgColor = hovered ? 0x994B0082 : 0x774B0082;
         MenuTheme.panel(context, box[0], box[1], box[2], box[3], bgColor);
         
-        // Texte
         MenuTheme.centered(context, font, "PARANOIA MENU MOD", box[0], box[2], box[1] + (box[3] - font.fontHeight) / 2 + 1, 0xFFFFFFFF);
     }
 
@@ -139,9 +126,7 @@ public final class HudEditor {
         return width - BUTTON_WIDTH * 2 - 14;
     }
 
-    // ----------------------------------------------------------------- souris
 
-    /** @return true si le clic ferme le mode edition. */
     public boolean mouseClicked(
         TextRenderer font, int width, int height, int mouseX, int mouseY, int button) {
         int[] btnBox = getMenuModButtonBox(width, height);
@@ -153,14 +138,11 @@ public final class HudEditor {
         int barHeight = BAR_HEIGHT - 8;
 
         if (MenuTheme.inside(mouseX, mouseY, doneX(width), barY, BUTTON_WIDTH, barHeight)) {
-            // "TERMINE" button -> Maybe close or go to FENETRE
             registry.save();
             return true;
         }
 
         if (MenuTheme.inside(mouseX, mouseY, resetX(width), barY, BUTTON_WIDTH, barHeight)) {
-            // Remet au centre l'element selectionne, ou tous si aucun ne l'est:
-            // c'est la sortie de secours quand un HUD a fini hors de l'ecran.
             for (HudElement element : registry.hudElements()) {
                 if (selected == null || element == selected) {
                     element.placeAt(0.5, 0.5);
@@ -171,7 +153,6 @@ public final class HudEditor {
         }
 
         List<HudElement> elements = registry.hudElements();
-        // Du dernier au premier: l'element dessine par-dessus se saisit d'abord.
         for (int i = elements.size() - 1; i >= 0; i--) {
             HudElement element = elements.get(i);
             if (!element.enabledByPlayer()) {
@@ -208,7 +189,6 @@ public final class HudEditor {
         return true;
     }
 
-    // -------------------------------------------------------------- placement
 
     private void updateDrag(TextRenderer font, int width, int height, int mouseX, int mouseY) {
         int[] box = HudRegistry.bounds(dragged, font, width, height);
@@ -224,20 +204,12 @@ public final class HudEditor {
         y = snap(y, elementHeight, false, font, width, height);
 
         float scale = dragged.layout().scale();
-        // La position est stockee dans l'espace mis a l'echelle, comme au rendu.
         dragged.layout().moveTo(
             Math.round(x / scale), Math.round(y / scale),
             (int) (width / scale), (int) (height / scale),
             Math.round(elementWidth / scale), Math.round(elementHeight / scale));
     }
 
-    /**
-     * Aimante un bord, le centre ou le bord oppose de l'element.
-     *
-     * <p>Les cibles sont les bords de l'ecran, son milieu, et les bords des
-     * autres HUD: c'est ce qui permet d'aligner deux panneaux sans les regler
-     * au pixel.
-     */
     private int snap(
         int position, int size, boolean horizontal,
         TextRenderer font, int width, int height) {

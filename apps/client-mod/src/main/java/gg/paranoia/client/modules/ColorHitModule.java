@@ -4,13 +4,6 @@ import gg.paranoia.client.module.ColorSetting;
 import gg.paranoia.client.module.Module;
 import gg.paranoia.client.module.ModuleCategory;
 
-/**
- * Remplace la teinte rouge des entites touchees par une couleur au choix.
- *
- * <p>On se greffe sur la teinte que le jeu applique deja lorsqu'une entite
- * encaisse un coup, plutot que de suivre nous-memes qui a frappe qui: le jeu
- * sait deja quand teinter, on ne change que la couleur.
- */
 public final class ColorHitModule extends Module {
     private static ColorHitModule instance;
 

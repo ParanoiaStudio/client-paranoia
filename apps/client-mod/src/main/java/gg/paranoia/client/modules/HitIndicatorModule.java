@@ -7,13 +7,6 @@ import gg.paranoia.client.module.ModuleCategory;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.hit.HitResult;
 
-/**
- * Colore le crosshair selon ce qui se trouve devant et l'etat de l'arme.
- *
- * <p>Il ne s'agit pas d'un calcul de portee maison: on lit la cible que le jeu
- * a lui-meme retenue sous le viseur. Elle tient deja compte de la portee
- * d'attaque du joueur, des blocs qui font obstacle et du mode de jeu.
- */
 public final class HitIndicatorModule extends Module {
     private static HitIndicatorModule instance;
 
@@ -34,11 +27,6 @@ public final class HitIndicatorModule extends Module {
         return instance;
     }
 
-    /**
-     * Couleur a appliquer au crosshair, ou 0 s'il n'y a rien a signaler.
-     *
-     * @param cooldownProgress avancement du cooldown d'attaque, 1 = arme prete
-     */
     public int colorFor(float cooldownProgress) {
         if (!enabled()) {
             return 0;
@@ -55,8 +43,6 @@ public final class HitIndicatorModule extends Module {
             return 0;
         }
 
-        // Frapper avec une arme non rechargee coute la quasi-totalite des degats:
-        // distinguer les deux etats est tout l'interet de l'indicateur.
         return cooldownProgress >= 1.0f ? readyColor.argb() : reachColor.argb();
     }
 }

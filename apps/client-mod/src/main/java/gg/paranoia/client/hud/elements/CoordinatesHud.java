@@ -7,7 +7,6 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 
-/** Position du joueur, avec les coordonnees du Nether en option. */
 public final class CoordinatesHud extends HudElement {
     private final BooleanSetting showNether =
         add(new BooleanSetting("nether", "Coordonnees Nether", false));
@@ -16,10 +15,6 @@ public final class CoordinatesHud extends HudElement {
     private final ColorSetting color =
         add(new ColorSetting("color", "Couleur du texte", 0xFFFFFFFF));
 
-    // Contenu de l'image en cours, et les valeurs dont il decoule. Un joueur
-    // qui marche change de bloc vingt fois par seconde au plus, alors que le
-    // jeu dessine dix fois plus souvent: le cas courant est celui ou rien n'a
-    // bouge depuis l'image precedente.
     private String[] lines = {"0 / 64 / 0"};
     private int lastX = Integer.MIN_VALUE;
     private int lastY = Integer.MIN_VALUE;
@@ -47,8 +42,6 @@ public final class CoordinatesHud extends HudElement {
         boolean compactNow = compact.get();
         boolean netherNow = showNether.get();
 
-        // Le menu peut s'ouvrir depuis l'ecran titre: on montre un exemple
-        // plutot qu'un cadre vide impossible a positionner.
         int x = hasPlayer ? (int) Math.floor(player.getX()) : 0;
         int y = hasPlayer ? (int) Math.floor(player.getY()) : 64;
         int z = hasPlayer ? (int) Math.floor(player.getZ()) : 0;
@@ -79,16 +72,8 @@ public final class CoordinatesHud extends HudElement {
             : new String[] {"X " + x, "Y " + y, "Z " + z};
     }
 
-    /**
-     * L'ecart entre le libelle d'axe et sa valeur.
-     *
-     * <p>La maquette pose « XYZ » a gauche et la valeur a droite, separes par
-     * le vide plutot que par un signe. Le libelle ne bouge pas quand la valeur
-     * s'allonge -- ce qui arrive des qu'on passe sous zero.
-     */
     private static final int LABEL_GAP = 10;
 
-    /** Le libelle de la ligne: « XYZ » en compact, l'axe sinon. */
     private String labelOf(int index) {
         if (lastCompact) {
             return index == 0 ? "XYZ" : "NETHER";
@@ -101,7 +86,6 @@ public final class CoordinatesHud extends HudElement {
         };
     }
 
-    /** La valeur seule, le libelle d'axe retire du texte prepare. */
     private String valueOf(int index) {
         String line = lines[index];
         String prefix = labelOf(index) + " ";

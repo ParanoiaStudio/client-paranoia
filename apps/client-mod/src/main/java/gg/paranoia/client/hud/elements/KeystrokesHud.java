@@ -11,40 +11,13 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
 
-/**
- * Les touches de deplacement et les clics, comme la grille de la maquette.
- *
- * <p>Les touches sont lues par leur <em>position physique</em> et non par leur
- * lettre: {@code GLFW_KEY_W} designe la touche qui porte un W sur un clavier
- * anglais, c'est-a-dire le Z d'un clavier francais. La grille tombe donc au bon
- * endroit quelle que soit la disposition, ce qu'un releve par lettre ne ferait
- * pas.
- *
- * <p>Les etiquettes, elles, viennent de {@code glfwGetKeyName}, qui rend le
- * caractere que la disposition courante grave sur cette touche. Un joueur en
- * AZERTY lit donc ZQSD, un joueur en QWERTY lit WASD, sans reglage.
- *
- * <p>GLFW plutot qu'un {@code KeyBinding}: son API ne bouge pas d'une version
- * du jeu a l'autre, alors que le constructeur de KeyBinding attend une
- * categorie sous forme de chaine en 1.21.8 et d'objet ensuite. Le mod lit deja
- * sa touche de menu de cette facon.
- */
 public final class KeystrokesHud extends HudElement {
-    /** Cote d'une touche et ecart entre deux, a l'echelle du jeu. */
     private static final int KEY = 20;
     private static final int GAP = 3;
 
-    /** Une touche de la grille: sa position physique, sa colonne, sa rangee. */
     private record Key(int glfw, int column, int row, String fallback) {
     }
 
-    /**
-     * La croix de deplacement, puis la rangee des clics.
-     *
-     * <p>Les boutons de souris portent un code negatif: GLFW les numerote dans
-     * un espace separe de celui des touches, et les melanger donnerait le
-     * bouton gauche pour la barre d'espace.
-     */
     private static final int MOUSE_LEFT = -1;
     private static final int MOUSE_RIGHT = -2;
 
@@ -94,13 +67,6 @@ public final class KeystrokesHud extends HudElement {
         return code == MOUSE_LEFT ? GLFW.GLFW_MOUSE_BUTTON_LEFT : GLFW.GLFW_MOUSE_BUTTON_RIGHT;
     }
 
-    /**
-     * Le caractere que la disposition courante grave sur cette touche.
-     *
-     * <p>{@code glfwGetKeyName} rend {@code null} pour tout ce qui n'est pas un
-     * caractere imprimable -- la barre d'espace, notamment -- d'ou la valeur de
-     * repli portee par chaque touche.
-     */
     private static String etiquette(Key key) {
         if (key.glfw() < 0) {
             return key.fallback();
