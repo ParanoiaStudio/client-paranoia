@@ -94,6 +94,33 @@ eventRouter.put(
   },
 );
 
+eventRouter.put(
+  "/banner",
+  requireAdmin,
+  express.raw({ type: () => true, limit: "10mb" }),
+  (req, res) => {
+    const meta = readMeta();
+    const body = req.body as Buffer;
+    if (!meta) {
+      res.status(409).json({ error: "Aucun evenement en cours" });
+      return;
+    }
+    const isPng = Buffer.isBuffer(body) && body.length > 8 && body.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    const isJpg = Buffer.isBuffer(body) && body.length > 3 && body[0] === 0xff && body[1] === 0xd8;
+    const isWebp = Buffer.isBuffer(body) && body.length > 12 && body.toString("latin1", 0, 4) === "RIFF" && body.toString("latin1", 8, 12) === "WEBP";
+    if (!isPng && !isJpg && !isWebp) {
+      res.status(422).json({ error: "Image attendue (png, jpg ou webp)" });
+      return;
+    }
+    for (const ext of ["png", "jpg", "jpeg", "webp"]) rmSync(join(dir(), `banner.${ext}`), { force: true });
+    const banner = isPng ? "banner.png" : isJpg ? "banner.jpg" : "banner.webp";
+    writeFileSync(join(dir(), banner), body);
+    const next: Meta = { ...meta, banner };
+    writeFileSync(metaFile(), JSON.stringify(next));
+    res.json({ event: next });
+  },
+);
+
 eventRouter.delete("/", requireAdmin, (_req, res) => {
   rmSync(packFile(), { force: true });
   res.json({ event: null });

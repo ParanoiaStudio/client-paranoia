@@ -16,6 +16,7 @@ const envSchema = z.object({
 
   COSMETICS_FILE: z.string().default("./data/cosmetics.json"),
 
+  COSMETICS_PUBLIC_URL: z.string().url().default("https://api.paranoiastudio.fr"),
   COSMETICS_ASSETS_DIR: z.string().default("./data/assets"),
 
   COSMETICS_STATE_FILE: z.string().default("./data/state.json"),
@@ -34,6 +35,7 @@ const envSchema = z.object({
   EVENT_DIR: z.string().default("./data/event"),
 
   LAUNCHER_USERS_FILE: z.string().default("./data/launcher-users.json"),
+  LAUNCHER_LOG_FILE: z.string().default("./data/launches.jsonl"),
   LAUNCHER_BANS_FILE: z.string().default("./data/bans.json"),
 
   MOJANG_SESSION_BASE_URL: z.string().url().default("https://sessionserver.mojang.com"),

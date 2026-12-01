@@ -49,7 +49,7 @@ const parsed = envSchema.parse(process.env);
 export const env = {
   ...parsed,
   SITE_API_URL: parsed.SITE_API_URL.replace(/\/$/, ""),
-  BAN_API_URL: parsed.BAN_API_URL || `${parsed.SITE_API_URL.replace(/\/$/, "")}/launcher/verify`,
+  BAN_API_URL: parsed.BAN_API_URL || "https://api.paranoiastudio.fr/v1/launcher/verify",
   NEWS_API_URL: parsed.NEWS_API_URL || `${parsed.SITE_API_URL}/news`,
   SHOP_API_URL: parsed.SHOP_API_URL || `${parsed.SITE_API_URL}/shop`,
   BUG_REPORT_API_URL:

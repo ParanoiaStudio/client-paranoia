@@ -3,7 +3,7 @@
  * compte, un matériel (hwid) ou une IP est banni ; le routeur admin liste,
  * ajoute et retire les bannissements (stockés en JSON).
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { dirname, resolve } from "node:path";
@@ -36,6 +36,7 @@ interface User {
 
 const file = () => resolve(env.LAUNCHER_USERS_FILE);
 const blocksFile = () => resolve(env.LAUNCHER_BANS_FILE);
+const launchesFile = () => resolve(env.LAUNCHER_LOG_FILE);
 
 function readJson<T>(path: string, fallback: T): T {
   try {
@@ -120,6 +121,11 @@ launcherRouter.post("/verify", async (req, res) => {
     if (ips.length > 20) ips.shift();
   }
   save();
+  // Journal des ouvertures de l'app (une ligne JSON par vérification); shortcut: fichier jamais purgé, à faire tourner si il grossit.
+  try {
+    mkdirSync(dirname(launchesFile()), { recursive: true });
+    appendFileSync(launchesFile(), `${JSON.stringify({ at: now, uuid, username: profile.name, ip })}\n`);
+  } catch { /* le journal ne doit jamais bloquer le lancement */ }
 
   const ban = banFor(uuid, hwid, ip);
   res.status(ban ? 403 : 200).json(ban ? { banned: true, ...ban } : { banned: false });
@@ -175,6 +181,13 @@ adminLauncherRouter.delete("/:uuid/ban", (req, res) => {
   save();
   saveBlocks();
   res.json({ ok: true });
+});
+
+adminLauncherRouter.get("/launches", (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 200, 1), 1000);
+  const lines = existsSync(launchesFile()) ? readFileSync(launchesFile(), "utf8").split("\n").filter(Boolean) : [];
+  const launches = lines.slice(-limit).reverse().flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+  res.json({ launches, total: lines.length });
 });
 
 // Bans manuels (materiel ou IP sans compte connu) : /v1/admin/launcher-users/bans
