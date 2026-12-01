@@ -9,6 +9,7 @@ import {
   saveSettings,
   type LauncherSettings,
 } from "../../../../shared/api/settingsClient";
+import type { ThemePreference } from "../../../theme/season";
 
 export type Lang = "fr" | "en";
 
@@ -24,6 +25,8 @@ export type SettingsForm = {
   keepOpen: boolean;
   autoConnect: boolean;
   lang: Lang;
+  // pas éditable ici, mais conservé pour ne pas écraser le thème choisi
+  theme: ThemePreference;
 };
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
@@ -39,6 +42,7 @@ const DEFAULTS: SettingsForm = {
   keepOpen: false,
   autoConnect: true,
   lang: "fr",
+  theme: "auto",
 };
 
 const clampGo = (v: number) => Math.max(1, Math.min(16, v));
@@ -55,6 +59,7 @@ function fromSettings(s: LauncherSettings): SettingsForm {
     keepOpen: s.keepLauncherOpen,
     autoConnect: s.autoConnect,
     lang: s.language === "en" ? "en" : "fr",
+    theme: s.theme ?? "auto",
   };
 }
 
@@ -128,6 +133,7 @@ export function useSettingsForm(onSaved?: () => void) {
       keepLauncherOpen: values.keepOpen,
       autoConnect: values.autoConnect,
       language: values.lang,
+      theme: values.theme,
     };
     try {
       const saved = fromSettings(await saveSettings(payload));

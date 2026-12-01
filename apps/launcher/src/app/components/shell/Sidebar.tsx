@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 
-import { PRIMARY_NAV, SECONDARY_NAV } from "../../navigation";
+import { NAV_PARENT, PRIMARY_NAV, SECONDARY_NAV } from "../../navigation";
 import { ToileDAraignee } from "./SeasonDecor";
 import type { NavItem, Screen } from "../../navigation";
 

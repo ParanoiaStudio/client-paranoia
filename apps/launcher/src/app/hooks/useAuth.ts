@@ -18,6 +18,7 @@ import {
   type Renouvellement,
 } from "../../shared/api/authClient";
 import { choisitCompteActif, compteActif } from "../../shared/api/compteActif";
+import { ErreurApi } from "../../shared/api/http";
 
 const REDIRECT_URI = "https://login.live.com/oauth20_desktop.srf";
 
