@@ -102,7 +102,11 @@ public final class ParanoiaClient {
 
         REGISTRY.load();
 
+        // Le seul endroit d'ou l'ATH est dessine. Sans cette ligne, les
+        // elements s'enregistrent, s'affichent en mode edition dans le menu, se
+        // sauvegardent -- et ne paraissent jamais en jeu.
         platform.registerHudRenderer(REGISTRY::renderInGame);
+
         ClientTickEvents.END_CLIENT_TICK.register(ParanoiaClient::pollMenuKey);
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             CombatTracker.tick();
@@ -191,5 +195,10 @@ public final class ParanoiaClient {
 
     public static TitleController titleController() {
         return TITLE;
+    }
+
+    /** Le service de presence, pour l'ecran d'accueil qui en montre l'etat. */
+    public static PresenceService presence() {
+        return PRESENCE;
     }
 }

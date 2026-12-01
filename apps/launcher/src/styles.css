@@ -107,68 +107,102 @@ h6 {
   background: var(--color-neutral-700);
 }
 
-/* Entrée du mode événement : une seule lecture au montage, pas de sortie. */
-:root {
-  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+/*
+ * Halloween.
+ *
+ * Un thème saisonnier n'est pas une seconde interface: c'est la même, avec
+ * d'autres jetons. Seuls les fonds et la gamme accentuée changent ici. Les
+ * neutres — donc tout le texte — ne bougent pas, et c'est voulu: ils portent la
+ * lisibilité, et la retoucher pour une décoration serait payer en confort ce
+ * qu'on gagne en ambiance.
+ *
+ * La règle de Nocturne tient, et c'est la seule contrainte qui comptait: chaque
+ * cran orange est posé sur EXACTEMENT la clarté OKLCh de son équivalent violet
+ * (0.9711, 0.9310, 0.8699, 0.7798, 0.6791, 0.5802, 0.4801, 0.3802, 0.2898).
+ * Un `bg-accent-900` remplace donc un `bg-neutral-900` sans que rien ne bouge,
+ * ici comme là-bas. Seule la teinte change — 289° pour le violet, 58° pour
+ * l'orange — avec la chroma relevée d'un cinquième, l'orange étant moins saturé
+ * que le violet à clarté égale et paraissant terne sans cela.
+ *
+ * Les fonds sont les mêmes clartés que Nocturne, réchauffées à 52°: l'escalier
+ * ground/surface/well garde ses trois marches et l'élévation reste juste.
+ *
+ * Contraste mesuré (WCAG 2.1), par rapport au Nocturne qu'il remplace:
+ *   accent sur surface      5,87:1  (Nocturne: 4,71:1)
+ *   accent-300 sur surface 10,10:1  (Nocturne: 10,12:1)
+ *   ink sur ground         14,57:1
+ *   danger sur surface      4,41:1  (identique à Nocturne)
+ */
+:root[data-theme="halloween"] {
+  --color-ground: #221610;
+  --color-surface: #2f231c;
+  --color-well: #342821;
+
+  --color-accent: #ed8725;
+
+  --color-accent-100: #fff3ea;
+  --color-accent-200: #fee2ce;
+  --color-accent-300: #fcc8a2;
+  --color-accent-400: #f8a057;
+  --color-accent-500: #db7d23;
+  --color-accent-600: #b56100;
+  --color-accent-700: #8c4a00;
+  --color-accent-800: #653400;
+  --color-accent-900: #40230b;
+
+  /* Le rouge d'arrêt vire au rose plutôt que de rester orangé: à teinte voisine
+     de l'accent, « ARRÊTER » et « JOUER » se seraient ressemblés de loin, et ces
+     deux boutons occupent la même place à l'écran. Même clarté, donc même
+     contraste qu'avant — 4,41:1 dans les deux thèmes. */
+  --color-danger: #df6076;
+  --color-danger-dim: #792f3c;
 }
 
-@keyframes enter-rise {
-  from { opacity: 0; transform: translateY(10px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+/*
+ * Les décorations de saison.
+ *
+ * Elles restent dans le DOM et c'est l'attribut de thème qui les montre: aucun
+ * composant n'a besoin de connaître le thème, donc aucune prop à faire
+ * descendre dans trois niveaux de coquille pour une toile d'araignée. Elles
+ * sont inertes — `aria-hidden` et sans événements — parce qu'un lecteur d'écran
+ * n'a rien à dire d'une citrouille.
+ */
+.decor-saison {
+  display: none;
 }
 
-@keyframes enter-sweep {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: none; }
+:root[data-theme="halloween"] .decor-saison {
+  display: block;
 }
 
-@keyframes enter-reveal {
-  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
-  to { clip-path: inset(0 0 0 0); opacity: 1; }
+/*
+ * La dérive des chauves-souris.
+ *
+ * Uniquement `translate` et `rotate`, jamais une position: l'animation reste
+ * sur le fil de composition et ne redéclenche aucune mise en page. Vingt
+ * secondes pour une amplitude de quelques pixels — il s'agit de donner vie à
+ * un décor, pas d'attirer l'oeil pendant qu'on lit l'état d'un lancement.
+ */
+@keyframes derive-chauve-souris {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -1.5deg;
+  }
+  50% {
+    translate: -6px 4px;
+    rotate: 1.5deg;
+  }
 }
 
-@keyframes enter-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.chauve-souris {
+  animation: derive-chauve-souris 20s ease-in-out infinite;
 }
 
-.enter-rise { animation: enter-rise 280ms var(--ease-snap) var(--d, 0ms) both; }
-.enter-sweep { animation: enter-sweep 260ms var(--ease-snap) both; }
-.enter-reveal { animation: enter-reveal 360ms var(--ease-snap) both; }
-
+/* Décor immobile plutôt qu'animation accélérée ou supprimée au forceps: le
+   dessin garde tout son sens sans le mouvement, qui n'y portait rien. */
 @media (prefers-reduced-motion: reduce) {
-  .enter-rise,
-  .enter-sweep,
-  .enter-reveal { animation: enter-fade 200ms ease var(--d, 0ms) both; }
+  .chauve-souris {
+    animation: none;
+  }
 }
-
-/* Reflet lent du bandeau événement : mouvement constant, donc linear. */
-@keyframes banner-glide {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(300%); }
-}
-
-.banner-glide { animation: banner-glide 10s linear infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .banner-glide { animation: none; }
-}
-
-/* Intro événement (10 s, rare) : fondu de sortie sur la fin, puis la page se révèle. */
-@keyframes event-intro { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
-
-@keyframes event-intro-title {
-  0% { opacity: 0; transform: translateY(12px) scale(0.98); }
-  12% { opacity: 1; transform: none; }
-  100% { opacity: 1; transform: scale(1.04); }
-}
-
-@keyframes event-intro-glow {
-  0% { opacity: 0; transform: scale(0.5); }
-  50% { opacity: 1; transform: scale(1.3); }
-  100% { opacity: 0.6; transform: scale(0.9); }
-}
-
-.event-intro { animation: event-intro 10s linear both; }
-.event-intro-title { animation: event-intro-title 10s var(--ease-snap) both; }
-.event-intro-glow { animation: event-intro-glow 10s ease-in-out both; }
