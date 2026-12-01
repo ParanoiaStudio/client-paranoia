@@ -6,7 +6,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Copy, Minus, Square, X } from "lucide-react";
 
 import { useAppVersion } from "../../hooks/useAppVersion";
-import { Citrouille } from "./SeasonDecor";
 
 type EventSwitchProps = {
 	on: boolean;
@@ -60,9 +59,21 @@ export function TitleBar({ eventSwitch }: { eventSwitch?: EventSwitchProps }) {
 			</div>
 
 			<div className="flex shrink-0 items-center gap-1.5 text-neutral-300">
-				{/* Elle précède les boutons de fenêtre et garde ses distances: collée
-				    au « réduire », on la viserait en voulant le cliquer. */}
-				<Citrouille className="mr-1.5 size-[21px]" />
+				{eventSwitch && (
+					<button
+						type="button"
+						role="switch"
+						aria-checked={eventSwitch.on}
+						onClick={eventSwitch.onToggle}
+						title="Mode événement"
+						className="mr-2 flex items-center gap-2 text-xs uppercase tracking-[0.08em] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					>
+						Événement
+						<span className={`flex h-[18px] w-8 items-center rounded-full p-0.5 transition-colors duration-200 ${eventSwitch.on ? "bg-accent-600" : "bg-well"}`}>
+							<span className={`size-3.5 rounded-full bg-ink transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${eventSwitch.on ? "translate-x-3.5" : ""}`} />
+						</span>
+					</button>
+				)}
 				<WindowButton
 					label="Réduire"
 					onClick={() => void getCurrentWindow().minimize()}
