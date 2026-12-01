@@ -1,3 +1,6 @@
+/**
+ * Hook : glisser-déposer de fichiers sur la fenêtre pour importer un profil.
+ */
 import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { apiRequest } from "../../shared/api/http";

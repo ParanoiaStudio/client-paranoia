@@ -1,11 +1,20 @@
+/**
+ * Routes /v1/profiles : liste, création, import, export, duplication,
+ * favori, modification, suppression, dossier de l'instance et import des touches.
+ */
 import { Router } from "express";
 import { z } from "zod";
 import { ensureInstanceLayout, instanceDir } from "../launcher/paths.js";
 import { ensureFabricApi } from "../launcher/fabricApi.js";
 import { importProfilesFromPaths } from "./profiles.import.js";
-import { importMrPack } from "./mrpack.service.js";
-import { dirname } from "node:path";
-import { cpSync, existsSync } from "node:fs";
+import { importArchive, UnknownArchiveError } from "./archive.importer.js";
+import { describeSource, inspectSourceInstance } from "./sourceInstance.js";
+import { importKeybinds, KeybindImportError } from "./keybinds.service.js";
+import { basename, dirname, join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import axios from "axios";
+import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { ensurePerformanceMods } from "../launcher/performanceMods.js";
 import {
 	createProfile,
@@ -21,14 +30,16 @@ import { logger } from "../../logger.js";
 
 export const profilesRouter = Router();
 
+const identifierSchema = z.string().min(1).max(64).regex(/^[A-Za-z0-9._-]+$/);
+
 const profileCreateSchema = z.object({
 	name: z.string().min(1).max(64),
-	minecraftVersion: z.string().min(1),
-	profileTypeId: z.string().min(1),
-	graphicsModeId: z.string().min(1),
+	minecraftVersion: identifierSchema,
+	profileTypeId: identifierSchema,
+	graphicsModeId: identifierSchema,
 	ramMb: z.number().int().min(1024).max(65536).default(4096),
 	resolution: z.string().min(3).max(32).default("1920x1080"),
-	optionsTxtPath: z.string().optional(),
+	optionsTxtPath: z.string().max(1024).optional(),
 });
 
 const profilePatchSchema = profileCreateSchema.partial();
@@ -38,9 +49,6 @@ profilesRouter.get("/", (_req, res) => {
 });
 
 profilesRouter.post("/import-paths", async (req, res) => {
-	// Le corps en champ structure et non en second argument: `req.body` etant
-	// typé `any`, la forme console.log passait le controle de types puis
-	// partait en interpolation printf, sans rien afficher du corps.
 	logger.info({ body: req.body }, "[Import] Requête reçue sur /import-paths");
 	try {
 		const { paths } = req.body;
@@ -54,8 +62,6 @@ profilesRouter.post("/import-paths", async (req, res) => {
 		res.json({ success: true });
 	} catch (err) {
 		logger.error({ err }, "[Import] Erreur");
-		// Une exception qui n'est pas une Error renvoyait `{ error: undefined }`,
-		// donc une 500 muette cote launcher.
 		res
 			.status(500)
 			.json({ error: err instanceof Error ? err.message : String(err) });
@@ -63,21 +69,14 @@ profilesRouter.post("/import-paths", async (req, res) => {
 });
 
 
-/**
- * Prepare une instance neuve: arborescence, puis Fabric API.
- *
- * <p>Fabric API part en tache de fond: la creation d'un profil doit rester
- * instantanee, et elle ne doit pas echouer parce que Modrinth est lent ou
- * injoignable. Le lancement le refait de toute facon, cette fois en bloquant,
- * avec la barre de progression et un message clair en cas d'echec.
- */
-async function prepareInstance(profile: {
-	id: string;
-	minecraftVersion: string;
-}): Promise<void> {
+async function prepareInstance(
+	profile: { id: string; minecraftVersion: string },
+	options: { fabricApi?: boolean; performanceMods?: boolean } = {},
+): Promise<void> {
+	const { fabricApi = true, performanceMods = true } = options;
 	await ensureInstanceLayout(profile.id);
 
-	void ensureFabricApi(
+	if (fabricApi) void ensureFabricApi(
 		instanceDir(profile.id),
 		profile.minecraftVersion,
 		() => {},
@@ -90,18 +89,13 @@ async function prepareInstance(profile: {
 			);
 		})
 		.catch((err) => {
-			// Jamais fatal ici: seul le lancement a besoin d'une garantie.
 			console.warn(
 				`[Profils] Fabric API non installe pour ${profile.id}:`,
 				err,
 			);
 		});
 
-	// Les mods d'optimisation suivent le meme regime que Fabric API: en tache de
-	// fond, jamais bloquants. Ils sont un confort, pas une condition -- un profil
-	// sans Sodium reste un profil qui se lance, et le joueur peut les retirer
-	// depuis l'onglet Mods sans qu'on les lui remette.
-	void ensurePerformanceMods(
+	if (performanceMods) void ensurePerformanceMods(
 		profile.id,
 		instanceDir(profile.id),
 		profile.minecraftVersion,
@@ -124,7 +118,6 @@ profilesRouter.post("/", async (req, res, next) => {
 	}
 });
 
-/** Chemin du dossier de l'instance, pour l'ouvrir depuis le launcher. */
 profilesRouter.get("/:id/folder", async (req, res) => {
 	const profile = exportProfile(req.params.id);
 	if (!profile) {
@@ -208,9 +201,91 @@ profilesRouter.post("/import-archive", async (req, res, next) => {
 		if (!archivePath) {
 			return res.status(400).json({ message: "archivePath is required" });
 		}
-		const profile = await importMrPack(archivePath);
-		return res.status(201).json(profile);
+		const { profile, warnings } = await importArchive(archivePath);
+		return res.status(201).json({ ...profile, warnings });
 	} catch (err) {
+		if (err instanceof UnknownArchiveError) {
+			return res.status(422).json({ message: err.message });
+		}
+		return next(err);
+	}
+});
+
+
+profilesRouter.post("/import-url", async (req, res, next) => {
+	let url: URL;
+	try {
+		url = new URL(String(req.body?.url));
+	} catch {
+		return res.status(400).json({ message: "Lien invalide" });
+	}
+	if (url.protocol !== "https:") {
+		return res.status(400).json({ message: "Seuls les liens https sont acceptes" });
+	}
+
+	const file = join(tmpdir(), `paranoia-${randomUUID()}.mrpack`);
+	try {
+		const { data } = await axios.get<ArrayBuffer>(url.href, {
+			responseType: "arraybuffer",
+			timeout: 60_000,
+			maxContentLength: 256 * 1024 * 1024,
+		});
+		writeFileSync(file, Buffer.from(data));
+		const { profile, warnings } = await importArchive(file);
+		return res.status(201).json({ ...profile, warnings });
+	} catch (err) {
+		if (err instanceof UnknownArchiveError) {
+			return res.status(422).json({ message: err.message });
+		}
+		return next(err);
+	} finally {
+		rmSync(file, { force: true });
+	}
+});
+
+profilesRouter.post("/inspect-sources", (req, res, next) => {
+	try {
+		const { paths } = z
+			.object({ paths: z.array(z.string().max(1024)).max(300) })
+			.parse(req.body);
+
+		res.json(
+			paths
+				.filter((p) => basename(p) === "options.txt" && existsSync(p))
+				.map((p) => describeSource(p)),
+		);
+	} catch (err) {
+		next(err);
+	}
+});
+
+const keybindsSchema = z
+	.object({
+		sourceProfileId: z.string().optional(),
+		sourceOptionsPath: z.string().optional(),
+	})
+	.refine((v) => v.sourceProfileId || v.sourceOptionsPath, {
+		message: "sourceProfileId ou sourceOptionsPath requis",
+	});
+
+profilesRouter.post("/:id/import-keybinds", (req, res, next) => {
+	try {
+		const profile = exportProfile(req.params.id);
+		if (!profile) {
+			return res.status(404).json({ message: "Profil introuvable" });
+		}
+
+		const input = keybindsSchema.parse(req.body);
+		const sourceOptions = input.sourceProfileId
+			? join(instanceDir(input.sourceProfileId), "options.txt")
+			: (input.sourceOptionsPath as string);
+
+		const result = importKeybinds(instanceDir(profile.id), sourceOptions);
+		return res.json(result);
+	} catch (err) {
+		if (err instanceof KeybindImportError) {
+			return res.status(422).json({ message: err.message });
+		}
 		return next(err);
 	}
 });
@@ -225,12 +300,16 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 				.json({ message: "optionsTxtPath is required for migration" });
 		}
 
-		// Create profile
-		const profile = createProfile(input);
+		const detected = inspectSourceInstance(optionsPath);
+		const profile = createProfile({
+			...input,
+			name: detected.name ?? input.name,
+			minecraftVersion: detected.minecraftVersion ?? input.minecraftVersion,
+			profileTypeId: detected.profileTypeId ?? input.profileTypeId,
+		});
 		await ensureInstanceLayout(profile.id);
 		const instDir = instanceDir(profile.id);
 
-		// Copy entire instance contents from the other launcher
 		const sourceDir = dirname(optionsPath);
 		try {
 			cpSync(sourceDir, instDir, { recursive: true, force: false });
@@ -238,8 +317,14 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 			console.error("Failed to copy instance data", e);
 		}
 
-		await prepareInstance(profile);
-		return res.status(201).json(profile);
+		await prepareInstance(profile, {
+			fabricApi: profile.profileTypeId === "fabric",
+			performanceMods: false,
+		});
+		const warnings = detected.unsupportedLoader
+			? [`Le loader ${detected.unsupportedLoader} n'est pas gere: les mods de cette instance ne chargeront pas.`]
+			: [];
+		return res.status(201).json({ ...profile, warnings });
 	} catch (err) {
 		return next(err);
 	}

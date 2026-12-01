@@ -1,457 +1,264 @@
-import type { Dispatch, SetStateAction } from "react";
-import { CheckCircle2 } from "lucide-react";
+/**
+ * Formulaire de création d'instance (une seule vue) : nom, version, import
+ * des touches, type de profil et mode graphique.
+ */
+import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type {
-  GraphicsModeDefinition,
-  ProfileTypeDefinition,
-  RemoteConfiguration,
+	GraphicsModeDefinition,
+	LauncherProfile,
+	ProfileTypeDefinition,
+	RemoteConfiguration,
 } from "@paranoia/contracts";
 
-/** Les cinq ecrans de l'assistant, dans l'ordre. */
-export type SetupStep = 1 | 2 | 3 | 4 | 5;
-
-/**
- * Un profil trouve dans un autre launcher installe sur la machine.
- *
- * <p>Les champs sont ceux de la structure Rust {@code DetectedProfile}, seule
- * source de verite: c'est elle qui remplit la reponse de la commande Tauri
- * {@code get_detected_profiles}. Le type declarait auparavant {@code name} la
- * ou Rust envoie {@code label}; personne ne s'en apercevait parce que la liste
- * etait passee en {@code any[]}.
- */
 export type DetectedProfile = {
-  id: string;
-  label: string;
-  options_path: string;
-  launcher: string;
+	id: string;
+	label: string;
+	options_path: string;
+	launcher: string;
 };
 
-/** Ce que l'on reprend d'un profil existant. */
-export type ImportOptions = {
-  keybinds: boolean;
-  sensitivity: boolean;
-  graphics: boolean;
-};
-
-/**
- * Les deux deplacements dans l'assistant, bornes aux ecrans qui existent.
- *
- * <p>Les boutons calculaient {@code step - 1} et {@code step + 1}, ce qui rend
- * un {@code number} quelconque. Les bornes etaient tenues ailleurs -- par
- * l'attribut {@code disabled} du premier bouton et par la condition
- * {@code step < 5} du second -- donc a distance de l'endroit ou le calcul se
- * fait. Les mettre ici les rend verifiables.
- */
-const stepBefore = (step: SetupStep): SetupStep =>
-  step === 1 ? 1 : ((step - 1) as SetupStep);
-
-const stepAfter = (step: SetupStep): SetupStep =>
-  step === 5 ? 5 : ((step + 1) as SetupStep);
-
-/*
- * Sept proprietes etaient en `any`, dont les deux definitions choisies et la
- * liste des profils detectes -- alors que leurs types existent, l'un dans les
- * contrats partages, l'autre a deux fichiers de la. Le cout se voyait chez
- * l'appelant: App.tsx devait ecrire `setStep as any` pour faire passer son
- * SetupStep dans un parametre declare `number`.
- */
 type ProfileCreationProps = {
-  step: SetupStep;
-  setStep: Dispatch<SetStateAction<SetupStep>>;
-  connected: boolean;
-  error: string | null;
-  profileName: string;
-  setProfileName: (name: string) => void;
-  minecraftVersion: string;
-  setMinecraftVersion: (v: string) => void;
-  config: RemoteConfiguration | null;
-  importSettings: boolean;
-  setImportSettings: (v: boolean) => void;
-  keybindSource: string;
-  setKeybindSource: (v: string) => void;
-  detectedProfiles: DetectedProfile[];
-  importOptions: ImportOptions;
-  setImportOptions: Dispatch<SetStateAction<ImportOptions>>;
-  profileType: string;
-  setProfileType: (t: string) => void;
-  graphicsMode: string;
-  setGraphicsMode: (g: string) => void;
-  selectedType: ProfileTypeDefinition | undefined;
-  selectedGraphics: GraphicsModeDefinition | undefined;
-  handleInstall: () => void;
-  installState: string;
+	installing: boolean;
+	connected: boolean;
+	error: string | null;
+	profileName: string;
+	setProfileName: (name: string) => void;
+	minecraftVersion: string;
+	setMinecraftVersion: (v: string) => void;
+	config: RemoteConfiguration | null;
+	importSettings: boolean;
+	setImportSettings: (v: boolean) => void;
+	keybindSource: string;
+	setKeybindSource: (v: string) => void;
+	detectedProfiles: DetectedProfile[];
+	ownProfiles: LauncherProfile[];
+	profileType: string;
+	setProfileType: (t: string) => void;
+	graphicsMode: string;
+	setGraphicsMode: (g: string) => void;
+	selectedType: ProfileTypeDefinition | undefined;
+	selectedGraphics: GraphicsModeDefinition | undefined;
+	handleInstall: () => void;
 };
+
+const EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const select = `w-full appearance-none rounded-md border border-divider bg-ground px-3 py-2.5 font-bold text-ink ${focus}`;
+
+function Label({ children }: { children: React.ReactNode }) {
+	return <div className="mb-2 text-sm font-bold text-neutral-400">{children}</div>;
+}
 
 export function ProfileCreation({
-  step,
-  setStep,
-  connected,
-  error,
-  profileName,
-  setProfileName,
-  minecraftVersion,
-  setMinecraftVersion,
-  config,
-  importSettings,
-  setImportSettings,
-  keybindSource,
-  setKeybindSource,
-  detectedProfiles,
-  importOptions,
-  setImportOptions,
-  profileType,
-  setProfileType,
-  graphicsMode,
-  setGraphicsMode,
-  selectedType,
-  selectedGraphics,
-  handleInstall,
-  installState,
+	installing,
+	connected,
+	error,
+	profileName,
+	setProfileName,
+	minecraftVersion,
+	setMinecraftVersion,
+	config,
+	importSettings,
+	setImportSettings,
+	keybindSource,
+	setKeybindSource,
+	detectedProfiles,
+	ownProfiles,
+	profileType,
+	setProfileType,
+	graphicsMode,
+	setGraphicsMode,
+	selectedType,
+	selectedGraphics,
+	handleInstall,
 }: ProfileCreationProps) {
-  const { t } = useTranslation();
-  return (
-    <div className="bg-surface border-2 border-divider rounded-xl p-8 max-w-2xl mx-auto shadow-2xl">
-      <h3 className="text-2xl font-black text-ink mb-6">
-        {t("wizard.title")}
-      </h3>
+	const { t } = useTranslation();
+	const canCreate = connected && profileName.trim().length > 0 && !installing;
+	const noClientMod =
+		!!config?.clientModVersions?.length && !config.clientModVersions.includes(minecraftVersion);
 
-      <div className="flex gap-2 mb-8">
-        {[1, 2, 3, 4, 5].map((s) => (
-          <div
-            key={s}
-            className={`flex-1 h-3 rounded-sm transition-all ${step >= s ? "bg-accent shadow-[0_0_10px_rgba(157,13,242,0.5)]" : "bg-divider"}`}
-          ></div>
-        ))}
-      </div>
+	return (
+		<form
+			className="flex min-h-0 flex-col"
+			onSubmit={(e) => {
+				e.preventDefault();
+				if (canCreate) handleInstall();
+			}}
+		>
+			<fieldset disabled={installing} className="grid min-h-0 flex-1 gap-8 p-6 md:grid-cols-[2fr_3fr]">
+				{/* Colonne gauche : l'identité de l'instance. Le nom est le point focal. */}
+				<div className="space-y-5">
+					<div>
+						<label htmlFor="profile-name" className="sr-only">
+							{t("wizard.name_label")}
+						</label>
+						<input
+							id="profile-name"
+							type="text"
+							value={profileName}
+							maxLength={48}
+							autoFocus
+							onChange={(e) => setProfileName(e.target.value)}
+							placeholder={t("wizard.name_placeholder")}
+							className={`w-full border-0 border-b-2 border-divider bg-transparent pb-2 text-3xl font-black text-ink placeholder:text-neutral-500 transition-colors duration-150 focus:border-accent ${focus}`}
+						/>
+					</div>
 
-      {error && (
-        <div className="p-4 bg-red-900/50 border-2 border-red-500 rounded text-red-200 font-bold mb-6">
-          {error}
-        </div>
-      )}
+					<div>
+						<Label>{t("wizard.version_label")}</Label>
+						<select
+							value={minecraftVersion}
+							onChange={(e) => setMinecraftVersion(e.target.value)}
+							className={select}
+						>
+							{config?.supportedMinecraftVersions.map((v) => (
+								<option key={v} value={v}>
+									{v}
+									{config.clientModVersions?.includes(v) ? "  — Client Paranoia" : ""}
+								</option>
+							))}
+							{config?.latestSnapshot && (
+								<option value={config.latestSnapshot}>{config.latestSnapshot} — dernière snapshot</option>
+							)}
+						</select>
+						{noClientMod && (
+							<p className="mt-2 text-xs text-amber-400/90">
+								Pas de client Paranoia pour cette version : l'instance se lancera en Minecraft normal.
+								Versions couvertes : {config?.clientModVersions?.join(", ")}.
+							</p>
+						)}
+						{config?.latestSnapshot === minecraftVersion && (
+							<p className="mt-2 text-xs text-amber-400/90">
+								Version de test de Mojang. Fabric et les mods d'optimisation manquent parfois, et un monde
+								ouvert dans une snapshot ne se rouvre pas toujours avant. À réserver à un profil dédié.
+							</p>
+						)}
+					</div>
 
-      {step === 1 && (
-        <div className="space-y-4">
-          <h4 className="text-lg font-bold text-ink">{t("wizard.step1")}</h4>
-          <p className="text-neutral-400">{t("wizard.step1_desc")}</p>
-          {connected ? (
-            <div className="p-4 bg-[#1e6b33] border-2 border-[#34a853] rounded text-ink font-bold flex items-center gap-3">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={3} />
-              {t("wizard.step1_success")}
-            </div>
-          ) : (
-            <p className="text-danger font-bold">
-              {t("wizard.step1_error")}
-            </p>
-          )}
-        </div>
-      )}
+					<div>
+						<label className="flex cursor-pointer items-start gap-3">
+							<input
+								type="checkbox"
+								className={`mt-1 size-4 accent-accent ${focus}`}
+								checked={importSettings}
+								onChange={(e) => setImportSettings(e.target.checked)}
+							/>
+							<span>
+								<span className="block font-bold text-ink">{t("wizard.import_settings")}</span>
+								<span className="text-xs text-neutral-400">{t("wizard.import_settings_desc")}</span>
+							</span>
+						</label>
+						{importSettings && (
+							<select
+								value={keybindSource}
+								onChange={(e) => setKeybindSource(e.target.value)}
+								className={`${select} mt-3`}
+								aria-label={t("wizard.which_profile")}
+							>
+								{ownProfiles.length > 0 && (
+									<optgroup label="Mes instances">
+										{ownProfiles.map((p) => (
+											<option key={p.id} value={`p:${p.id}`}>
+												{p.name}
+											</option>
+										))}
+									</optgroup>
+								)}
+								<option value="auto">{t("wizard.auto")}</option>
+								<optgroup label={t("wizard.detected")}>
+									{detectedProfiles.length === 0 && <option disabled>{t("wizard.searching")}</option>}
+									{detectedProfiles.map((p) => (
+										<option key={p.id} value={p.id}>
+											{p.label}
+										</option>
+									))}
+								</optgroup>
+							</select>
+						)}
+					</div>
+				</div>
 
-      {step === 2 && (
-        <div className="space-y-6">
-          <h4 className="text-lg font-bold text-ink">{t("wizard.step2")}</h4>
-          <div>
-            <label className="block text-sm font-bold text-neutral-400 mb-2">
-              {t("wizard.name_label")}
-            </label>
-            <input
-              type="text"
-              value={profileName}
-              onChange={(e) => setProfileName(e.target.value)}
-              className="w-full bg-ground border-2 border-divider rounded px-4 py-3 text-ink font-bold focus:outline-none focus:border-accent transition-colors"
-              placeholder={t("wizard.name_placeholder")}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-neutral-400 mb-2">
-              {t("wizard.version_label")}
-            </label>
-            <select
-              value={minecraftVersion}
-              onChange={(e) => setMinecraftVersion(e.target.value)}
-              className="w-full bg-ground border-2 border-divider rounded px-4 py-3 text-ink font-bold focus:outline-none focus:border-accent transition-colors appearance-none"
-            >
-              {config?.supportedMinecraftVersions.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                  {config.clientModVersions?.includes(v) ? "  — Client Paranoia" : ""}
-                </option>
-              ))}
+				{/* Colonne droite : le style de jeu. Liste pour le type, commutateur pour les graphismes. */}
+				<div className="space-y-5">
+					<div>
+						<Label>{t("wizard.step3")}</Label>
+						<div role="radiogroup" className="divide-y divide-divider overflow-hidden rounded-md border border-divider">
+							{config?.profileTypes.map((p) => {
+								const on = profileType === p.id;
+								return (
+									<button
+										key={p.id}
+										type="button"
+										role="radio"
+										aria-checked={on}
+										onClick={() => setProfileType(p.id)}
+										className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors duration-150 ${focus} ${
+											on ? "bg-accent/15" : "bg-ground hover:bg-well"
+										}`}
+									>
+										<span
+											className={`mt-1 size-3.5 shrink-0 rounded-full border-2 transition-colors duration-150 ${
+												on ? "border-accent bg-accent" : "border-neutral-600"
+											}`}
+										/>
+										<span>
+											<span className="block font-black text-ink">{p.label}</span>
+											<span className="text-sm text-neutral-400">{p.description}</span>
+										</span>
+									</button>
+								);
+							})}
+						</div>
+					</div>
 
-              {/* La snapshot est a part, et apres les releases: elle est par
-                  construction plus recente que toutes, donc en tete de liste
-                  elle deviendrait le choix par defaut d'un joueur qui veut
-                  simplement jouer. */}
-              {config?.latestSnapshot && (
-                <option value={config.latestSnapshot}>
-                  {config.latestSnapshot}  — dernière snapshot
-                </option>
-              )}
-            </select>
+					<div>
+						<Label>{t("wizard.step4")}</Label>
+						<div role="radiogroup" className="flex rounded-md border border-divider bg-ground p-1">
+							{config?.graphicsModes.map((g) => (
+								<button
+									key={g.id}
+									type="button"
+									role="radio"
+									aria-checked={graphicsMode === g.id}
+									onClick={() => setGraphicsMode(g.id)}
+									className={`flex-1 rounded px-3 py-2 text-sm font-black transition-[background-color,color,transform] duration-150 ${EASE} active:scale-[0.97] ${focus} ${
+										graphicsMode === g.id ? "bg-accent text-ground" : "text-neutral-400 hover:text-ink"
+									}`}
+								>
+									{g.label}
+								</button>
+							))}
+						</div>
+						{selectedGraphics && <p className="mt-2 text-sm text-neutral-400">{selectedGraphics.description}</p>}
+					</div>
+				</div>
+			</fieldset>
 
-            {/* Le launcher propose toutes les versions publiees par Mojang,
-                mais le mod n'est compile que pour quelques-unes. Sans cet
-                avertissement, l'instance se lance sans le client et rien ne
-                dit pourquoi. */}
-            {config?.clientModVersions && config.clientModVersions.length > 0
-              && !config.clientModVersions.includes(minecraftVersion) && (
-              <p className="mt-2 text-xs text-amber-400/90">
-                Le client Paranoia n'existe pas pour cette version. L'instance
-                se lancera en Minecraft normal. Versions couvertes :{" "}
-                {config.clientModVersions.join(", ")}.
-              </p>
-            )}
-
-            {/* Dit a part de l'avertissement ci-dessus, qui ne parle que du
-                mod: sur une snapshot, Fabric et Sodium peuvent manquer
-                egalement, et c'est le monde du joueur qui est en jeu. */}
-            {config?.latestSnapshot === minecraftVersion && (
-              <p className="mt-2 text-xs text-amber-400/90">
-                Version de test publiée par Mojang avant la sortie. Fabric et
-                les mods d'optimisation n'existent parfois pas encore pour
-                elle, et un monde ouvert dans une snapshot ne se rouvre pas
-                toujours dans la version précédente. À réserver à un profil
-                dédié.
-              </p>
-            )}
-          </div>
-
-          <div className="pt-2">
-            <label className="flex items-center gap-3 cursor-pointer group">
-              <div
-                className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-colors ${importSettings ? "bg-accent border-accent" : "bg-ground border-divider group-hover:border-neutral-600"}`}
-              >
-                {importSettings && (
-                  <CheckCircle2
-                    className="w-4 h-4 text-ink"
-                    strokeWidth={3}
-                  />
-                )}
-              </div>
-              <input
-                type="checkbox"
-                className="hidden"
-                checked={importSettings}
-                onChange={(e) => setImportSettings(e.target.checked)}
-              />
-              <div>
-                <span className="font-bold text-ink block">
-                  {t("wizard.import_settings")}
-                </span>
-                <span className="text-xs text-neutral-400">
-                  {t("wizard.import_settings_desc")}
-                </span>
-              </div>
-            </label>
-
-            {importSettings && (
-              <div className="mt-4 pl-9 space-y-4 animate-in slide-in-from-top-2 duration-200">
-                <div>
-                  <label className="block text-xs font-bold text-neutral-400 mb-2 uppercase tracking-wider">
-                    {t("wizard.which_profile")}
-                  </label>
-                  <select
-                    value={keybindSource}
-                    onChange={(e) => setKeybindSource(e.target.value)}
-                    className="w-full bg-ground border border-divider rounded px-4 py-2.5 text-ink font-bold text-sm focus:outline-none focus:border-accent transition-colors appearance-none cursor-pointer"
-                  >
-                    <option value="auto">{t("wizard.auto")}</option>
-                    <optgroup label={t("wizard.detected")}>
-                      {detectedProfiles.length === 0 && (
-                        <option disabled>{t("wizard.searching")}</option>
-                      )}
-                      {detectedProfiles.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
-                </div>
-
-                <div className="space-y-3 pt-1">
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <div
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${importOptions.keybinds ? "bg-accent border-accent" : "bg-ground border-divider group-hover:border-neutral-600"}`}
-                    >
-                      {importOptions.keybinds && (
-                        <CheckCircle2
-                          className="w-3 h-3 text-ink"
-                          strokeWidth={3}
-                        />
-                      )}
-                    </div>
-                    <input
-                      type="checkbox"
-                      className="hidden"
-                      checked={importOptions.keybinds}
-                      onChange={(e) =>
-                        setImportOptions({
-                          ...importOptions,
-                          keybinds: e.target.checked,
-                        })
-                      }
-                    />
-                    <span className="text-sm font-bold text-ink">
-                      {t("wizard.keybinds")}
-                    </span>
-                  </label>
-
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <div
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${importOptions.sensitivity ? "bg-accent border-accent" : "bg-ground border-divider group-hover:border-neutral-600"}`}
-                    >
-                      {importOptions.sensitivity && (
-                        <CheckCircle2
-                          className="w-3 h-3 text-ink"
-                          strokeWidth={3}
-                        />
-                      )}
-                    </div>
-                    <input
-                      type="checkbox"
-                      className="hidden"
-                      checked={importOptions.sensitivity}
-                      onChange={(e) =>
-                        setImportOptions({
-                          ...importOptions,
-                          sensitivity: e.target.checked,
-                        })
-                      }
-                    />
-                    <span className="text-sm font-bold text-ink">
-                      {t("wizard.sensitivity")}
-                    </span>
-                  </label>
-
-                  <label className="flex items-center gap-3 cursor-pointer group">
-                    <div
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${importOptions.graphics ? "bg-accent border-accent" : "bg-ground border-divider group-hover:border-neutral-600"}`}
-                    >
-                      {importOptions.graphics && (
-                        <CheckCircle2
-                          className="w-3 h-3 text-ink"
-                          strokeWidth={3}
-                        />
-                      )}
-                    </div>
-                    <input
-                      type="checkbox"
-                      className="hidden"
-                      checked={importOptions.graphics}
-                      onChange={(e) =>
-                        setImportOptions({
-                          ...importOptions,
-                          graphics: e.target.checked,
-                        })
-                      }
-                    />
-                    <span className="text-sm font-bold text-ink">
-                      {t("wizard.graphics")}
-                    </span>
-                  </label>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="space-y-6">
-          <h4 className="text-lg font-bold text-ink">{t("wizard.step3")}</h4>
-          <div className="grid gap-3">
-            {config?.profileTypes.map((t) => (
-              <div
-                key={t.id}
-                onClick={() => setProfileType(t.id)}
-                className={`p-4 rounded border-2 cursor-pointer transition-all ${profileType === t.id ? "bg-accent/20 border-accent" : "bg-ground border-divider hover:border-neutral-600"}`}
-              >
-                <div className="font-black text-ink">{t.label}</div>
-                <div className="text-sm font-medium text-neutral-400">
-                  {t.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {step === 4 && (
-        <div className="space-y-6">
-          <h4 className="text-lg font-bold text-ink">{t("wizard.step4")}</h4>
-          <div className="grid gap-3">
-            {config?.graphicsModes.map((g) => (
-              <div
-                key={g.id}
-                onClick={() => setGraphicsMode(g.id)}
-                className={`p-4 rounded border-2 cursor-pointer transition-all ${graphicsMode === g.id ? "bg-accent/20 border-accent" : "bg-ground border-divider hover:border-neutral-600"}`}
-              >
-                <div className="font-black text-ink">{g.label}</div>
-                <div className="text-sm font-medium text-neutral-400">
-                  {g.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {step === 5 && (
-        <div className="space-y-6">
-          <h4 className="text-lg font-bold text-ink">{t("wizard.step5")}</h4>
-          <div className="p-6 bg-ground rounded border-2 border-divider space-y-3 font-medium">
-            <div className="flex justify-between border-b border-divider pb-3">
-              <span className="text-neutral-400">{t("wizard.version")}</span>
-              <span className="font-black text-ink">{minecraftVersion}</span>
-            </div>
-            <div className="flex justify-between border-b border-divider py-3">
-              <span className="text-neutral-400">{t("wizard.type")}</span>
-              <span className="font-black text-accent">
-                {selectedType?.label}
-              </span>
-            </div>
-            <div className="flex justify-between pt-3">
-              <span className="text-neutral-400">
-                {t("wizard.graphics_label")}
-              </span>
-              <span className="font-black text-ink">
-                {selectedGraphics?.label}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="flex justify-between mt-8 pt-6 border-t border-divider">
-        <button
-          onClick={() => setStep(stepBefore(step))}
-          disabled={step === 1 || (step === 2 && connected)}
-          className="px-6 py-2 rounded text-neutral-400 font-bold hover:text-ink hover:bg-divider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-        >
-          {t("wizard.back")}
-        </button>
-
-        {step < 5 ? (
-          <button
-            onClick={() => setStep(stepAfter(step))}
-            disabled={step === 1 && !connected}
-            className="px-8 py-2 bg-ink text-black font-black rounded hover:bg-gray-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[4px_4px_0px_rgba(157,13,242,0.5)] active:translate-x-1 active:translate-y-1 active:shadow-none"
-          >
-            {t("wizard.next")}
-          </button>
-        ) : (
-          <button
-            onClick={handleInstall}
-            disabled={installState === "running"}
-            className="px-8 py-2 bg-danger text-ink font-black rounded hover:bg-red-500 transition-all disabled:opacity-50 shadow-[4px_4px_0px_rgba(255,77,77,0.4)] active:translate-x-1 active:translate-y-1 active:shadow-none"
-          >
-            {installState === "running"
-              ? t("wizard.preparing")
-              : t("wizard.forge")}
-          </button>
-        )}
-      </div>
-    </div>
-  );
+			<div className="border-t border-divider bg-surface px-6 py-3">
+				{error && (
+					<p role="alert" className="mb-3 rounded-md border border-red-500 bg-red-900/40 px-3 py-2 text-sm font-bold text-red-200">
+						{error}
+					</p>
+				)}
+				{!connected && (
+					<p className="mb-3 text-sm font-bold text-amber-300">{t("wizard.step1_error")}</p>
+				)}
+				<div className="flex items-center justify-between gap-4">
+					<p className="min-w-0 truncate text-sm text-neutral-400">
+						{minecraftVersion} · <span className="font-bold text-ink">{selectedType?.label}</span> ·{" "}
+						{selectedGraphics?.label}
+					</p>
+					<button
+						type="submit"
+						disabled={!canCreate}
+						className={`inline-flex shrink-0 items-center gap-2 rounded-md bg-accent px-6 py-2.5 font-black text-ground transition-[opacity,transform] duration-150 ${EASE} active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${focus}`}
+					>
+						{installing && <Loader2 className="size-4 animate-spin" aria-hidden />}
+						{installing ? t("wizard.preparing") : t("wizard.forge")}
+					</button>
+				</div>
+			</div>
+		</form>
+	);
 }

@@ -13,7 +13,6 @@ import net.minecraft.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Les quatre pieces d'armure et la main, avec leur durabilite. */
 public final class ArmorHud extends HudElement {
     public enum Orientation {
         HORIZONTAL("Horizontal"),
@@ -30,7 +29,6 @@ public final class ArmorHud extends HudElement {
         }
     }
 
-    /** Ce qu'on lit sous chaque piece. */
     public enum Durability {
         POINTS("Points restants"),
         POURCENTAGE("Pourcentage");
@@ -55,12 +53,6 @@ public final class ArmorHud extends HudElement {
         add(new BooleanSetting("hand", "Inclure la main", true));
     private final BooleanSetting showDurability =
         add(new BooleanSetting("durability", "Durabilite restante", true));
-    /**
-     * Points restants par defaut.
-     *
-     * <p>C'est le chiffre qu'on regarde en combat: un pourcentage ne dit pas
-     * combien de coups il reste, alors que le nombre brut, si.
-     */
     private final EnumSetting<Durability> durabilityFormat = add(new EnumSetting<>(
         "durabilityFormat", "Affichage", Durability.POINTS, Durability.values(), Durability::label));
     private final BooleanSetting hideEmpty =
@@ -77,19 +69,10 @@ public final class ArmorHud extends HudElement {
         return client() != null && client().player != null && count > 0;
     }
 
-    /** Du casque aux bottes, puis la main. */
     private static final EquipmentSlot[] ARMOR_SLOTS = {
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
     };
 
-    /**
-     * Une case affichee, reutilisee d'une image a l'autre.
-     *
-     * <p>La durabilite d'une piece ne bouge qu'a l'usage, soit quelques fois
-     * par minute en combat: la reformater a chaque image reviendrait a jeter
-     * des milliers de chaines par seconde pour afficher un nombre qui n'a pas
-     * change.
-     */
     private static final class Cell {
         ItemStack stack = ItemStack.EMPTY;
         String durability = "";
@@ -101,18 +84,9 @@ public final class ArmorHud extends HudElement {
         Durability builtAs;
     }
 
-    // Cinq au plus: quatre pieces d'armure et la main.
     private final List<Cell> pool = new ArrayList<>();
     private int count;
 
-    /**
-     * Releve les pieces a afficher.
-     *
-     * <p>On demande chaque piece par son emplacement d'equipement plutot que de
-     * parcourir une liste de l'inventaire: le champ `armor` de PlayerInventory
-     * n'existe plus, alors que getEquippedStack(EquipmentSlot) dit ce qu'on veut
-     * et ne depend pas de l'ordre interne des emplacements.
-     */
     @Override
     protected void refresh() {
         count = 0;
@@ -157,9 +131,6 @@ public final class ArmorHud extends HudElement {
         int remaining = max - stack.getDamage();
         cell.percent = max > 0 ? remaining * 100 / max : 100;
 
-        // Les deux nombres comptent, pas seulement celui qu'on affiche: une
-        // case reprise par une autre piece peut avoir la meme durabilite
-        // restante et un pourcentage different, ou l'inverse.
         Durability format = durabilityFormat.get();
         if (remaining == cell.builtFrom && cell.percent == cell.builtPercent && format == cell.builtAs) {
             return;
@@ -172,7 +143,6 @@ public final class ArmorHud extends HudElement {
             format == Durability.POINTS ? String.valueOf(remaining) : cell.percent + "%";
     }
 
-    /** Largeur du plus long texte de durabilite affiche. */
     private int durabilityWidth(TextRenderer textRenderer) {
         int widest = 0;
         for (int index = 0; index < count; index++) {
@@ -184,7 +154,6 @@ public final class ArmorHud extends HudElement {
         return widest;
     }
 
-    /** Hauteur de la jauge d'usure, plus son ecart a l'icone. */
     private static final int GAUGE = 3;
     private static final int GAUGE_GAP = 2;
 
@@ -224,8 +193,6 @@ public final class ArmorHud extends HudElement {
             int slotY = horizontal ? y : y + i * (ICON + SPACING);
 
             if (cell.stack.isEmpty()) {
-                // Emplacement vide affiche: un cadre discret vaut mieux qu'un
-                // trou, sinon les pieces sautent d'une position a l'autre.
                 drawSlotOutline(context, slotX, slotY);
                 continue;
             }
@@ -238,10 +205,6 @@ public final class ArmorHud extends HudElement {
 
             int color = durabilityColor(cell.percent);
             if (horizontal) {
-                // La jauge d'usure de la maquette, sous l'icone: elle dit d'un
-                // coup d'oeil ce que le chiffre demande de lire. Les deux se
-                // completent -- la barre pour la proportion, le chiffre pour
-                // savoir combien de coups il reste.
                 drawGauge(context, slotX, slotY + ICON + GAUGE_GAP, ICON,
                     cell.percent / 100f, color);
                 int textX = slotX + (ICON - measure(textRenderer, cell.durability)) / 2;
@@ -257,21 +220,11 @@ public final class ArmorHud extends HudElement {
         }
     }
 
-    /** Emplacement vide: le liseré arrondi de la maquette, pas un cadre carre. */
     private void drawSlotOutline(DrawContext context, int x, int y) {
         Shapes.roundedOutline(
             context, x, y, ICON, ICON, 3, textColor(0x3F424D));
     }
 
-    /**
-     * La gamme de la maquette, et le rouge garde pour l'urgence.
-     *
-     * <p>C'etait vert, orange, rouge. La maquette n'a pas de vert: une piece
-     * intacte n'est pas un succes, c'est l'etat normal, et le signaler en vert
-     * dit « attention » vingt fois pour rien. Au-dela de la moitie, la piece
-     * prend donc l'accent clair comme le reste du HUD. Le rouge reste sous
-     * vingt pour cent -- la, il y a bien quelque chose a regarder.
-     */
     private static int durabilityColor(int percent) {
         if (percent > 50) {
             return 0xB5ABFC;

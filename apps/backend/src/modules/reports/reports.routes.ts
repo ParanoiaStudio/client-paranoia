@@ -1,9 +1,14 @@
+/**
+ * Route /v1/reports/bug : valide un rapport de bug et l'envoie sur Discord
+ * (webhook) avec les informations système.
+ */
 import { Router } from "express";
 import os from "node:os";
 import { z } from "zod";
 import { logger } from "../../logger.js";
 import { env } from "../../config/env.js";
 import { readSettings } from "../settings/settings.store.js";
+import { getLiteralLogFile } from "../launcher/launcher.service.js";
 
 export const reportsRouter = Router();
 
@@ -12,6 +17,8 @@ const reportSchema = z.object({
   description: z.string().min(1).max(4000),
   category: z.string().default("Crash"),
   accountName: z.string().optional(),
+  profileId: z.string().optional(),
+  logFileName: z.string().optional(),
   systemInfo: z
     .object({
       ramMaxMb: z.number().nullable().optional(),
@@ -126,6 +133,15 @@ reportsRouter.post("/bug", async (req, res, next) => {
       timestamp: new Date().toISOString(),
     };
 
+    let literalLogs = data.logs;
+    let fileName = data.logFileName || (isCrash ? "crash-report.txt" : "latest.log");
+
+    if ((!literalLogs || literalLogs.trim().length === 0) && data.profileId) {
+      const fileInfo = getLiteralLogFile(data.profileId);
+      literalLogs = fileInfo.content;
+      fileName = fileInfo.fileName;
+    }
+
     const sitePayload = {
       title: data.title,
       description: data.description,
@@ -140,7 +156,8 @@ reportsRouter.post("/bug", async (req, res, next) => {
         jvmArgs: settings.jvmArgs,
         javaPath: settings.javaPath,
       },
-      logs: data.logs,
+      logs: literalLogs,
+      logFileName: fileName,
     };
 
     if (env.BUG_REPORT_API_URL) {
@@ -171,11 +188,11 @@ reportsRouter.post("/bug", async (req, res, next) => {
     const payload = { embeds: [embed] };
 
     let response: Response;
-    if (data.logs && data.logs.trim().length > 0) {
+    if (literalLogs && literalLogs.trim().length > 0) {
       const formData = new FormData();
       formData.append("payload_json", JSON.stringify(payload));
-      const blob = new Blob([data.logs], { type: "text/plain" });
-      formData.append("files[0]", blob, "logs.txt");
+      const blob = new Blob([literalLogs], { type: "text/plain" });
+      formData.append("files[0]", blob, fileName);
 
       response = await fetch(webhookUrl, {
         method: "POST",

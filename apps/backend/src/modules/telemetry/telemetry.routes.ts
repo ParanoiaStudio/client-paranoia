@@ -1,3 +1,6 @@
+/**
+ * Routes /v1/telemetry : rapports de crash et événements de sécurité.
+ */
 import { Router } from "express";
 import { env } from "../../config/env.js";
 

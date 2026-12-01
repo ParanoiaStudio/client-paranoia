@@ -1,8 +1,11 @@
+/**
+ * Barre latérale de navigation (entrées principales et secondaires).
+ */
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronsUpDown, Plus, Users } from "lucide-react";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 
-import { PRIMARY_NAV, SECONDARY_NAV } from "../../navigation";
+import { NAV_PARENT, PRIMARY_NAV, SECONDARY_NAV } from "../../navigation";
 import { ToileDAraignee } from "./SeasonDecor";
 import type { NavItem, Screen } from "../../navigation";
 
@@ -25,6 +28,7 @@ export function Sidebar({
 	onSwitchAccount,
 	onAddAccount,
 }: SidebarProps) {
+	const lit = NAV_PARENT[current] ?? current;
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +60,7 @@ export function Sidebar({
 					<NavButton
 						key={item.screen}
 						item={item}
-						active={current === item.screen}
+						active={lit === item.screen}
 						onClick={() => onNavigate(item.screen)}
 						{...(item.screen === "mods" && modCount !== null
 							? { count: modCount }
@@ -70,7 +74,7 @@ export function Sidebar({
 					<NavButton
 						key={item.screen}
 						item={item}
-						active={current === item.screen}
+						active={lit === item.screen}
 						onClick={() => onNavigate(item.screen)}
 					/>
 				))}
@@ -180,14 +184,6 @@ export function Sidebar({
 	);
 }
 
-/**
- * Une entree de navigation.
- *
- * <p>L'etat actif est porte par une couche en position absolue plutot que par
- * les classes du bouton: le liseré de gauche et la lueur debordent du cadre, et
- * les poser sur le bouton lui-meme decalait son contenu de trois pixels a
- * chaque changement d'ecran.
- */
 function NavButton({
 	item,
 	active,
@@ -217,10 +213,6 @@ function NavButton({
 				className={`relative size-[21px] shrink-0 ${active ? "text-accent-300" : ""}`}
 			/>
 			<span className="relative flex-1 truncate">{item.label}</span>
-			{/* Sans interlettrage et sans capitales: « Cosmétiques » plus « À VENIR »
-			    espace ne tenaient pas ensemble dans les 252 pixels de la colonne, et
-			    c'est le nom de la destination qui se faisait couper -- l'etiquette
-			    mangeait ce qu'elle qualifie. */}
 			{item.upcoming && (
 				<span className="relative shrink-0 rounded-sm border border-neutral-700 bg-neutral-800/30 px-1.5 py-px text-[10px] font-medium text-neutral-400">
 					à venir

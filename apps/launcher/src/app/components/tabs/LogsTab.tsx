@@ -1,3 +1,6 @@
+/**
+ * Onglet des journaux : suit les logs du jeu en direct, filtre et copie.
+ */
 import { useEffect, useState, useRef } from "react";
 import { Copy, Trash2, Check, RefreshCw } from "lucide-react";
 import { getGameLogs, clearGameLogs } from "../../../shared/api/launcherClient";
@@ -72,7 +75,6 @@ export function LogsTab() {
 
 	return (
 		<div className="flex flex-col h-[420px] w-full text-sm animate-in fade-in duration-300">
-			{/* Controls Header */}
 			<div className="flex items-center justify-between pb-3 border-b border-zinc-800 mb-3 shrink-0">
 				<div className="flex items-center gap-4">
 					<label className="flex items-center gap-2 text-zinc-400 hover:text-ink cursor-pointer select-none text-xs">
@@ -122,7 +124,6 @@ export function LogsTab() {
 				</div>
 			</div>
 
-			{/* Terminal Display */}
 			<div
 				ref={containerRef}
 				className="flex-1 min-h-0 bg-black/75 rounded-lg border border-zinc-800 p-4 font-mono overflow-y-auto no-scrollbar scroll-smooth relative"

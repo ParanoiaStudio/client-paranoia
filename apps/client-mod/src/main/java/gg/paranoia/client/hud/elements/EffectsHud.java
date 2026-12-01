@@ -12,27 +12,9 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Effets de potion actifs, avec leur niveau et le temps restant.
- *
- * <p>Le nom vient du jeu ({@code StatusEffect.getName()}), pas d'une table
- * maison: il suit donc la langue choisie par le joueur et n'a pas a etre tenu a
- * jour a chaque effet ajoute par Mojang.
- */
 public final class EffectsHud extends HudElement {
-    /** Chiffres romains jusqu'au niveau que le jeu produit reellement. */
     private static final String[] LEVELS = {"", "II", "III", "IV", "V", "VI", "VII", "VIII"};
 
-    /**
-     * Cote de la pastille de couleur, a gauche de chaque effet.
-     *
-     * <p>La maquette y pose le sprite du jeu. Celui-ci se recupere par un
-     * gestionnaire dont ni l'accesseur ni la methode de dessin n'ont la meme
-     * signature d'une version a l'autre -- la sonde de la CI les affiche
-     * desormais, et la vraie icone suivra. En attendant, la couleur que l'effet
-     * declare lui-meme remplit l'emplacement: c'est celle des bulles de potion
-     * du jeu, donc un joueur reconnait Force et Vitesse sans lire leur nom.
-     */
     private static final int CHIP = 9;
 
     private final BooleanSetting showDuration =
@@ -49,16 +31,6 @@ public final class EffectsHud extends HudElement {
         placeAt(0.01, 0.5);
     }
 
-    /**
-     * Une ligne, reutilisee d'une image a l'autre.
-     *
-     * <p>Mutable, contrairement au record qu'elle remplace: le nom d'un effet
-     * s'obtient en rendant un {@code Text} en chaine, ce qui parcourt l'arbre
-     * du texte et alloue. Or ce nom ne change que si l'effet ou son niveau
-     * change -- c'est-a-dire presque jamais, alors que le temps restant, lui,
-     * change une fois par seconde. On garde donc les deux separement, avec ce
-     * dont chacun decoule.
-     */
     private static final class Entry {
         String name = "";
         String time = "";
@@ -95,9 +67,6 @@ public final class EffectsHud extends HudElement {
             }
 
             Entry entry = entryAt(count++);
-            // `var`: le type de l'effet ne se nomme pas de la meme facon d'une
-            // version a l'autre, et on n'a besoin que de son identite et de son
-            // nom -- deux choses que toutes les versions offrent pareil.
             var effect = instance.getEffectType().value();
             int amplifier = instance.getAmplifier();
 
@@ -110,14 +79,9 @@ public final class EffectsHud extends HudElement {
                     ? name + " " + LEVELS[amplifier]
                     : name;
 
-                // La couleur que l'effet declare, opacifiee: getColor rend un
-                // RGB sans canal alpha, et le poser tel quel donnerait une
-                // pastille entierement transparente.
                 entry.tint = 0xFF000000 | effect.getColor();
             }
 
-            // Une duree negative signale un effet sans fin (balise de conduit,
-            // mode creatif): afficher un compte a rebours y serait faux.
             int ticks = instance.getDuration();
             int seconds = ticks < 0 ? -1 : ticks / 20;
 
@@ -136,7 +100,6 @@ public final class EffectsHud extends HudElement {
         return pool.get(index);
     }
 
-    /** Temps restant en m:ss, sans passer par {@code String.format}. */
     private static String formatDuration(int seconds) {
         if (seconds < 0) {
             return "--";
@@ -146,13 +109,6 @@ public final class EffectsHud extends HudElement {
         return (seconds / 60) + (rest < 10 ? ":0" : ":") + rest;
     }
 
-    /**
-     * Largeur de la colonne des noms.
-     *
-     * <p>Recalculee a chaque appel, mais sans rien construire: le parcours porte
-     * sur des chaines deja pretes. C'est la reconstruction de la liste, pas la
-     * mesure, qui coutait.
-     */
     private int nameWidth(TextRenderer textRenderer) {
         int widest = 0;
         for (int index = 0; index < count; index++) {
@@ -161,7 +117,6 @@ public final class EffectsHud extends HudElement {
         return widest;
     }
 
-    /** Hauteur d'une ligne: la pastille est plus haute que le texte. */
     private static int lineHeight(TextRenderer textRenderer) {
         return Math.max(CHIP, textRenderer.fontHeight) + 2;
     }

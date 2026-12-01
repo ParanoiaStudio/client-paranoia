@@ -1,24 +1,7 @@
-// Eprouve la restauration de session au demarrage du launcher.
-//
-// Ce que ce banc protege: ne pas revoir l'ecran de connexion a chaque
-// lancement.
-//
-// Le backend est un processus voisin, demarre par Tauri en meme temps que la
-// fenetre, et il met environ une seconde a ecouter. L'interface, elle,
-// demandait la liste des comptes des son premier rendu -- donc avant. L'appel
-// partait en erreur reseau a chaque demarrage, l'erreur etait avalee en
-// silence, et le launcher en concluait qu'aucun compte n'etait enregistre: le
-// joueur deja connecte retrouvait l'ecran de connexion, et sur Windows la
-// fenetre Microsoft s'ouvrait d'elle-meme par-dessus. Ses comptes etaient
-// pourtant tous dans `accounts.json`, intacts.
-//
-// La regle est donc: on attend le service local, et un echec de lecture ne se
-// confond jamais avec « le joueur n'a aucun compte ».
-//
-// Le module eprouve est celui du launcher (`shared/api/authClient`), servi par
-// un faux backend local qui demarre en retard, comme le vrai.
-//
-// Usage: pnpm exec tsx scripts/test-auth-restore.ts
+/**
+ * Test : restauration de la session au démarrage (comptes enregistrés,
+ * jetons expirés, renouvellement) avec un faux serveur Microsoft.
+ */
 
 import http from "node:http";
 
@@ -33,19 +16,10 @@ function verifie(condition: boolean, message: string): void {
   console.log(`  ECHEC ${message}`);
 }
 
-/**
- * Le port que le launcher interroge par defaut.
- *
- * <p>Il n'est pas surchargeable: `http.ts` lit `import.meta.env`, qui n'existe
- * pas hors de Vite. C'est donc le vrai port qui est servi ici -- ce qui a
- * l'avantage de verifier au passage que les deux cotes sont d'accord dessus.
- */
 const PORT = 47820;
 
 interface Reglage {
-  /** Millisecondes avant que le service se mette a ecouter. */
   demarreApres: number;
-  /** Codes HTTP a rendre sur /v1/auth/accounts, un par appel. 200 ensuite. */
   comptes?: number[];
 }
 
@@ -103,8 +77,6 @@ function sers(reglage: Reglage): Faux {
     res.end(JSON.stringify({ message: "chemin inconnu" }));
   });
 
-  // Le retard est tout l'objet du banc: le launcher demande ses comptes avant
-  // que le service ecoute, exactement comme au demarrage.
   const minuteur = setTimeout(() => {
     serveur.listen(PORT, "127.0.0.1");
   }, reglage.demarreApres);
@@ -124,12 +96,6 @@ function sers(reglage: Reglage): Faux {
 
 let compteur = 0;
 
-/**
- * Charge le client d'authentification du launcher a neuf.
- *
- * <p>Un module neuf par scenario: la chaine de requete suffit a l'ESM pour en
- * fabriquer un, et chaque scenario repart ainsi d'un etat vierge.
- */
 async function charge() {
   compteur++;
   return import(
@@ -169,7 +135,6 @@ async function principal() {
   console.log("\n--- le service est deja la: aucune attente");
   {
     const faux = sers({ demarreApres: 0 });
-    // Le temps que le serveur prenne le port.
     await new Promise((resoudre) => setTimeout(resoudre, 200));
     const client = await charge();
 
@@ -212,10 +177,6 @@ async function principal() {
       leve = true;
     }
 
-    // Le point le plus important du banc. Rendre une liste vide ici ferait
-    // dire au launcher « tu n'as aucun compte » alors que la bonne reponse est
-    // « je n'ai pas pu savoir »: la premiere ouvre la fenetre Microsoft d'elle
-    // -meme, la seconde attend.
     verifie(
       leve,
       "UNE ERREUR EST LEVEE, et non une liste vide -- c'est tout l'objet de ce banc",

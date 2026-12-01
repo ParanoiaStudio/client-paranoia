@@ -1,14 +1,6 @@
 /**
- * Build the backend into a single self-contained executable, then drop it where
- * Tauri expects sidecars (`src-tauri/binaries/<name>-<target-triple><ext>`).
- *
- * Two steps:
- *   1. esbuild bundles src/main.ts and its dependencies into one CommonJS file;
- *   2. Node's SEA support injects that bundle into a copy of the Node binary.
- *
- * The result needs no Node installed on the player's machine, which is the
- * whole point: the launcher ships its own API instead of expecting the user to
- * start one by hand.
+ * Compile le backend Node en exécutable autonome (sidecar Tauri) pour la
+ * plateforme courante, nommé selon le triplet cible attendu par Tauri.
  */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -28,7 +20,6 @@ const isWindows = process.platform === "win32";
 const exeSuffix = isWindows ? ".exe" : "";
 const BINARY_NAME = "paranoia-server";
 
-/** Tauri matches sidecars by Rust target triple, so ask rustc for the real one. */
 function targetTriple() {
   const output = execFileSync("rustc", ["-vV"], { encoding: "utf8" });
   const match = /^host:\s*(\S+)$/m.exec(output);
@@ -52,8 +43,6 @@ async function main() {
 
   const bundlePath = join(workDir, "server.cjs");
   console.log("[sidecar] bundle esbuild...");
-  // API JS plutot que la CLI: le shim d'esbuild ne se resout pas de facon
-  // fiable depuis le store isole de pnpm.
   const esbuild = await import("esbuild");
   await esbuild.build({
     entryPoints: [join(backendDir, "src", "main.ts")],
@@ -87,9 +76,6 @@ async function main() {
   copyFileSync(process.execPath, exePath);
 
   if (isWindows) {
-    // node.exe est signe: la signature devient invalide apres injection, mieux
-    // vaut la retirer proprement. signtool n'est pas toujours dans le PATH,
-    // l'echec n'est donc pas bloquant.
     try {
       run("C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe", ["remove", "/s", exePath], { stdio: "ignore" });
       console.log("[sidecar] signature d'origine retiree");
@@ -121,14 +107,11 @@ async function main() {
     run("chmod", ["+x", exePath]);
   }
 
-  // Copy Prisma query engines to the launcher's search path
   try {
     const fs = await import("node:fs");
     const targetPrismaDir = join(repoRoot, "apps", "launcher", ".prisma", "client");
     
-    // Potential directories to search for query engine binaries
     const candidateDirs = [
-      // Resolve via prisma node package
       (() => {
         try {
           return dirname(require.resolve("prisma/package.json"));
@@ -136,10 +119,8 @@ async function main() {
           return "";
         }
       })(),
-      // Resolve via @prisma/client node package
       (() => {
         try {
-          // Go up two levels: from @prisma/client to @prisma to node_modules, then into .prisma/client
           return join(dirname(require.resolve("@prisma/client/package.json")), "..", "..", ".prisma", "client");
         } catch {
           return "";

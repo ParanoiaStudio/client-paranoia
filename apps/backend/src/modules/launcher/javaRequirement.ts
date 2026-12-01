@@ -1,15 +1,32 @@
+/**
+ * Version majeure de Java requise par une version de Minecraft : lue dans
+ * les métadonnées Mojang (manifeste mis en cache 1 h), avec repli par déduction si Mojang est injoignable.
+ */
 const VERSION_MANIFEST_URL =
   process.env.MINECRAFT_VERSION_MANIFEST_URL ??
   "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 
 const cache = new Map<string, number>();
 
-/**
- * Fallback when Mojang cannot be reached. Mirrors the majors Mojang has
- * required historically; only used offline or if the metadata is missing.
- */
+// Manifeste partage: evite de le retelecharger (~500 Ko) pour chaque version demandee.
+let manifestCache: { at: number; data: Promise<{ versions?: Array<{ id: string; url: string }> }> } | null = null;
+
+function getManifest() {
+  if (!manifestCache || Date.now() - manifestCache.at > 3_600_000) {
+    const data = fetch(VERSION_MANIFEST_URL, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    }).then((r) => {
+      if (!r.ok) throw new Error(`manifeste Mojang: ${r.status}`);
+      return r.json() as Promise<{ versions?: Array<{ id: string; url: string }> }>;
+    });
+    data.catch(() => { manifestCache = null; });
+    manifestCache = { at: Date.now(), data };
+  }
+  return manifestCache.data;
+}
+
 function guessFromVersion(minecraftVersion: string): number {
-  // Gère les anciennes versions (1.x.y) et les nouvelles (ex: 26.1 depuis le Game drop de 2026)
   const oldMatch = /^1\.(\d+)(?:\.(\d+))?/.exec(minecraftVersion);
   const newMatch = /^(\d+)(?:\.(\d+))?/.exec(minecraftVersion);
   
@@ -23,22 +40,16 @@ function guessFromVersion(minecraftVersion: string): number {
     featureVersion = Number(newMatch[1]);
     patchVersion = Number(newMatch[2] ?? 0);
   } else {
-    return 25; // Par défaut pour les versions très récentes ou inconnues
+    return 25;
   }
 
   if (featureVersion <= 16) return 8;
   if (featureVersion <= 19) return 17;
   if (featureVersion === 20 && patchVersion < 5) return 17;
   if (featureVersion === 20 || featureVersion === 21) return 21;
-  return 25; // Pour 1.22+ ou 26+ (Game drops), Java 25 (class version 69.0)
+  return 25;
 }
 
-/**
- * Java major required by a Minecraft version, read from Mojang's own metadata.
- *
- * Every version's JSON carries `javaVersion.majorVersion`, so a future release
- * asking for Java 25 or 27 is handled without touching this code.
- */
 export async function requiredJavaMajor(
   minecraftVersion: string,
 ): Promise<number> {
@@ -48,17 +59,8 @@ export async function requiredJavaMajor(
   }
 
   try {
-    const manifestRes = await fetch(VERSION_MANIFEST_URL, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!manifestRes.ok) {
-      throw new Error(`manifeste Mojang: ${manifestRes.status}`);
-    }
+    const manifest = await getManifest();
 
-    const manifest = (await manifestRes.json()) as {
-      versions?: Array<{ id: string; url: string }>;
-    };
     const entry = manifest.versions?.find((v) => v.id === minecraftVersion);
     if (!entry?.url) {
       throw new Error(`version ${minecraftVersion} absente du manifeste`);

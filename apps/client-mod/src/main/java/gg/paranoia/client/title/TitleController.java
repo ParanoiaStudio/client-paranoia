@@ -39,17 +39,6 @@ import java.util.Set;
  * tous les ecrans qui s'en servent. Les faces, elles, sont de simples images.
  */
 public final class TitleController {
-    /**
-     * La boutique. Le mod ne la connait pas autrement: elle vit sur le site,
-     * pas dans l'API, et le launcher l'ouvre deja dans le navigateur du
-     * systeme pour que le gestionnaire de mots de passe et les moyens de
-     * paiement enregistres soient la. En jeu, le passage par
-     * {@link ConfirmLinkScreen} est ce que fait Minecraft pour tout lien: le
-     * joueur voit l'adresse avant que quoi que ce soit s'ouvre.
-     *
-     * <p>Surchargeable par la meme propriete systeme que l'API, pour les
-     * essais.
-     */
     private static final String BOUTIQUE =
         System.getProperty("paranoia.boutique", "https://paranoiastudio.fr/shop").trim();
 
@@ -67,7 +56,6 @@ public final class TitleController {
     private static final String COSMETIQUES =
         System.getProperty("paranoia.cosmetiques", BOUTIQUE + "#cosmetiques").trim();
 
-    /** Ce qu'un bouton declenche. */
     public enum Action {
         SOLO,
         MULTI,
@@ -184,14 +172,6 @@ public final class TitleController {
     /** La boutique garde sa couleur propre: c'est ce qui la distingue. */
     private static final int VERT = 0xFF5BD98A;
 
-    /**
-     * Le logo, pose sur un carre transparent de 512.
-     *
-     * <p>Le dessin lui-meme n'est pas carre -- il est une fois et demie plus
-     * large que haut -- mais la texture l'est: une puissance de deux evite
-     * toute surprise d'echantillonnage, et les marges transparentes ne coutent
-     * rien. On dessine donc le carre, et le logo occupe la bande du milieu.
-     */
     private static final Identifier LOGO =
         Identifier.of("paranoia_client", "textures/gui/title/logo.png");
 
@@ -237,7 +217,6 @@ public final class TitleController {
     private static final int LOGO_H = 54;
     private static final int LOGO_L = LOGO_TEXTURE_L * LOGO_H / LOGO_TEXTURE_H;
 
-    /** Les icones, un fichier par dessin, au double de leur taille a l'ecran. */
     private static final int ICONE_TEXTURE = 32;
     private static final int BLANC = 0xFFFFFFFF;
 
@@ -298,7 +277,6 @@ public final class TitleController {
     public void onClosed() {
     }
 
-    // ------------------------------------------------------------------ rendu
 
     public void render(DrawContext context, int mouseX, int mouseY) {
         this.mouseX = mouseX;
@@ -449,8 +427,6 @@ public final class TitleController {
     private void logo(DrawContext context, Saison saison) {
         int haut = hautLogo();
 
-        // Meme reserve que pour le panorama: la texture peut ne pas encore
-        // exister a la premiere image. Le nom reste, lui, toujours lisible.
         try {
             Platforms.get().drawTexture(
                 context, saison == Saison.HALLOWEEN ? LOGO_SAISON : LOGO,
@@ -783,7 +759,6 @@ public final class TitleController {
         }
     }
 
-    // --------------------------------------------------------------- position
 
     /**
      * Repose les boutons pour la taille courante.
@@ -928,9 +903,6 @@ public final class TitleController {
             case BOUTIQUE -> ConfirmLinkScreen.open(ecran, BOUTIQUE, true);
             case COSMETIQUES -> ConfirmLinkScreen.open(ecran, COSMETIQUES, true);
             case OPTIONS -> client.setScreen(new OptionsScreen(ecran, client.options));
-            // Les deux seuls boutons qui ne quittent pas l'ecran: ils changent
-            // ce qu'on est en train de regarder, et le resultat se voit sur
-            // place. Les envoyer dans un sous-menu pour cela serait absurde.
             case TEINTE -> {
                 MenuAccueilModule reglages = MenuAccueilModule.instance();
                 if (reglages != null) {
@@ -953,23 +925,7 @@ public final class TitleController {
         }
     }
 
-    /*
-     * Les deux reglages, avec leur valeur par defaut quand le module n'est pas
-     * la.
-     *
-     * <p>Il y est toujours a l'usage -- l'ecran n'existe que parce que le
-     * module l'a demande. Mais le pire echec imaginable ici est un plantage de
-     * l'ecran-titre, c'est-a-dire un jeu qui ne demarre plus du tout, et une
-     * valeur par defaut coute une ligne.
-     */
 
-    /**
-     * Dit une fois ce qui n'a pas pu etre dessine.
-     *
-     * <p>Une fois, et non a chaque image: ces echecs durent le temps d'un
-     * chargement de ressources, soit une soixantaine d'images, et les
-     * imprimer toutes noierait le journal au moment ou on le lit.
-     */
     private void signale(String quoi, RuntimeException echec) {
         if (!signale.add(quoi)) {
             return;

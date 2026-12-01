@@ -1,3 +1,7 @@
+/**
+ * Composant racine du launcher : amorçage, connexion, navigation entre
+ * écrans, lancement du jeu, mode Événement et fenêtres superposées.
+ */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LauncherProfile } from "@paranoia/contracts";
@@ -9,17 +13,21 @@ import { StatusBar } from "./components/shell/StatusBar";
 import { TitleBar } from "./components/shell/TitleBar";
 import { AccountsScreen } from "./components/screens/AccountsScreen";
 import { CosmeticsScreen } from "./components/screens/CosmeticsScreen";
+import { EventScreen } from "./components/screens/EventScreen";
 import { HomeScreen } from "./components/screens/HomeScreen";
 import { LogsScreen } from "./components/screens/LogsScreen";
+import { ImportScreen } from "./components/screens/ImportScreen";
 import { ModsScreen } from "./components/screens/ModsScreen";
+import { ProfileScreen } from "./components/screens/ProfileScreen";
+import { ProfilesScreen } from "./components/screens/ProfilesScreen";
 import { SettingsScreen } from "./components/screens/SettingsScreen";
 import { ShopScreen } from "./components/screens/ShopScreen";
-import { VersionsScreen } from "./components/screens/VersionsScreen";
 import {
 	BootstrapErrorScreen,
 	LoadingScreen,
 	LoginScreen,
 } from "./components/screens/StatusScreens";
+import type { CatalogKind } from "../shared/api/modsClient";
 import type { Overlay, Screen } from "./navigation";
 import { bandeauSaison } from "./theme/season";
 
@@ -36,28 +44,24 @@ import { useSettings } from "./hooks/useSettings";
 import { useTheme } from "./hooks/useTheme";
 import { useUpdater } from "./hooks/useUpdater";
 
-/**
- * Le composant racine: il cable, il ne dessine pas.
- *
- * <p>Il choisit entre les quatre etats d'amorcage -- erreur, chargement,
- * connexion, application -- puis, dans le dernier, entre les huit destinations
- * de la barre laterale.
- *
- * <p>Ces destinations etaient des fenetres empilees par-dessus l'accueil, et
- * l'accueil portait leurs raccourcis replies derriere un carre. Elles sont
- * maintenant des ecrans que la barre laterale designe: l'accueil n'a plus a
- * savoir qu'elles existent, et elles n'ont plus a se dessiner par-dessus lui.
- */
 export function App() {
 	const { t } = useTranslation();
 
 	const [error, setError] = useState<string | null>(null);
 	const [screen, setScreen] = useState<Screen>("home");
 	const [overlay, setOverlay] = useState<Overlay>("none");
+	const [modsKind, setModsKind] = useState<CatalogKind>("mod");
 	const [bugReportData, setBugReportData] = useState<
 		{ category?: string | undefined; description?: string | undefined } | undefined
 	>(undefined);
 	const version = useAppVersion();
+	const [eventMode, setEventMode] = useState(() => {
+		try {
+			return localStorage.getItem("paranoia.eventMode") === "1";
+		} catch {
+			return false;
+		}
+	});
 
 	const {
 		connected,
@@ -76,7 +80,6 @@ export function App() {
 
 	const {
 		state: updateState,
-		install: installUpdate,
 		dismiss: dismissUpdate,
 	} = useUpdater();
 
@@ -105,8 +108,6 @@ export function App() {
 	const saison = bandeauSaison(theme);
 	const { isDragging, isProcessing } = useFileDrop(refreshProfiles);
 
-	// Le profil courant: celui qui est choisi, ou le premier a defaut. Le bouton
-	// Jouer, le compteur de mods et la fiche d'instance parlent tous de lui.
 	const mainProfile =
 		profiles.find((p) => p.id === selectedProfileId) ?? profiles[0] ?? null;
 
@@ -122,14 +123,24 @@ export function App() {
 
 	const creation = useProfileCreation({
 		config,
+		profiles,
 		refreshProfiles,
 		setError,
 		onInstalled: () => setOverlay("none"),
 		fallbackError: t("wizard.install_fail"),
 	});
 
+	const event = config?.event ?? null;
+	const eventOn = eventMode;
+	function toggleEvent() {
+		setEventMode((on) => {
+			localStorage.setItem("paranoia.eventMode", on ? "0" : "1");
+			return !on;
+		});
+	}
+
 	function openCreation() {
-		creation.start(connected);
+		creation.start();
 		setOverlay("create_profile");
 	}
 
@@ -143,12 +154,6 @@ export function App() {
 		return <BootstrapErrorScreen error={error} onRetry={retry} />;
 	}
 
-	// `restoringSession` compte autant que `loading`. Il etait expose par
-	// useAuth et personne ne le lisait: pendant que le jeton Microsoft se
-	// renouvelait -- un aller-retour reseau jusqu'a login.live.com -- l'ecran
-	// « Connexion requise » s'affichait a un joueur deja connecte, puis basculait
-	// tout seul. On attendait donc devant un ecran qui disait le contraire de ce
-	// qui se passait.
 	if (loading || restoringSession || !config) {
 		return <LoadingScreen />;
 	}
@@ -170,11 +175,11 @@ export function App() {
 	}
 
 	return (
-		<div className="flex h-screen w-full flex-col overflow-hidden bg-ground">
-			<TitleBar />
+		<div className="flex h-dvh w-full flex-col overflow-hidden bg-ground">
+			<TitleBar eventSwitch={{ on: eventOn, onToggle: toggleEvent }} />
 
 			<div className="flex min-h-0 flex-1">
-				<Sidebar
+				{!eventOn && <Sidebar
 					current={screen}
 					onNavigate={setScreen}
 					modCount={modCount}
@@ -182,10 +187,21 @@ export function App() {
 					accounts={accounts}
 					onSwitchAccount={handleSwitchAccount}
 					onAddAccount={handleMicrosoftConnect}
-				/>
+				/>}
 
-				<main className="flex min-w-0 flex-1 flex-col">
-					{screen === "home" && (
+				<main key={eventOn ? "event" : "normal"} className={`flex min-w-0 flex-1 flex-col${eventOn ? "" : " enter-rise"}`}>
+					{eventOn && (
+						<EventScreen
+							event={event}
+							profiles={profiles}
+							running={running}
+							status={status}
+							onRefresh={refreshProfiles}
+							onPlay={play}
+							onStop={() => void cancel()}
+						/>
+					)}
+					{!eventOn && screen === "home" && (
 						<HomeScreen
 							profile={mainProfile}
 							modCount={modCount}
@@ -206,34 +222,89 @@ export function App() {
 						/>
 					)}
 
-					{screen === "versions" && (
-						<VersionsScreen
+					{!eventOn && screen === "versions" && (
+						<ProfilesScreen
 							profiles={profiles}
-							selectedId={mainProfile?.id ?? null}
-							onSelect={setSelectedProfileId}
-							onOpenInstance={(id) => {
+							activeId={mainProfile?.id ?? null}
+							running={running}
+							onOpen={(id) => {
 								setSelectedProfileId(id);
-								setOverlay("instance");
+								setScreen("profile");
 							}}
+							onPlay={play}
 							onCreate={openCreation}
-							onMigrate={() => setOverlay("migrate_profile")}
+							onImport={() => setScreen("import")}
+							onBrowseModpacks={() => {
+								setModsKind("modpack");
+								setScreen("mods");
+							}}
 						/>
 					)}
 
-					{screen === "mods" && (
+					{!eventOn && screen === "profile" &&
+						(mainProfile ? (
+							<ProfileScreen
+								profile={mainProfile}
+								config={config}
+								running={running}
+								onBack={() => setScreen("versions")}
+								onPlay={() => play(mainProfile)}
+								onFavorite={() => void handleFavoriteProfile(mainProfile.id)}
+								onDelete={() => handleDeleteProfile(mainProfile.id)}
+								onRefresh={refreshProfiles}
+								onBrowse={(kind) => {
+									setModsKind(kind);
+									setScreen("mods");
+								}}
+							/>
+						) : (
+							<ProfilesScreen
+								profiles={profiles}
+								activeId={null}
+								running={running}
+								onOpen={(id) => setSelectedProfileId(id)}
+								onPlay={play}
+								onCreate={openCreation}
+								onImport={() => setScreen("import")}
+								onBrowseModpacks={() => {
+									setModsKind("modpack");
+									setScreen("mods");
+								}}
+							/>
+						))}
+
+					{!eventOn && screen === "import" && (
+						<ImportScreen
+							onBack={() => setScreen("versions")}
+							onRefresh={refreshProfiles}
+							onOpenProfile={(profile) => {
+								setSelectedProfileId(profile.id);
+								setScreen("profile");
+							}}
+						/>
+					)}
+
+					{!eventOn && screen === "mods" && (
 						<ModsScreen
 							profiles={profiles}
 							selectedProfileId={selectedProfileId}
 							setSelectedProfileId={setSelectedProfileId}
-							modCount={modCount}
+							kind={modsKind}
+							setKind={setModsKind}
+							refreshProfiles={refreshProfiles}
+							onOpenProfile={(id) => {
+								setSelectedProfileId(id);
+								setScreen("profile");
+							}}
+							onGoProfiles={() => setScreen("versions")}
 							setError={setError}
 						/>
 					)}
 
-					{screen === "cosmetics" && <CosmeticsScreen />}
-					{screen === "shop" && <ShopScreen />}
+					{!eventOn && screen === "cosmetics" && <CosmeticsScreen />}
+					{!eventOn && screen === "shop" && <ShopScreen />}
 
-					{screen === "accounts" && (
+					{!eventOn && screen === "accounts" && (
 						<AccountsScreen
 							account={account}
 							accounts={accounts}
@@ -244,7 +315,7 @@ export function App() {
 						/>
 					)}
 
-					{screen === "settings" && (
+					{!eventOn && screen === "settings" && (
 						<SettingsScreen
 							error={error}
 							setError={setError}
@@ -254,7 +325,7 @@ export function App() {
 						/>
 					)}
 
-					{screen === "logs" && <LogsScreen />}
+					{!eventOn && screen === "logs" && <LogsScreen />}
 				</main>
 			</div>
 
@@ -266,7 +337,6 @@ export function App() {
 
 			<UpdateModal
 				state={updateState}
-				onInstall={installUpdate}
 				onDismiss={dismissUpdate}
 			/>
 
@@ -281,16 +351,7 @@ export function App() {
 				onClearError={() => setError(null)}
 				connected={connected}
 				mainProfile={mainProfile}
-				refreshProfiles={refreshProfiles}
-				onFavorite={handleFavoriteProfile}
-				onDelete={handleDeleteProfile}
-				onOpenMods={() => {
-					setOverlay("none");
-					setScreen("mods");
-				}}
-				modCount={modCount}
 				running={running}
-				onPlay={play}
 				creation={creation}
 				isDragging={isDragging}
 				isProcessing={isProcessing}

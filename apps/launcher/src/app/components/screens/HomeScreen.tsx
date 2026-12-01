@@ -1,3 +1,6 @@
+/**
+ * Écran d'accueil : instance active, bouton JOUER, progression, skin et actualités.
+ */
 import { useState } from "react";
 import { AlertTriangle, Bug, ChevronDown, Layers, Maximize2, Play, X } from "lucide-react";
 import type {
@@ -28,14 +31,6 @@ type HomeScreenProps = {
 	onReportBug?: ((initialData?: { category?: string | undefined; description?: string | undefined } | undefined) => void) | undefined;
 };
 
-/**
- * Les libelles de l'etat de lancement.
- *
- * <p>Le backend envoie deja un texte, et c'est lui qui s'affiche des qu'il en
- * a un. Cette table ne couvre que le cas ou il n'a encore rien dit: sans elle,
- * la ligne restait vide entre le clic et la premiere reponse, ce qui donnait
- * l'impression que le clic n'avait rien declenche.
- */
 const FALLBACK_STATUS: Record<LaunchStatusResponse["state"], string> = {
 	idle: "Prêt",
 	downloading_java: "Installation de Java…",
@@ -45,14 +40,6 @@ const FALLBACK_STATUS: Record<LaunchStatusResponse["state"], string> = {
 	error: "Le lancement a échoué",
 };
 
-/**
- * L'accueil: l'instance courante, son lancement, et les actualites.
- *
- * <p>Il ne porte plus la navigation. Les raccourcis qui s'entassaient autour du
- * bouton de lancement -- mods, journaux, dossier, instances -- sont passes dans
- * la barre laterale, ou ils sont visibles en permanence au lieu d'etre replies
- * derriere un carre.
- */
 export function HomeScreen({
 	profile,
 	modCount,
@@ -70,10 +57,6 @@ export function HomeScreen({
 }: HomeScreenProps) {
 	const [newsExpanded, setNewsExpanded] = useState(true);
 	const [isFullNewsOpen, setIsFullNewsOpen] = useState(false);
-	// La progression arrive de 0 a 100. L'ancien accueil la multipliait encore
-	// par cent avant de la poser en largeur: la barre passait a fond des le
-	// premier pourcent, et le debordement etant masque, elle avait l'air de
-	// fonctionner.
 	const progress = running ? Math.min(100, Math.max(0, status.progress)) : 0;
 	const statusText = status.text.trim() || FALLBACK_STATUS[status.state];
 
@@ -203,16 +186,6 @@ export function HomeScreen({
 						</span>
 					</div>
 
-					{/*
-					  L'embleme flouté deborde volontairement du cadre: il est pose
-					  avant le conteneur qui rogne, pas dedans. C'est ce debordement
-					  qui fait la lueur a gauche du panneau -- range a l'interieur, il
-					  se reduirait a une tache grise derriere le personnage.
-
-					  `mix-blend-mode: lighten` plutot qu'une opacite seule: sur un fond
-					  sombre, il n'ajoute que ce qui est plus clair que lui, donc il
-					  eclaire sans salir les noirs.
-					*/}
 					<div className="relative h-[220px] rounded-md bg-ground shadow-[inset_0_0_0_2px_var(--color-divider)]">
 						<img
 							alt=""

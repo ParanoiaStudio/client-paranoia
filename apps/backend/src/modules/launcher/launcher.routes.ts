@@ -1,77 +1,52 @@
+/**
+ * Routes /v1/launcher : détection et installation de Java, lancement et
+ * annulation d'une partie, statut, journaux du jeu et état de bannissement.
+ */
 import { Router } from "express";
+import { permanentBan } from "./banCheck.js";
 import { z } from "zod";
 import {
-	launchMinecraft,
-	getLaunchStatus,
-	cancelLaunch,
 	getGameLogs,
 	clearGameLogs,
+	getLiteralLogFile,
 } from "./launcher.service.js";
 import { markProfilePlayed } from "../profiles/profiles.store.js";
 import { detecteJava, sondeJava } from "./javaDetect.js";
 import { sessionDeLancement } from "../auth/auth.session.js";
 import { EchecRenouvellement } from "../auth/auth.microsoft.js";
 import { ensureJava } from "./javaDownloader.js";
-import { paranoiaDataDir } from "./paths.js";
+import { instanceDir, paranoiaDataDir } from "./paths.js";
+import { env } from "../../config/env.js";
+import { checkBan } from "./banCheck.js";
+import { addLog } from "./launcher.logs.js";
+import { tuningFlags } from "./jvmFlags.js";
+import { prepareInstanceOptions } from "./launcher.instance.js";
+import { exportProfile } from "../profiles/profiles.store.js";
+import { readSettings } from "../settings/settings.store.js";
+import { getManifest } from "../catalog/catalog.routes.js";
+import { minecraftVersionType } from "../catalog/minecraftVersions.js";
+import { setIdlePresence, setPlayingPresence } from "../discord/discord.service.js";
 
 export const launcherRouter = Router();
 
+const profileIdSchema = z
+	.string()
+	.min(1)
+	.max(128)
+	.regex(/^[A-Za-z0-9._-]+$/);
+
 const playSchema = z.object({
-	profileId: z.string().min(1),
-	minecraftVersion: z.string().min(1),
-	ramMb: z.number().int().positive(),
+	profileId: profileIdSchema,
+	minecraftVersion: z.string().min(1).max(64).regex(/^[A-Za-z0-9._-]+$/),
+	ramMb: z.number().int().min(512).max(131072),
 	account: z.object({
-		// Absent des launchers anterieurs a la 0.7.31: on retombe alors sur le
-		// pseudonyme pour retrouver la session enregistree.
 		id: z.string().optional(),
-		minecraftUuid: z.string(),
-		minecraftUsername: z.string(),
-		accessToken: z.string(),
+		minecraftUuid: z.string().min(1).max(64).regex(/^[A-Za-z0-9-]+$/),
+		minecraftUsername: z.string().min(1).max(16),
+		accessToken: z.string().min(1).max(4096),
 	}),
 });
 
-launcherRouter.post("/play", async (req, res, next) => {
-	try {
-		const body = playSchema.parse(req.body);
-		const account = await sessionDeLancement(body.account);
-
-		// Note ici, et non a la fin du lancement: c'est l'instance qu'on a
-		// choisi de jouer qui doit remonter en tete, meme si le telechargement
-		// echoue ensuite. On la retrouve ainsi en premier au prochain
-		// demarrage, ce qui est justement le moment ou on veut reessayer.
-		markProfilePlayed(body.profileId);
-
-		// We don't await the launch here because it takes a long time and stays open
-		// We just start the process and return success
-		launchMinecraft(
-			body.profileId,
-			body.minecraftVersion,
-			body.ramMb,
-			account,
-		).catch((err: unknown) => {
-			console.error("[Launcher] Game launch failed:", err);
-		});
-
-		res.json({ status: "launching" });
-	} catch (err) {
-		// Le renouvellement echoue avant le lancement: on repond tout de suite,
-		// plutot que de laisser le joueur attendre le telechargement pour voir
-		// Minecraft afficher « Invalid session » a la fin.
-		if (err instanceof EchecRenouvellement) {
-			return res.status(err.definitif ? 401 : 503).json({
-				message: err.definitif
-					? "Session Microsoft expiree: reconnecte-toi pour jouer."
-					: `Session non renouvelee (${err.message}). Reessaie dans un instant.`,
-			});
-		}
-		next(err);
-	}
-});
-
-/**
- * Les Java installes sur la machine, pour que le joueur choisisse au lieu de
- * taper un chemin absolu qu'il ne connait pas.
- */
 launcherRouter.get("/java", async (_req, res, next) => {
 	try {
 		return res.json(await detecteJava());
@@ -80,12 +55,6 @@ launcherRouter.get("/java", async (_req, res, next) => {
 	}
 });
 
-/**
- * Verifie un chemin saisi a la main et rend ce que la JVM declare.
- *
- * <p>Repondre « ce fichier n'est pas un Java » au moment ou on le choisit vaut
- * mieux que de le decouvrir a l'echec du lancement, apres le telechargement.
- */
 launcherRouter.post("/java/verifier", async (req, res, next) => {
 	try {
 		const { chemin } = z
@@ -97,9 +66,6 @@ launcherRouter.post("/java/verifier", async (req, res, next) => {
 	}
 });
 
-/**
- * Telecharge et installe une version de Java dans le dossier du launcher (paranoiaDataDir).
- */
 launcherRouter.post("/java/install", async (req, res, next) => {
 	try {
 		const { major } = z
@@ -127,18 +93,21 @@ launcherRouter.post("/java/install", async (req, res, next) => {
 	}
 });
 
-launcherRouter.get("/status/:profileId", (req, res) => {
-	const status = getLaunchStatus(req.params.profileId);
-	res.json(status);
-});
-
-launcherRouter.post("/cancel/:profileId", (req, res) => {
-	cancelLaunch(req.params.profileId);
-	res.json({ status: "canceled" });
+launcherRouter.get("/ban", (_req, res) => {
+	res.json({ permanent: permanentBan !== null, reason: permanentBan });
 });
 
 launcherRouter.get("/logs", (_req, res) => {
 	res.json({ logs: getGameLogs() });
+});
+
+launcherRouter.get("/logs/file", (req, res) => {
+	const profileId =
+		typeof req.query.profileId === "string"
+			? profileIdSchema.parse(req.query.profileId)
+			: undefined;
+	const logFile = getLiteralLogFile(profileId);
+	res.json(logFile);
 });
 
 launcherRouter.post("/logs/clear", (_req, res) => {
@@ -146,3 +115,72 @@ launcherRouter.post("/logs/clear", (_req, res) => {
 	res.json({ status: "cleared" });
 });
 
+
+
+// Le lancement lui-même est fait par Tauri (Rust) : ce plan lui donne tout ce qui vit côté Node.
+launcherRouter.post("/plan", async (req, res, next) => {
+	try {
+		const body = playSchema.parse(req.body);
+		const account = await sessionDeLancement(body.account);
+		const profile = exportProfile(body.profileId);
+		if (!profile) return res.status(404).json({ message: `Profile ${body.profileId} not found` });
+
+		markProfilePlayed(body.profileId);
+		const manifest = getManifest(profile.minecraftVersion, profile.profileTypeId, profile.graphicsModeId);
+		const settings = readSettings();
+		const gameDir = instanceDir(body.profileId);
+		await prepareInstanceOptions(gameDir, profile, settings, addLog);
+
+		return res.json({
+			profileId: body.profileId,
+			minecraftVersion: body.minecraftVersion,
+			versionType: await minecraftVersionType(body.minecraftVersion),
+			account,
+			rootPath: paranoiaDataDir(),
+			gameDir,
+			javaPath: settings.javaPath.trim(),
+			javaMajorHint: manifest.requiredJavaMajor || 0,
+			fabricLoaderVersion: manifest.fabricLoaderVersion ?? null,
+			artifacts: manifest.artifacts,
+			clientMod: manifest.clientMod ?? null,
+			ramMaxMb: body.ramMb || settings.ramMaxMb,
+			ramMinMb: Math.min(settings.ramMinMb, body.ramMb || settings.ramMaxMb),
+			width: settings.width,
+			height: settings.height,
+			fullscreen: settings.fullscreen,
+			tuningFlags: tuningFlags(8),
+			userJvmArgs: settings.jvmArgs.split(/\s+/).filter(Boolean),
+			banCheck: Boolean(env.BAN_API_URL),
+		});
+	} catch (err) {
+		if (err instanceof EchecRenouvellement) {
+			return res.status(err.definitif ? 401 : 503).json({
+				message: err.definitif
+					? "Session Microsoft expiree: reconnecte-toi pour jouer."
+					: `Session non renouvelee (${err.message}). Reessaie dans un instant.`,
+			});
+		}
+		return next(err);
+	}
+});
+
+launcherRouter.post("/logs/append", (req, res) => {
+	const { lines } = z.object({ lines: z.array(z.string().max(8192)).max(2000) }).parse(req.body);
+	for (const line of lines) addLog(line);
+	res.json({ status: "ok" });
+});
+
+launcherRouter.post("/ban/check", async (req, res) => {
+	const { accessToken } = z.object({ accessToken: z.string().min(1).max(4096) }).parse(req.body);
+	const reason = await checkBan({ accessToken });
+	res.json({ reason, permanent: permanentBan !== null });
+});
+
+launcherRouter.post("/presence", (req, res) => {
+	const body = z
+		.object({ state: z.enum(["playing", "idle"]), version: z.string().max(64).optional(), username: z.string().max(16).optional() })
+		.parse(req.body);
+	if (body.state === "playing") setPlayingPresence(body.version ?? "", body.username ?? "");
+	else setIdlePresence();
+	res.json({ status: "ok" });
+});

@@ -1,32 +1,15 @@
+/**
+ * Installe Fabric API dans l'instance (version adaptée à Minecraft) et
+ * nettoie les versions précédentes.
+ */
 import fs from "node:fs";
 import path from "node:path";
 import { listProjectVersions } from "../mods/modrinth.service.js";
 import { downloadVerified, hashFile, safeUnlink } from "./verifiedDownload.js";
 
-/**
- * Installe Fabric API dans le dossier `mods` du profil.
- *
- * <p>Le launcher installait le loader Fabric mais jamais Fabric API, qui est un
- * mod a part entiere. Or le client Paranoia le declare en dependance
- * obligatoire, comme la quasi-totalite des mods Fabric: sans lui, le loader
- * refuse de charger le mod, et le joueur voit un jeu qui demarre sans que rien
- * ne reponde.
- *
- * <p>Il va bien dans `mods`, contrairement au mod Paranoia: c'est une
- * bibliotheque publique dont les mods installes par le joueur ont besoin aussi.
- */
 
 const FABRIC_API_PROJECT = "fabric-api";
 
-/**
- * Fabric API deja pose dans l'instance par un lancement precedent.
- *
- * <p>C'est le disque qui dit si Fabric API est la, pas Modrinth. La difference
- * compte: une recherche qui echoue faisait conclure a une absence, et le mod
- * Paranoia etait alors volontairement laisse de cote alors que Fabric API se
- * trouvait dans `mods` depuis la veille -- le jeu demarrait sans le mod, sans
- * message et sans erreur.
- */
 export function findInstalledFabricApi(gameDir: string): string | null {
   const modsDir = path.join(gameDir, "mods");
 
@@ -58,7 +41,6 @@ export async function ensureFabricApi(
       loader: "fabric",
     });
   } catch (err) {
-    // Modrinth injoignable: si Fabric API est deja installe, il fera l'affaire.
     const installed = findInstalledFabricApi(gameDir);
     if (installed) {
       onProgress("Fabric API deja installe", 100);
@@ -69,7 +51,6 @@ export async function ensureFabricApi(
 
   const latest = versions[0];
   if (!latest) {
-    // Version de Minecraft trop recente pour Fabric API, ou Modrinth muet.
     return findInstalledFabricApi(gameDir);
   }
 
@@ -92,8 +73,6 @@ export async function ensureFabricApi(
       (percentage) => onProgress("Telechargement de Fabric API...", percentage),
     );
   } catch (err) {
-    // Meme raisonnement qu'au-dessus: une version deja posee vaut mieux que
-    // rien, et surtout mieux que renoncer a charger le mod Paranoia.
     const installed = findInstalledFabricApi(gameDir);
     if (installed) {
       return installed;
@@ -105,12 +84,6 @@ export async function ensureFabricApi(
   return target;
 }
 
-/**
- * Supprime les Fabric API laisses par les versions precedentes.
- *
- * <p>Ici, contrairement au mod Paranoia, ils sont dans `mods`: deux versions du
- * meme mod y coexistant, le loader refuserait de demarrer.
- */
 async function removeOtherVersions(modsDir: string, keep: string): Promise<void> {
   let entries: string[];
   try {

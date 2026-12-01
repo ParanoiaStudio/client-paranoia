@@ -1,6 +1,13 @@
+/**
+ * Client du backend pour le catalogue Modrinth et les contenus installés.
+ */
+import type { LauncherProfile } from "@paranoia/contracts";
+
 import { apiRequest } from "./http";
 
 export type ContentType = "mod" | "shader" | "resourcepack" | "datapack";
+
+export type CatalogKind = ContentType | "modpack";
 
 export type ModSearchHit = {
   projectId: string;
@@ -40,7 +47,7 @@ export async function searchMods(opts: {
   query: string;
   gameVersion?: string | undefined;
   loader?: string | undefined;
-  projectType?: ContentType | undefined;
+  projectType?: CatalogKind | undefined;
   limit?: number | undefined;
   offset?: number | undefined;
 }): Promise<{ hits: ModSearchHit[]; total: number }> {
@@ -145,4 +152,15 @@ export async function removeMod(
     `/v1/mods/installed/${encodeURIComponent(profileId)}/${encodeURIComponent(fileName)}?type=${encodeURIComponent(type)}`,
     { method: "DELETE" },
   );
+}
+
+export async function installModpack(input: {
+  projectId: string;
+  versionId?: string | undefined;
+  name?: string | undefined;
+}): Promise<LauncherProfile & { warnings?: string[] }> {
+  return apiRequest("/v1/mods/modpacks/install", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }

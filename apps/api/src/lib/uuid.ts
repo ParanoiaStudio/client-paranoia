@@ -1,17 +1,10 @@
+/**
+ * Normalisation des UUID Minecraft (avec ou sans tirets, casse) vers une
+ * forme unique ; renvoie null si la valeur n'est pas un UUID.
+ */
 const DASHED = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const UNDASHED = /^[0-9a-f]{32}$/;
 
-/**
- * Ramene un identifiant de compte a une seule forme.
- *
- * <p>Mojang renvoie les UUID sans tirets, Minecraft les manipule avec, et les
- * deux se croisent dans ce service. Comparer les deux formes sans les
- * normaliser donne un ensemble ou le meme joueur figure deux fois sans jamais
- * correspondre a lui-meme -- une panne silencieuse ou le badge n'apparait
- * simplement jamais.
- *
- * @returns la forme minuscule avec tirets, ou `null` si ce n'est pas un UUID.
- */
 export function normalizeUuid(value: string): string | null {
   const lower = value.trim().toLowerCase();
 

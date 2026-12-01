@@ -1,3 +1,7 @@
+/**
+ * Routes /v1/cosmetics du backend local : relaient vers l'API Paranoia en
+ * ajoutant le jeton du compte choisi (catalogue, profil, achat, équipement).
+ */
 import { Router } from "express";
 import { z } from "zod";
 
@@ -12,13 +16,6 @@ import {
 
 export const cosmeticsRouter = Router();
 
-/**
- * Le compte pour lequel repondre.
- *
- * <p>Le launcher passe `accountId` quand plusieurs comptes sont enregistres.
- * Avec un seul, on l'utilise sans le demander -- le vestiaire n'a pas a
- * connaitre un identifiant interne pour afficher une garde-robe.
- */
 function resolveAccount(accountId: unknown): StoredAccount | null {
   const accounts = listAccounts();
   if (typeof accountId === "string" && accountId.length > 0) {
@@ -27,12 +24,8 @@ function resolveAccount(accountId: unknown): StoredAccount | null {
   return accounts[0] ?? null;
 }
 
-/** Traduit un echec du service heberge en reponse locale exploitable. */
 function fail(res: Parameters<Parameters<Router["get"]>[1]>[1], err: unknown): void {
   if (err instanceof ParanoiaApiError) {
-    // 402 (paracoins insuffisants) et 403 (non possede) sont des reponses
-    // metier, pas des pannes: on les transmet telles quelles pour que
-    // l'interface affiche la bonne phrase.
     res.status(err.status === 401 ? 502 : err.status).json({ error: err.message });
     return;
   }
@@ -50,7 +43,6 @@ cosmeticsRouter.get("/catalog", async (_req, res) => {
   }
 });
 
-/** Solde, possessions et equipement du joueur connecte. */
 cosmeticsRouter.get("/me", async (req, res) => {
   const account = resolveAccount(req.query.accountId);
   if (!account) {

@@ -1,3 +1,6 @@
+/**
+ * Écran des comptes Microsoft : liste, ajout, changement de compte, retrait.
+ */
 import { Plus, Trash2 } from "lucide-react";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 

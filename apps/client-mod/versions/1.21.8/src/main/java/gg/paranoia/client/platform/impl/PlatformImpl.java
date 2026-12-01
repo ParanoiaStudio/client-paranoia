@@ -19,7 +19,6 @@ import net.minecraft.util.Identifier;
 
 import java.util.UUID;
 
-/** Branchements propres a Minecraft 1.21.8. */
 public final class PlatformImpl implements ClientPlatform {
     @Override
     public String minecraftVersion() {
@@ -28,8 +27,6 @@ public final class PlatformImpl implements ClientPlatform {
 
     @Override
     public void registerHudRenderer(HudRenderer renderer) {
-        // Le second parametre est le compteur d'images: inutilise, et ses
-        // methodes different selon la version, donc on ne le touche pas.
         HudRenderCallback.EVENT.register((context, tickCounter) -> renderer.render(context));
     }
 
@@ -48,10 +45,6 @@ public final class PlatformImpl implements ClientPlatform {
         DrawContext context, Identifier texture,
         int x, int y, int width, int height,
         int textureWidth, int textureHeight, int tint) {
-        // La surcharge a treize arguments: les douze premiers mettent a
-        // l'echelle, le dernier teinte. Les surcharges plus courtes dessinent
-        // la region a sa taille de texels, ce qui donnerait un logo de la
-        // taille du fichier.
         context.drawTexture(
             RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F,
             width, height, textureWidth, textureHeight, textureWidth, textureHeight, tint);
@@ -59,8 +52,6 @@ public final class PlatformImpl implements ClientPlatform {
 
     @Override
     public void pushScale(DrawContext context, float scale, int pivotX, int pivotY) {
-        // getMatrices() renvoie un Matrix3x2fStack (JOML, 2D): pushMatrix/popMatrix
-        // et des translate/scale a deux composantes, pas le MatrixStack 3D d'avant.
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(pivotX, pivotY);
         context.getMatrices().scale(scale, scale);
@@ -73,15 +64,12 @@ public final class PlatformImpl implements ClientPlatform {
 
     @Override
     public UUID profileId(PlayerListEntry entry) {
-        // GameProfile est une classe dans cette version.
         return entry.getProfile().getId();
     }
 
     @Override
     public Identifier registerCosmeticTexture(String path, NativeImage image) {
         Identifier id = Identifier.of("paranoia", path);
-        // L'etiquette est une chaine de journalisation, evaluee paresseusement
-        // par le jeu quand il decrit ses textures.
         MinecraftClient.getInstance().getTextureManager()
             .registerTexture(id, new NativeImageBackedTexture(id::toString, image));
         return id;
@@ -94,7 +82,6 @@ public final class PlatformImpl implements ClientPlatform {
 
     @Override
     public Style fontStyle(Identifier font) {
-        // Ici la police se designe par son identifiant, directement.
         return Style.EMPTY.withFont(font);
     }
 }

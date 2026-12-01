@@ -1,18 +1,7 @@
 #!/usr/bin/env node
 /**
- * Verifie que tout appel de methode sans recepteur existe bien.
- *
- * Pourquoi un controle a part plutot qu'une compilation: sans le jar de
- * Minecraft, `javac` renonce a analyser le corps d'une methode dont la
- * signature reference un type absent -- et la quasi-totalite des notres en
- * reference un. Un appel a une methode supprimee passe donc inapercu en local
- * et n'echoue qu'en CI, dix minutes plus tard. C'est arrive: trois accesseurs
- * retires par megarde pendant une refonte du menu.
- *
- * La regle est volontairement etroite: on ne regarde que les appels ecrits
- * sans point devant, et on les cherche dans la classe puis dans ses ancetres
- * du depot. Tout le reste -- appels qualifies, methodes heritees du JDK ou de
- * Minecraft -- sort du champ, faute de pouvoir les resoudre honnetement.
+ * Vérifie que les appels entre classes du mod pointent vers des membres
+ * qui existent réellement.
  */
 import { readFileSync } from "node:fs";
 import { readdirSync, statSync } from "node:fs";
@@ -31,28 +20,16 @@ function fichiers(dossier) {
   });
 }
 
-// Mots-cles suivis d'une parenthese: ce ne sont pas des appels de methode.
 const MOTS_CLES = new Set([
   "if", "for", "while", "switch", "catch", "return", "new", "super", "this",
   "synchronized", "assert", "do", "else", "try", "case", "instanceof", "record",
 ]);
 
-// Heritees du JDK ou de Minecraft, appelees sans recepteur depuis nos classes.
 const HERITEES = new Set([
   "toString", "equals", "hashCode", "clone", "finalize", "getClass", "wait",
   "notify", "notifyAll", "values", "valueOf", "ordinal", "name", "compareTo",
 ]);
 
-/**
- * Retire commentaires et chaines, en un seul passage.
- *
- * <p>Trois expressions regulieres enchainees ne suffisent pas: retirer les
- * commentaires « // » avant les chaines coupe un « https:// » au milieu d'un
- * litteral, ce qui laisse un guillemet orphelin et desapparie tout le reste du
- * fichier. C'etait la cause de deux faux positifs sur des messages de journal.
- *
- * <p>Les sauts de ligne sont conserves pour que les numeros restent justes.
- */
 function sansCommentairesNiChaines(source) {
   let sortie = "";
   let etat = "code";
@@ -76,7 +53,6 @@ function sansCommentairesNiChaines(source) {
       sortie += " ";
       continue;
     }
-    // Dans une chaine ou un caractere: l'echappement avale le signe suivant.
     if (c === "\\") { i++; sortie += "  "; continue; }
     if (c === etat) { etat = "code"; sortie += " "; continue; }
     sortie += c === "\n" ? "\n" : " ";
@@ -97,7 +73,6 @@ for (const fichier of tous) {
     /(?:^|\n)\s*(?:@\w+\s*)*(?:public|private|protected|static|final|abstract|synchronized|default|native|\s)*[\w<>\[\],.?\s]+\s+(\w+)\s*\([^)]*\)\s*(?:throws [\w,.\s]+)?[{;]/g)) {
     noms.add(m[1]);
   }
-  // Les records declarent leurs accesseurs par leurs composants.
   for (const m of source.matchAll(/\brecord\s+\w+\s*\(([^)]*)\)/g)) {
     for (const part of m[1].split(",")) {
       const mot = part.trim().split(/\s+/).pop();
@@ -114,7 +89,7 @@ function connue(classe, nom, vus = new Set()) {
   if (!classe || vus.has(classe)) return false;
   vus.add(classe);
   const noms = declarations.get(classe);
-  if (!noms) return true;             // ancetre hors du depot: on ne juge pas
+  if (!noms) return true;
   if (noms.has(nom)) return true;
   return connue(parents.get(classe), nom, vus);
 }
@@ -128,7 +103,7 @@ for (const fichier of tous) {
     for (const m of ligne.matchAll(/(^|[^\w.$)\]])(\w+)\s*\(/g)) {
       const nom = m[2];
       if (MOTS_CLES.has(nom) || HERITEES.has(nom)) continue;
-      if (/^[A-Z]/.test(nom)) continue;               // constructeur ou cast
+      if (/^[A-Z]/.test(nom)) continue;
       if (connue(classe, nom)) continue;
       manquants.push(
         `${path.relative(racine, fichier)}:${index + 1}  ${nom}() n'existe pas dans ${classe} ni ses ancetres`);

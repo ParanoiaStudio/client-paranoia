@@ -1,45 +1,15 @@
 @import "tailwindcss";
 
-/*
- * Nocturne.
- *
- * La regle qui tient tout: une seule gamme de clarte, partagee par les neutres
- * et par l'accent. Le meme cran de n'importe quel role a la meme valeur
- * visuelle que les autres -- c'est ce qui permet de remplacer un fond neutre
- * par un fond accentue sans que la mise en page bouge.
- *
- * L'accent ne sert qu'a trois choses: dire ou on est (l'element de navigation
- * actif), dire ce qui va se passer (le bouton de lancement), et dire ce qui est
- * en cours (la progression). Partout ailleurs, les neutres suffisent.
- *
- * Remplace la gamme « Violet Sombre », qui portait le meme escalier de clarte
- * mais avec un violet sature comme peinture plutot que comme signal.
- */
 @theme {
-  /*
-   * Les trois fonds, du plus profond au plus souleve.
-   *
-   * L'escalier est court exprès: trois marches suffisent a separer la fenetre,
-   * les panneaux et ce qui s'enfonce dedans. Une quatrieme obligerait a decider
-   * a chaque fois laquelle utiliser, et la reponse ne serait plus evidente.
-   */
   --color-ground: #161826;
   --color-surface: #232532;
-  /* Le creux: champs de saisie, survols, pastilles. Plus clair que la surface
-     et non plus sombre -- sur un fond sombre, c'est la lumiere qui creuse. */
   --color-well: #292b31;
 
   --color-ink: #e9e9ed;
   --color-accent: #9184d9;
 
-  /*
-   * Le trait. Une part du texte melangee a du transparent, et non une couleur
-   * fixe: il garde le meme contraste apparent quel que soit le fond sur lequel
-   * on le pose, ce qu'une valeur figee ne sait pas faire.
-   */
   --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
 
-  /* La rampe neutre, engendree en OKLCH sur la gamme de clarte commune. */
   --color-neutral-100: #f3f5fe;
   --color-neutral-200: #e4e7f5;
   --color-neutral-300: #cfd3e5;
@@ -50,8 +20,6 @@
   --color-neutral-800: #3f424d;
   --color-neutral-900: #292b31;
 
-  /* La rampe accentuee, sur la meme gamme: le cran 900 d'ici a la meme clarte
-     que le cran 900 des neutres, et peut donc le remplacer sans rien deplacer. */
   --color-accent-100: #f5f4ff;
   --color-accent-200: #e7e5fe;
   --color-accent-300: #d2cefd;
@@ -62,19 +30,9 @@
   --color-accent-800: #423a6a;
   --color-accent-900: #2b2741;
 
-  /* Le rouge d'arret. Le seul role que l'accent ne peut pas tenir: il dit
-     « ca va s'interrompre », pas « c'est ici ». */
   --color-danger: #e0616b;
   --color-danger-dim: #7a2f36;
 
-  /*
-   * Trois rayons, et c'est une decision, pas un reste.
-   *
-   * L'interface en comptait huit -- rounded-lg quarante-trois fois, xl vingt,
-   * full quinze, [12px] huit, et quatre autres -- qu'aucun choix n'avait
-   * arretes. Trois suffisent: le petit pour ce qui est dans quelque chose, le
-   * moyen pour les objets, le grand pour les contenants.
-   */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 14px;
@@ -100,13 +58,6 @@ h6 {
   @apply font-display font-medium tracking-tight;
 }
 
-/*
- * L'elevation, derivee du fond: un liseré d'un pixel qui detache l'objet de son
- * support, et une ombre ambiante qui dit a quelle hauteur il est.
- *
- * Le liseré fait le plus gros du travail sur fond sombre -- une ombre seule n'y
- * separe rien, puisqu'il n'y a pas de lumiere a occulter.
- */
 .elev-sm {
   box-shadow: 0 0 0 1px var(--color-neutral-800);
 }
@@ -123,26 +74,12 @@ h6 {
     0 16px 40px rgba(0, 0, 0, 0.65);
 }
 
-/*
- * L'element de navigation actif.
- *
- * Trois signaux pour un seul etat, et chacun repond a une facon differente de
- * regarder: le fond pour qui balaie, le trait de gauche pour qui suit la
- * colonne, la lueur pour qui cherche du coin de l'oeil. Un seul des trois
- * suffirait a un ecran calme; il en faut trois a une barre de sept entrees.
- */
 .nav-active {
   background: var(--color-accent-900);
   border-left: 3px solid var(--color-accent);
   box-shadow: -1px 0 12px -2px var(--color-accent);
 }
 
-/*
- * Piste defilante sans barre de defilement visible.
- *
- * Le contenu reste atteignable a la molette, aux fleches et au clavier: on
- * masque l'indicateur, pas le defilement.
- */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

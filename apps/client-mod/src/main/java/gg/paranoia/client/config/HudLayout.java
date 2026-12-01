@@ -1,17 +1,5 @@
 package gg.paranoia.client.config;
 
-/**
- * Position et apparence d'un HUD.
- *
- * <p>La position est stockee en fraction de l'ecran, pas en pixels: le launcher
- * laisse choisir la resolution, et des coordonnees absolues envoyaient les HUD
- * hors ecran des qu'on en changeait.
- *
- * <p>Le coin d'ancrage est deduit de la position plutot que reglable: un HUD
- * pose a droite doit rester colle a droite quand son contenu s'allonge (un ping
- * a trois chiffres, des coordonnees negatives), sans que le joueur ait a y
- * penser.
- */
 public final class HudLayout {
     private double xFraction;
     private double yFraction;
@@ -40,7 +28,6 @@ public final class HudLayout {
         return yFraction;
     }
 
-    /** Coin de l'ecran vers lequel l'element grandit, deduit de sa position. */
     public boolean anchoredRight() {
         return xFraction > 0.5;
     }
@@ -51,7 +38,6 @@ public final class HudLayout {
 
     public int x(int screenWidth, int elementWidth) {
         int raw = (int) Math.round(xFraction * screenWidth);
-        // Ancre a droite: c'est le bord droit de l'element qui est fixe.
         int position = anchoredRight() ? raw - elementWidth : raw;
         return clamp(position, screenWidth, elementWidth);
     }
@@ -62,13 +48,11 @@ public final class HudLayout {
         return clamp(position, screenHeight, elementHeight);
     }
 
-    /** Un HUD entierement hors ecran serait irrecuperable a la souris. */
     private static int clamp(int position, int available, int size) {
         int max = Math.max(0, available - size);
         return Math.min(Math.max(position, 0), max);
     }
 
-    /** Enregistre une position exprimee en pixels apres un glisser-deposer. */
     public void moveTo(int x, int y, int screenWidth, int screenHeight, int elementWidth, int elementHeight) {
         if (screenWidth <= 0 || screenHeight <= 0) {
             return;
@@ -77,9 +61,6 @@ public final class HudLayout {
         double centerX = (x + elementWidth / 2.0) / screenWidth;
         double centerY = (y + elementHeight / 2.0) / screenHeight;
 
-        // On reprend le coin d'ancrage du nouveau centre, puis on enregistre le
-        // bord correspondant: sinon un element depose a droite reste ancre a
-        // gauche et se decale des que son contenu change de largeur.
         this.xFraction = centerX > 0.5 ? (double) (x + elementWidth) / screenWidth : (double) x / screenWidth;
         this.yFraction = centerY > 0.5 ? (double) (y + elementHeight) / screenHeight : (double) y / screenHeight;
     }

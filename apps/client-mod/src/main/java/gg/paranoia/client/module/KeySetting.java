@@ -4,29 +4,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * Une touche du clavier, choisie en appuyant dessus.
- *
- * <p>La capture se fait en interrogeant GLFW, pas en interceptant l'evenement
- * clavier de l'ecran. C'est deliberement le chemin le plus simple: la signature
- * de {@code Screen.keyPressed} a change entre les versions ciblees -- trois
- * entiers d'un cote, un objet {@code KeyInput} de l'autre -- alors que GLFW est
- * identique partout, et que le mod lit deja sa touche d'ouverture comme ca.
- * Aucun code par version, aucune API nouvelle.
- *
- * <p>Le balayage ne tourne que pendant la capture, c'est-a-dire quelques
- * secondes dans la vie du jeu, et il s'arrete a la premiere touche trouvee.
- */
 public final class KeySetting extends Setting<Integer> {
-    /**
-     * La capture en cours, s'il y en a une.
-     *
-     * <p>Une seule a la fois: deux champs en attente se disputeraient la meme
-     * frappe. Ouvrir une capture ferme la precedente.
-     */
     private static KeySetting capturing;
 
-    /** Aucune touche: le raccourci existe mais n'est lie a rien. */
     public static final int NONE = -1;
 
     public KeySetting(String id, String label, int defaultKey) {
@@ -45,7 +25,6 @@ public final class KeySetting extends Setting<Integer> {
         return capturing == this;
     }
 
-    /** Demarre l'attente d'une frappe, en annulant celle d'un autre champ. */
     public void beginCapture() {
         capturing = this;
     }
@@ -54,38 +33,23 @@ public final class KeySetting extends Setting<Integer> {
         capturing = null;
     }
 
-    /**
-     * Cherche une touche enfoncee et l'affecte au champ en attente.
-     *
-     * <p>A appeler a chaque tick. Sans capture en cours, ne fait rien -- c'est
-     * le cas de tous les ticks sauf une poignee.
-     *
-     * @param window le handle GLFW de la fenetre du jeu.
-     */
     public static void tick(long window) {
         KeySetting target = capturing;
         if (target == null) {
             return;
         }
 
-        // Echap annule sans rien lier: c'est la sortie attendue quand on ouvre
-        // la capture par erreur.
         if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_ESCAPE) == GLFW.GLFW_PRESS) {
             capturing = null;
             return;
         }
 
-        // Retour arriere delie la touche. Sans cela, une capture ouverte ne
-        // pourrait se refermer qu'en liant quelque chose.
         if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_BACKSPACE) == GLFW.GLFW_PRESS) {
             target.value = NONE;
             capturing = null;
             return;
         }
 
-        // GLFW numerote ses touches de l'espace au dernier modificateur. On
-        // parcourt la plage entiere: n'importe quelle touche convient, y compris
-        // celles qui n'existent pas sur un clavier francais.
         for (int code = GLFW.GLFW_KEY_SPACE; code <= GLFW.GLFW_KEY_LAST; code++) {
             if (GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS) {
                 target.value = code;
@@ -95,7 +59,6 @@ public final class KeySetting extends Setting<Integer> {
         }
     }
 
-    /** Nom lisible de la touche liee, ou l'invite pendant la capture. */
     public String display() {
         if (waiting()) {
             return "Appuyez...";
@@ -103,13 +66,6 @@ public final class KeySetting extends Setting<Integer> {
         return nameOf(value);
     }
 
-    /**
-     * Nom d'une touche.
-     *
-     * <p>GLFW sait nommer les touches imprimables -- et le fait selon la
-     * disposition du clavier, ce qui donne « A » sur un AZERTY la ou un QWERTY
-     * dirait « Q ». Les autres n'ont pas de nom et sont listees ici.
-     */
     public static String nameOf(int code) {
         if (code == NONE) {
             return "Aucune";
@@ -169,7 +125,6 @@ public final class KeySetting extends Setting<Integer> {
         try {
             value = json.getAsInt();
         } catch (NumberFormatException ignored) {
-            // Fichier abime: on garde le defaut plutot qu'une touche absurde.
         }
     }
 }

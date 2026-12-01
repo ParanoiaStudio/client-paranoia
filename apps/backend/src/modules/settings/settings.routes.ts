@@ -1,3 +1,6 @@
+/**
+ * Routes /v1/settings : lecture et écriture des réglages du launcher.
+ */
 import { Router } from "express";
 import { readSettings, writeSettings } from "./settings.store.js";
 

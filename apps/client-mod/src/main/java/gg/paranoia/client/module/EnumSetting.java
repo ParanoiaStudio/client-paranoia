@@ -5,7 +5,6 @@ import com.google.gson.JsonPrimitive;
 
 import java.util.function.Function;
 
-/** Choix parmi les constantes d'une enumeration, parcourues au clic. */
 public final class EnumSetting<E extends Enum<E>> extends Setting<E> {
     private final E[] options;
     private final Function<E, String> labelOf;
@@ -24,7 +23,6 @@ public final class EnumSetting<E extends Enum<E>> extends Setting<E> {
         return labelOf.apply(value);
     }
 
-    /** Passe a l'option suivante, en revenant au debut apres la derniere. */
     public void cycle(int direction) {
         int index = value.ordinal() + direction;
         int wrapped = ((index % options.length) + options.length) % options.length;
@@ -48,6 +46,5 @@ public final class EnumSetting<E extends Enum<E>> extends Setting<E> {
                 return;
             }
         }
-        // Nom inconnu (option retiree entre deux versions): on garde le defaut.
     }
 }

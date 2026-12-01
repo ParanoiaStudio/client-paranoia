@@ -2,19 +2,6 @@ package gg.paranoia.client.title;
 
 import gg.paranoia.client.menu.MenuTheme;
 
-/**
- * La couleur d'accent de l'ecran d'accueil.
- *
- * <p>Seul l'accent change, jamais les fonds ni le texte. C'est delibere: la
- * gamme Nocturne est partagee avec le launcher et verifiee en CI, et la faire
- * varier au gre d'un bouton reconduirait exactement la derive que cette
- * verification existe pour empecher. Un accent, lui, se choisit sans rien
- * casser -- c'est la seule couleur dont la valeur exacte ne veut rien dire
- * ailleurs.
- *
- * <p>{@code AMETHYSTE} est la valeur de {@link MenuTheme#ACCENT}, celle du
- * launcher, et reste le defaut.
- */
 public enum Teinte {
     AMETHYSTE("Amethyste", MenuTheme.ACCENT),
     CYAN("Cyan", 0xFF5FB8D9),
@@ -38,7 +25,6 @@ public enum Teinte {
         return argb;
     }
 
-    /** La meme teinte, assez transparente pour servir de fond a un survol. */
     public int voile() {
         return (argb & 0x00FFFFFF) | 0x55000000;
     }

@@ -20,7 +20,6 @@ import gg.paranoia.client.title.Teinte;
  * moyen de revenir en arriere coute une ligne.
  */
 public final class MenuAccueilModule extends Module {
-    /** Le mixin de remplacement s'execute hors du menu: il lui faut un acces direct. */
     private static MenuAccueilModule instance;
 
     private final EnumSetting<Panorama> panorama = add(new EnumSetting<>(
@@ -42,7 +41,6 @@ public final class MenuAccueilModule extends Module {
         instance = this;
     }
 
-    /** Null tant que les modules ne sont pas enregistres: le mixin le verifie. */
     public static MenuAccueilModule instance() {
         return instance;
     }

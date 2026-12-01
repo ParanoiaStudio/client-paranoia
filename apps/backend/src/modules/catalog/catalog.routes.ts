@@ -1,3 +1,8 @@
+/**
+ * Routes /v1/catalog : configuration distante (versions, types de profil,
+ * modes graphiques, événement en cours), manifeste d'installation et
+ * téléchargement du mod client embarqué.
+ */
 import { Router } from "express";
 import type {
   CreateManifestRequest,
@@ -10,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { paranoiaDataDir } from "../launcher/paths.js";
+import { baseUrl } from "../cosmetics/paranoiaApi.js";
 import { z } from "zod";
 import {
   latestSnapshotOrNull,
@@ -36,9 +42,6 @@ const installCatalogSchema = z.object({
       graphicsModeId: z.string(),
       fabricLoaderVersion: z.string().optional(),
       requiredJavaMajor: z.number().int().positive(),
-      // Sans cette declaration, zod retire la cle a la lecture: les cles
-      // inconnues sont supprimees par defaut. Le mod client etait donc efface
-      // du catalogue avant meme d'arriver a getManifest.
       clientMod: z
         .object({
           fileName: z.string(),
@@ -67,21 +70,32 @@ const validatedCatalog = installCatalogSchema.parse(installCatalog);
 
 const base = stableConfig as RemoteConfiguration;
 
+async function currentEvent(): Promise<RemoteConfiguration["event"] | null> {
+  try {
+    const res = await fetch(`${baseUrl()}/v1/event`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const { event } = (await res.json()) as { event: { name: string; version: string; description?: string; mods?: string[]; banner?: string } | null };
+    return event
+      ? {
+          ...event,
+          mrpackUrl: `${baseUrl()}/event/pack.mrpack?v=${encodeURIComponent(event.version)}`,
+          ...(event.banner ? { bannerUrl: `${baseUrl()}/event/banner?v=${encodeURIComponent(event.version)}` } : {}),
+        }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 catalogRouter.get("/remote-config", async (_req, res, next) => {
   try {
-    // La liste des versions vient de Mojang: figee dans ce fichier, elle
-    // obligeait a publier un nouveau launcher a chaque sortie de Minecraft.
     const supportedMinecraftVersions = await minecraftReleasesOrFallback(
       base.supportedMinecraftVersions,
     );
 
-    // A part, et pas dans la liste ci-dessus: une snapshot ne se choisit pas
-    // pour jouer sur un serveur, elle se choisit pour essayer la prochaine
-    // version. La melanger aux releases la ferait prendre pour l'une d'elles.
     const latestSnapshot = await latestSnapshotOrNull();
+    const event = await currentEvent();
 
-    // Versions reellement couvertes par le mod, tirees du catalogue: elles
-    // changent a chaque release, il ne faut pas les ecrire a la main.
     const clientModVersions = [
       ...new Set(
         validatedCatalog.entries
@@ -95,6 +109,7 @@ catalogRouter.get("/remote-config", async (_req, res, next) => {
       supportedMinecraftVersions,
       clientModVersions,
       ...(latestSnapshot ? { latestSnapshot } : {}),
+      ...(event ? { event } : {}),
     });
   } catch (err) {
     return next(err);
@@ -117,7 +132,6 @@ function resolveLocalClientModArtifact(minecraftVersion: string): ClientModArtif
       if (match) targetJar = path.join(directory, match);
     }
   } catch {
-    // ignore
   }
 
   if (!targetJar) {
@@ -133,7 +147,6 @@ function resolveLocalClientModArtifact(minecraftVersion: string): ClientModArtif
         if (match) targetJar = path.join(candidate, match);
       }
     } catch {
-      // ignore
     }
   }
 
@@ -150,7 +163,6 @@ function resolveLocalClientModArtifact(minecraftVersion: string): ClientModArtif
         size: stats.size,
       };
     } catch {
-      // ignore
     }
   }
 

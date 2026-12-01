@@ -1,3 +1,6 @@
+/**
+ * Client du backend pour la configuration distante et le manifeste d'installation.
+ */
 import type {
   CreateManifestRequest,
   InstallationManifest,

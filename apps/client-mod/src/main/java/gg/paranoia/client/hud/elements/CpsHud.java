@@ -11,13 +11,6 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/**
- * Clics par seconde, comptes sur la derniere seconde glissante.
- *
- * <p>Les boutons sont lus directement via GLFW, a chaque image et non a chaque
- * tick: a 20 ticks par seconde on manquerait des clics des qu'un joueur depasse
- * dix par seconde, ce qui est precisement la population qui regarde ce HUD.
- */
 public final class CpsHud extends HudElement {
     private static final long WINDOW_MILLIS = 1000;
 
@@ -37,13 +30,6 @@ public final class CpsHud extends HudElement {
         placeAt(0.01, 0.22);
     }
 
-    /**
-     * Releve les fronts d'appui.
-     *
-     * <p>Appele a chaque image ou le HUD est affiche, et une seule fois par
-     * image. Compter les clics quand personne ne les regarde n'aurait aucun
-     * interet, et l'ecart de mesure ne se verrait pas.
-     */
     private void poll() {
         MinecraftClient client = client();
         if (client == null || client.getWindow() == null) {
@@ -75,8 +61,6 @@ public final class CpsHud extends HudElement {
         }
     }
 
-    // Le releve reste a chaque image -- c'est tout l'interet du module -- mais
-    // le texte ne se refait que quand un compteur change de valeur.
     private String text = "0 CPS";
     private int lastLeft = Integer.MIN_VALUE;
     private int lastRight = Integer.MIN_VALUE;
@@ -111,9 +95,6 @@ public final class CpsHud extends HudElement {
         }
     }
 
-    // Le chiffre en grand, l'unite en kicker au-dessus: la carte « cps » de la
-    // maquette. « 7 | 2 CPS » sur une ligne disait la meme chose en se lisant
-    // comme une phrase, alors qu'on y jette un oeil au milieu d'un combat.
 
     @Override
     public int width(TextRenderer textRenderer) {

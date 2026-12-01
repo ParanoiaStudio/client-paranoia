@@ -1,41 +1,33 @@
+/**
+ * Hook du formulaire de création d'instance : champs, import des touches,
+ * installation et gestion des erreurs.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import type { RemoteConfiguration } from "@paranoia/contracts";
+import type { LauncherProfile, RemoteConfiguration } from "@paranoia/contracts";
 
 import { createInstallationManifest } from "../../shared/api/catalogClient";
-import { createProfile } from "../../shared/api/profilesClient";
-import type {
-	DetectedProfile,
-	ImportOptions,
-	SetupStep,
-} from "../components/ProfileCreation";
+import { createProfile, importKeybinds } from "../../shared/api/profilesClient";
+import type { DetectedProfile } from "../components/ProfileCreation";
 
 type UseProfileCreationOptions = {
 	config: RemoteConfiguration | null;
+	profiles: LauncherProfile[];
 	refreshProfiles: () => Promise<unknown>;
 	setError: (message: string | null) => void;
-	/** Signale que l'installation a reussi, pour refermer l'assistant. */
 	onInstalled: () => void;
-	/** Message affiche quand l'echec n'est pas une Error. */
 	fallbackError: string;
 };
 
-/**
- * L'assistant de creation d'instance, en un seul objet.
- *
- * <p>Ses dix etats vivaient a plat dans le composant racine, melanges a ceux
- * de l'authentification, du lancement et des ecrans ouverts. Regroupes ici,
- * ils cessent de peser sur un fichier qui n'en fait rien: personne d'autre que
- * l'assistant ne lit {@code keybindSource} ou {@code importOptions}.
- */
 export function useProfileCreation({
 	config,
+	profiles,
 	refreshProfiles,
 	setError,
 	onInstalled,
 	fallbackError,
 }: UseProfileCreationOptions) {
-	const [step, setStep] = useState<SetupStep>(1);
+	const [installing, setInstalling] = useState(false);
 	const [isCreating, setIsCreating] = useState(false);
 	const [minecraftVersion, setMinecraftVersion] = useState("1.21.1");
 	const [profileType, setProfileType] = useState("pvp");
@@ -46,15 +38,7 @@ export function useProfileCreation({
 	const [detectedProfiles, setDetectedProfiles] = useState<DetectedProfile[]>(
 		[],
 	);
-	const [importOptions, setImportOptions] = useState<ImportOptions>({
-		keybinds: true,
-		sensitivity: true,
-		graphics: false,
-	});
 
-	// Les valeurs par defaut viennent du catalogue des qu'il arrive. C'etait
-	// jusqu'ici le demarrage qui allait les ecrire dans l'assistant, ce qui lui
-	// donnait a connaitre trois etats qui ne le regardent pas.
 	useEffect(() => {
 		if (!config) return;
 		const version = config.supportedMinecraftVersions[0];
@@ -65,8 +49,6 @@ export function useProfileCreation({
 		if (graphics) setGraphicsMode(graphics.id);
 	}, [config]);
 
-	// Les profils des autres launchers ne sont cherches que si on a demande a
-	// reprendre des reglages, et une seule fois.
 	useEffect(() => {
 		if (!importSettings || detectedProfiles.length > 0) return;
 		invoke<DetectedProfile[]>("get_detected_profiles")
@@ -85,49 +67,60 @@ export function useProfileCreation({
 		[config, graphicsMode],
 	);
 
-	/** Le fichier options.txt a reprendre, selon la source choisie. */
+	// "p:<id>" = une instance de l'appli (touches copiées après création) ; sinon un launcher détecté.
+	const ownSourceId = importSettings && keybindSource.startsWith("p:") ? keybindSource.slice(2) : null;
+
 	function optionsTxtPath(): string | undefined {
-		if (keybindSource === "auto") {
-			return detectedProfiles[0]?.options_path;
-		}
+		if (!importSettings || ownSourceId) return undefined;
+		if (keybindSource === "auto") return detectedProfiles[0]?.options_path;
 		return detectedProfiles.find((p) => p.id === keybindSource)?.options_path;
 	}
 
 	async function install() {
+		if (installing || !profileName.trim()) return;
 		try {
 			setError(null);
+			setInstalling(true);
 			await createInstallationManifest({
 				minecraftVersion,
 				profileTypeId: profileType,
 				graphicsModeId: graphicsMode,
 				locale: "fr-FR",
 			});
-			await createProfile({
-				name: profileName,
+			const created = await createProfile({
+				name: profileName.trim(),
 				minecraftVersion,
 				profileTypeId: profileType,
 				graphicsModeId: graphicsMode,
 				ramMb: 4096,
 				optionsTxtPath: optionsTxtPath(),
 			});
+			// L'instance existe deja : un echec d'import des touches ne doit pas faire croire que la creation a echoue.
+			let keybindError: string | null = null;
+			if (ownSourceId) {
+				await importKeybinds(created.id, { sourceProfileId: ownSourceId }).catch((e: unknown) => {
+					keybindError = e instanceof Error ? e.message : "Import des touches impossible";
+				});
+			}
 			await refreshProfiles();
 			setIsCreating(false);
-			setStep(1);
+			setInstalling(false);
 			onInstalled();
+			if (keybindError) setError(`Instance créée, mais touches non importées : ${keybindError}`);
 		} catch (e) {
+			setInstalling(false);
 			setError(e instanceof Error ? e.message : fallbackError);
 		}
 	}
 
-	/** Rouvre l'assistant a son premier ecran utile. */
-	function start(connected: boolean) {
-		setStep(connected ? 2 : 1);
+	function start() {
+		setInstalling(false);
+		setError(null);
 		setIsCreating(true);
 	}
 
 	return {
-		step,
-		setStep,
+		installing,
 		isCreating,
 		setIsCreating,
 		start,
@@ -144,8 +137,7 @@ export function useProfileCreation({
 		keybindSource,
 		setKeybindSource,
 		detectedProfiles,
-		importOptions,
-		setImportOptions,
+		ownProfiles: profiles,
 		selectedType,
 		selectedGraphics,
 		install,

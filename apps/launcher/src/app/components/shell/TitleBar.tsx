@@ -1,3 +1,6 @@
+/**
+ * Barre de titre personnalisée : boutons de fenêtre et interrupteur du mode Événement.
+ */
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Copy, Minus, Square, X } from "lucide-react";
@@ -5,33 +8,15 @@ import { Copy, Minus, Square, X } from "lucide-react";
 import { useAppVersion } from "../../hooks/useAppVersion";
 import { Citrouille } from "./SeasonDecor";
 
-/**
- * La barre de titre, dessinee par l'application.
- *
- * <p>La fenetre est passee en {@code decorations: false}: sans cela, la barre
- * du systeme se serait ajoutee au-dessus de celle-ci et l'ecran aurait porte
- * deux barres superposees.
- *
- * <p>Consequence directe: tout ce que la barre du systeme faisait gratuitement
- * doit etre refait ici. Le deplacement de la fenetre passe par
- * {@code data-tauri-drag-region}, et les trois boutons par l'API de fenetre --
- * avec les permissions correspondantes ajoutees dans
- * {@code capabilities/default.json}, faute de quoi les appels echouent en
- * silence.
- *
- * <p>Elle doit apparaitre sur <em>tous</em> les ecrans, y compris ceux d'avant
- * la connexion: sans decorations et sans elle, la fenetre ne peut etre ni
- * deplacee ni fermee, et un service local qui ne repond pas laisserait le
- * joueur devant un ecran d'erreur qu'il ne peut pas quitter.
- */
-export function TitleBar() {
+type EventSwitchProps = {
+	on: boolean;
+	onToggle: () => void;
+};
+
+export function TitleBar({ eventSwitch }: { eventSwitch?: EventSwitchProps }) {
 	const version = useAppVersion();
 	const [maximized, setMaximized] = useState(false);
 
-	// L'icone du bouton central doit dire ce qui va se passer, pas ce qui s'est
-	// passe. L'etat peut changer sans passer par nous -- double-clic sur la
-	// barre, raccourci du systeme, accrochage au bord de l'ecran -- donc on le
-	// demande a la fenetre plutot que de le deduire de nos propres clics.
 	useEffect(() => {
 		const window = getCurrentWindow();
 		let cancelled = false;
@@ -43,8 +28,6 @@ export function TitleBar() {
 					if (!cancelled) setMaximized(value);
 				})
 				.catch(() => {
-					// Hors de Tauri -- l'apercu dans un navigateur -- il n'y a pas de
-					// fenetre a interroger. L'etat par defaut suffit.
 				});
 		};
 
@@ -65,9 +48,6 @@ export function TitleBar() {
 				data-tauri-drag-region
 				className="flex min-w-0 items-center gap-3"
 			>
-				{/* Le vrai mot-logo, et non l'initiale dans un carre qui le
-				    remplacait: la marque a une forme, s'en passer revenait a la
-				    redessiner moins bien. */}
 				<img
 					alt="Paranoia Client"
 					className="h-[22px] w-auto shrink-0"
@@ -111,13 +91,6 @@ export function TitleBar() {
 	);
 }
 
-/**
- * Un bouton de fenetre.
- *
- * <p>La fermeture vire a l'accent au survol et non au rouge: le rouge est
- * reserve a l'arret d'un lancement en cours, qui interrompt quelque chose.
- * Fermer une fenetre n'interrompt rien.
- */
 function WindowButton({
 	label,
 	danger,

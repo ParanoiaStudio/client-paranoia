@@ -1,25 +1,6 @@
-// Eprouve applyGraphicsPreset sur un options.txt reel.
-//
-// Ce banc existe surtout pour une raison qui n'est pas technique: l'essentiel
-// des joueurs font du PvP, et en PvP une optimisation qui retire de
-// l'information fait perdre le combat qu'elle accelere. Trois reglages sont donc
-// interdits ici, et la liste JAMAIS est la pour qu'on ne les remette pas un jour
-// « pour gagner des images »:
-//
-//   - particles en minimal: les particules de coup critique disent que le crit
-//     est passe. C'est un retour d'information, pas de la decoration.
-//   - entityDistanceScaling bas: cache le joueur qui arrive.
-//   - simulationDistance bas: un adversaire loin se met a jour moins bien.
-//
-// Une regle qui ne vit que dans un commentaire finit par se faire casser. Celle
-// -ci fait echouer la CI.
-//
-// Le reste verifie ce que la relecture ne montre pas: que « beauty », absent de
-// PRESETS, recoit bien les reglages de latence -- il n'en recevait aucun -- et
-// que le temoin empeche un second passage de reprendre au joueur des choix qu'il
-// a faits exprès.
-//
-// Usage: pnpm exec tsx scripts/test-graphics-preset.ts
+/**
+ * Test : application du préréglage graphique (options.txt) selon le mode choisi.
+ */
 
 import fs from "node:fs";
 import os from "node:os";
@@ -64,7 +45,6 @@ async function cas(nom: string, mode: string, depart: string | null) {
     );
   }
 
-  // Le temoin doit empecher un second passage d'ecraser les choix du joueur.
   const avant = ecrit;
   fs.writeFileSync(options, `${ecrit}maxFps:60\n`);
   await applyGraphicsPreset(dir, mode);
@@ -77,7 +57,6 @@ async function cas(nom: string, mode: string, depart: string | null) {
   return lignes;
 }
 
-// Le mode qui n'est pas dans PRESETS: c'est lui qui ne recevait rien du tout.
 const beauty = await cas("beauty (absent de PRESETS)", "beauty", null);
 verifie(
   beauty.length === 2,
@@ -88,7 +67,6 @@ await cas("performance", "performance", null);
 await cas("balanced", "balanced", null);
 await cas("mode inconnu", "nawak", null);
 
-// Un options.txt venu d'une version qui ecrit graphicsMode entre guillemets.
 const cite = await cas(
   "performance sur un options.txt cite",
   "performance",

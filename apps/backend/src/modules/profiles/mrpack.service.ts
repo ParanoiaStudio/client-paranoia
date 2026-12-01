@@ -1,5 +1,9 @@
-import { existsSync, mkdirSync, createWriteStream } from "node:fs";
-import { join, dirname } from "node:path";
+/**
+ * Import d'un .mrpack : lit l'index, télécharge les fichiers listés et
+ * copie les surcharges en refusant les chemins qui sortent de l'instance.
+ */
+import { existsSync, mkdirSync, createWriteStream, writeFileSync } from "node:fs";
+import { dirname, resolve, sep } from "node:path";
 import AdmZip from "adm-zip";
 import axios from "axios";
 import { createProfile } from "./profiles.store.js";
@@ -7,6 +11,12 @@ import { ensureInstanceLayout, instanceDir } from "../launcher/paths.js";
 import { ensureFabricApi } from "../launcher/fabricApi.js";
 import { pipeline } from "node:stream/promises";
 import { logger } from "../../logger.js";
+
+function insideInstance(root: string, relative: string): string | null {
+  const base = resolve(root);
+  const target = resolve(base, relative);
+  return target.startsWith(base + sep) ? target : null;
+}
 
 export async function importMrPack(archivePath: string) {
   if (!existsSync(archivePath)) {
@@ -31,7 +41,6 @@ export async function importMrPack(archivePath: string) {
   const fabricVersion = indexData.dependencies?.["fabric-loader"];
   const profileType = fabricVersion ? "fabric" : "vanilla";
   
-  // Create profile
   const profile = createProfile({
     name: indexData.name || "Import Modrinth",
     minecraftVersion: minecraftVersion,
@@ -44,12 +53,15 @@ export async function importMrPack(archivePath: string) {
   await ensureInstanceLayout(profile.id);
   const instDir = instanceDir(profile.id);
 
-  // Download files
   if (Array.isArray(indexData.files)) {
     for (const file of indexData.files) {
       if (file.downloads && file.downloads.length > 0) {
         const url = file.downloads[0];
-        const targetPath = join(instDir, file.path); // file.path e.g. "mods/sodium.jar"
+        const targetPath = insideInstance(instDir, file.path);
+        if (!targetPath) {
+          logger.warn(`Chemin suspect ignore dans le mrpack: ${file.path}`);
+          continue;
+        }
         const targetDir = dirname(targetPath);
         
         if (!existsSync(targetDir)) {
@@ -72,29 +84,26 @@ export async function importMrPack(archivePath: string) {
     }
   }
 
-  // Extract overrides
   const overridesPrefix = "overrides/";
   for (const entry of zipEntries) {
     if (entry.entryName.startsWith(overridesPrefix) && !entry.isDirectory) {
       const relativePath = entry.entryName.substring(overridesPrefix.length);
-      const targetPath = join(instDir, relativePath);
+      const targetPath = insideInstance(instDir, relativePath);
+      if (!targetPath) {
+        logger.warn(`Chemin suspect ignore dans les overrides: ${entry.entryName}`);
+        continue;
+      }
       const targetDir = dirname(targetPath);
-      
+
       if (!existsSync(targetDir)) {
         mkdirSync(targetDir, { recursive: true });
       }
-      
-      const content = entry.getData();
-      import("node:fs").then(fs => {
-        fs.writeFileSync(targetPath, content);
-      });
+
+      writeFileSync(targetPath, entry.getData());
     }
   }
 
-  // Extract Lunar/Custom standard zips (if no overrides folder but just root)
-  // But wait, this is strictly mrpack!
 
-  // Ensure Fabric API is ready
   void ensureFabricApi(instDir, minecraftVersion, () => {}).catch(e => console.warn(e));
 
   return profile;

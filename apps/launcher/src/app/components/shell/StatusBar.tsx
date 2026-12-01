@@ -1,22 +1,14 @@
+/**
+ * Barre d'état du bas de fenêtre : version et état de la connexion.
+ */
 import { Boxes, HardDrive } from "lucide-react";
 
 type StatusBarProps = {
-	/** Memoire maximale allouee au jeu, en megaoctets. Null avant chargement. */
 	ramMaxMb: number | null;
 	instanceCount: number;
 	version: string;
 };
 
-/**
- * Le bandeau du bas: ce qui est vrai en permanence.
- *
- * <p>La maquette y placait aussi une latence -- « 28 ms · eu-west ». Cette
- * valeur vient d'un point d'entree du service local qui renvoie des constantes
- * ecrites en dur, dont ce 28: le chiffre de la maquette est litteralement
- * celui du code de test. Il n'est pas repris ici. Un bandeau d'etat qui affiche
- * une mesure inventee est pire qu'un bandeau qui n'en affiche aucune, parce
- * qu'on le croit.
- */
 export function StatusBar({
 	ramMaxMb,
 	instanceCount,

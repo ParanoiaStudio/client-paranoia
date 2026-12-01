@@ -1,27 +1,7 @@
-// Eprouve les drapeaux JVM que le launcher pose, en les donnant a une vraie JVM.
-//
-// Pourquoi une vraie JVM et pas une relecture: un drapeau refuse n'est pas un
-// reglage qui se degrade, c'est un jeu qui ne demarre plus. Et la relecture ne
-// suffit pas a le savoir -- trois drapeaux presents dans tous les guides de
-// reglage Minecraft (G1NewSizePercent, G1MaxNewSizePercent,
-// G1MixedGCLiveThresholdPercent) sont experimentaux et font echouer le
-// demarrage. Ils ont failli partir dans cette liste.
-//
-// Ce banc verifie donc chaque drapeau un par un, puis la liste entiere avec la
-// memoire reelle du launcher. Il verrouille aussi deux faits mesures qu'un
-// lecteur presse pourrait defaire:
-//
-//   - aucun drapeau n'ouvre les options experimentales;
-//   - `-XX:+UseZGC` ne s'ajoute pas a ce jeu, il le remplace: pose par-dessus,
-//     la machine virtuelle refuse de s'initialiser.
-//
-// A lancer une fois par majeur de Java que le launcher peut choisir: 21 pour les
-// 1.21.x, 25 pour les 26.x. Le binaire se donne par JAVA_BIN; sans JVM, les
-// verifications de texte tournent quand meme et les lancements sont annonces
-// comme sautes plutot que tus.
-//
-// Usage: pnpm exec tsx scripts/test-jvm-flags.ts
-//        JAVA_BIN=/chemin/vers/java pnpm exec tsx scripts/test-jvm-flags.ts
+/**
+ * Test : les arguments JVM générés sont acceptés par une vraie JVM
+ * (ignoré si aucune JVM n'est disponible).
+ */
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { ALL_TUNING_FLAGS, tuningFlags } from "../src/modules/launcher/jvmFlags.js";
@@ -32,15 +12,6 @@ import {
 
 const JAVA = process.env.JAVA_BIN ?? "java";
 
-/**
- * L'environnement sans JAVA_TOOL_OPTIONS.
- *
- * <p>La variable est retiree et non videe: vide, la JVM annonce quand meme
- * « Picked up JAVA_TOOL_OPTIONS: » sur sa sortie d'erreur, ce qui prenait la
- * place de la version dans le journal. Et son contenu -- un mandataire, un magasin
- * de certificats -- brouillerait ce qu'on mesure: on veut savoir ce que font nos
- * drapeaux, seuls.
- */
 const ENV = (() => {
   const propre = { ...process.env };
   delete propre.JAVA_TOOL_OPTIONS;
@@ -58,7 +29,6 @@ function verifie(condition: boolean, message: string): void {
   console.log(`  ECHEC ${message}`);
 }
 
-/** Lance la JVM avec ces arguments. Rend null si elle demarre, son refus sinon. */
 function refusDe(args: string[]): string | null {
   try {
     execFileSync(JAVA, [...args, "-version"], {
@@ -100,7 +70,6 @@ verifie(
   "tuningFlags(25) rend bien la liste complete",
 );
 
-// Un majeur absurde ne doit pas produire une ligne de commande absurde.
 for (const absurde of [0, -1, 7, Number.NaN, Number.POSITIVE_INFINITY]) {
   verifie(
     tuningFlags(absurde).length === 0,
@@ -108,7 +77,6 @@ for (const absurde of [0, -1, 7, Number.NaN, Number.POSITIVE_INFINITY]) {
   );
 }
 
-// La regle du module: pas d'options experimentales, donc pas de deverrouillage.
 verifie(
   !ALL_TUNING_FLAGS.some((f) => f.includes("Unlock")),
   "aucun drapeau n'ouvre les options experimentales",
@@ -152,10 +120,6 @@ console.log("\n--- la vraie JVM");
 if (!jvmDisponible()) {
   console.log(`  saute  aucune JVM a « ${JAVA} »: les lancements ne sont pas eprouves`);
 } else {
-  // spawnSync et non execFileSync: `java -version` ecrit sur la sortie d'erreur,
-  // que execFileSync ne rend pas -- la ligne affichee restait vide. Savoir quel
-  // JDK a reellement tourne est tout l'interet de cette ligne dans un journal de
-  // CI, ou le meme banc passe une fois par majeur.
   const sonde = spawnSync(JAVA, ["-version"], {
     env: ENV,
     encoding: "utf-8",
@@ -167,14 +131,11 @@ if (!jvmDisponible()) {
     ?.trim();
   console.log(`  JVM    ${JAVA} -- ${version ?? "version illisible"}`);
 
-  // Un par un: c'est ce qui nomme le coupable. La liste entiere dirait seulement
-  // qu'elle echoue.
   for (const flag of ALL_TUNING_FLAGS) {
     const refus = refusDe([flag]);
     verifie(refus === null, `${flag}${refus ? ` -- ${refus}` : ""}`);
   }
 
-  // Puis ensemble, avec la memoire que le launcher demande reellement.
   const memoire = ["-Xmx4096M", "-Xms2048M"];
   const refusEnsemble = refusDe([...ALL_TUNING_FLAGS, ...memoire]);
   verifie(
@@ -182,7 +143,6 @@ if (!jvmDisponible()) {
     `la liste entiere avec ${memoire.join(" ")}${refusEnsemble ? ` -- ${refusEnsemble}` : ""}`,
   );
 
-  // Les deux faits mesures qu'on ne veut pas voir defaits.
   verifie(
     refusDe([...ALL_TUNING_FLAGS, "-XX:G1NewSizePercent=30"]) !== null,
     "un drapeau experimental est bien refuse sans deverrouillage",

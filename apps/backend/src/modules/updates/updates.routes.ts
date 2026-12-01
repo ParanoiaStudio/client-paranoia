@@ -1,3 +1,6 @@
+/**
+ * Route /v1/updates/latest : dernière version du launcher disponible.
+ */
 import { Router } from "express";
 
 export const updatesRouter = Router();

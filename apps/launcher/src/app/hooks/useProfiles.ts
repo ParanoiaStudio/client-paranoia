@@ -1,3 +1,6 @@
+/**
+ * Hook : liste des profils, sélection du profil actif et rafraîchissement.
+ */
 import { useState } from "react";
 import type { LauncherProfile } from "@paranoia/contracts";
 import {
@@ -10,10 +13,6 @@ export function useProfiles(setError: (err: string | null) => void) {
   const [profiles, setProfiles] = useState<LauncherProfile[]>([]);
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
 
-  /*
-   * ACTUALISATION DES PROFILS
-   * Met a jour la liste des profils locaux via l'API et definit le profil par defaut si necessaire.
-   */
   async function refreshProfiles() {
     try {
       const refreshed = await listProfiles();
@@ -30,10 +29,6 @@ export function useProfiles(setError: (err: string | null) => void) {
     }
   }
 
-  /*
-   * ACTIONS SUR LES PROFILS
-   * Methodes pour supprimer ou mettre en favori un profil, puis actualiser la liste.
-   */
   async function handleDeleteProfile(profileId: string) {
     try {
       await deleteProfile(profileId);

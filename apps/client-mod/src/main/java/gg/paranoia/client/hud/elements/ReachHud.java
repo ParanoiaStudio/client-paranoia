@@ -10,19 +10,6 @@ import net.minecraft.client.gui.DrawContext;
 
 import java.util.Locale;
 
-/**
- * La portee du dernier coup porte, en blocs.
- *
- * <p>La carte de la maquette: le libelle en kicker, la distance en grand avec
- * son unite, puis la moyenne et le maximum en sous-ligne. C'est un chiffre
- * qu'on regarde entre deux echanges, pas pendant -- d'ou la sous-ligne, qui
- * dit la tendance plutot que l'instant.
- *
- * <p>Ce que la mesure vaut exactement est explique dans
- * {@link CombatTracker}: elle releve la cible sous le viseur a l'instant du
- * coup, ce que les autres clients appellent la portee. Ce n'est pas une
- * confirmation de degats, que le serveur ne renvoie pas.
- */
 public final class ReachHud extends HudElement {
     private final BooleanSetting showTrend =
         add(new BooleanSetting("trend", "Afficher moyenne et maximum", true));
@@ -57,7 +44,6 @@ public final class ReachHud extends HudElement {
         }
     }
 
-    /** Une decimale, virgule francaise: « 3,1 b » comme la maquette. */
     private static String format(double blocs) {
         return String.format(Locale.FRANCE, "%.1f", blocs);
     }

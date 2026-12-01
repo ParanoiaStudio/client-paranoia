@@ -9,19 +9,7 @@ import gg.paranoia.client.render.Shapes;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 
-/**
- * Le nombre de coups enchaines, avec la rangee de pastilles de la maquette.
- *
- * <p>Les pastilles disent la meme chose que le chiffre, et c'est voulu: en
- * combat on ne lit pas un nombre, on compte des points du coin de l'oeil. Le
- * chiffre est la pour apres.
- *
- * <p>Le combo retombe apres quatre secondes sans coup -- voir
- * {@link CombatTracker}. Un compteur qui ne retombe jamais finit par afficher
- * le total de la partie.
- */
 public final class ComboHud extends HudElement {
-    /** Autant que la maquette. Au-dela, le chiffre suffit. */
     private static final int DOTS = 8;
 
     private static final int DOT = 5;
@@ -87,8 +75,6 @@ public final class ComboHud extends HudElement {
             return;
         }
 
-        // Au-dela de huit coups les pastilles restent pleines: elles comptent
-        // jusqu'a huit, le chiffre compte au-dela.
         int allumees = Math.min(lastCombo, DOTS);
         int dotsY = valueY + heroHeight(textRenderer) + 3;
         for (int index = 0; index < DOTS; index++) {

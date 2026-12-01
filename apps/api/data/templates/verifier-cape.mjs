@@ -1,17 +1,7 @@
 #!/usr/bin/env node
 /**
- * Verifie qu'un PNG est utilisable comme cape, avant de le mettre en ligne.
- *
- * <p>Le seul defaut qui compte ne se voit pas a l'oeil: une proportion autre
- * que 2:1 decale tout le decoupage, et la cape affiche alors un morceau de
- * doublure sur sa face visible. Rien ne le signale en jeu -- la texture se
- * charge, elle est simplement fausse.
- *
- * <p>Aucune dependance: les dimensions d'un PNG tiennent dans les 24 premiers
- * octets du fichier, et les lire soi-meme coute moins cher que d'installer
- * une bibliotheque d'images sur un serveur.
- *
- *   node verifier-cape.mjs ma_cape.png
+ * Script de contrôle d'une cape avant de l'ajouter au catalogue :
+ * vérifie que le PNG a les dimensions attendues (atlas 64x32 ou 22x17).
  */
 
 import { openSync, readSync, closeSync } from "node:fs";
@@ -34,8 +24,6 @@ function dimensions(chemin) {
     );
   }
 
-  // IHDR suit immediatement la signature: 4 octets de longueur, 4 de type,
-  // puis largeur et hauteur en entiers 32 bits gros-boutistes.
   return { largeur: entete.readUInt32BE(16), hauteur: entete.readUInt32BE(20) };
 }
 

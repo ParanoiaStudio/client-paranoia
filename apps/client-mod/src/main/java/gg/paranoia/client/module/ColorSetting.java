@@ -3,7 +3,6 @@ package gg.paranoia.client.module;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
-/** Couleur ARGB. Stockee en hexadecimal pour rester lisible dans le fichier. */
 public final class ColorSetting extends Setting<Integer> {
     public ColorSetting(String id, String label, int defaultArgb) {
         super(id, label, defaultArgb);
@@ -13,7 +12,6 @@ public final class ColorSetting extends Setting<Integer> {
         return value;
     }
 
-    /** Meme couleur, mais dont l'alpha est multiplie par l'opacite du HUD. */
     public int argbWithOpacity(float opacity) {
         int alpha = (int) (((value >> 24) & 0xFF) * Math.min(Math.max(opacity, 0f), 1f));
         return (alpha << 24) | (value & 0x00FFFFFF);
@@ -34,10 +32,8 @@ public final class ColorSetting extends Setting<Integer> {
             if (text.startsWith("#")) {
                 text = text.substring(1);
             }
-            // parseUnsignedInt: un ARGB opaque depasse Integer.MAX_VALUE.
             value = Integer.parseUnsignedInt(text, 16);
         } catch (RuntimeException ignored) {
-            // Couleur illisible: on garde la valeur par defaut.
         }
     }
 }

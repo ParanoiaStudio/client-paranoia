@@ -1,6 +1,11 @@
+/**
+ * Hook de mise à jour automatique (plugin updater Tauri) : vérification,
+ * téléchargement avec progression, redémarrage.
+ */
 import { useCallback, useEffect, useState } from "react";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { stopAllGames } from "../../shared/api/launcherClient";
 
 export type UpdateState =
   | { status: "idle" }
@@ -14,13 +19,8 @@ export type UpdateState =
       isPackageFormatError?: boolean | undefined;
     };
 
-/**
- * Checks the release feed once at startup and exposes the update to the UI.
- *
- * The check runs in Rust and verifies the archive signature against the public
- * key in tauri.conf.json, so an unsigned or tampered build is rejected before
- * anything is installed.
- */
+const CHECK_EVERY_MS = 5 * 60 * 1000;
+
 export function useUpdater() {
   const [state, setState] = useState<UpdateState>({ status: "idle" });
   const [update, setUpdate] = useState<Update | null>(null);
@@ -35,22 +35,22 @@ export function useUpdater() {
           return;
         }
 
-        setUpdate(found);
-        setState({
-          status: "available",
-          version: found.version,
-          notes: found.body ?? "",
-        });
+        setUpdate((current) => current ?? found);
+        setState((current) =>
+          current.status === "idle"
+            ? { status: "available", version: found.version, notes: found.body ?? "" }
+            : current,
+        );
       } catch (err) {
-        // Hors ligne, pas encore de release publiee, endpoint injoignable: rien
-        // de tout cela ne doit empecher de jouer, on reste silencieux.
         console.warn("Verification de mise a jour impossible:", err);
       }
     }
 
     lookForUpdate();
+    const timer = setInterval(lookForUpdate, CHECK_EVERY_MS);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
   }, []);
 
@@ -60,6 +60,8 @@ export function useUpdater() {
     }
 
     try {
+      await stopAllGames().catch((err) => console.warn("Arret du jeu impossible:", err));
+
       let downloaded = 0;
       let total = 0;
 
@@ -99,7 +101,14 @@ export function useUpdater() {
     }
   }, [update]);
 
-  const dismiss = useCallback(() => setState({ status: "idle" }), []);
+  useEffect(() => {
+    if (state.status === "available") void install();
+  }, [state.status, install]);
+
+  const dismiss = useCallback(() => {
+    setUpdate(null);
+    setState((current) => (current.status === "error" ? { status: "idle" } : current));
+  }, []);
 
   return { state, install, dismiss };
 }

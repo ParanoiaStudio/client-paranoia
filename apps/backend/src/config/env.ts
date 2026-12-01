@@ -1,11 +1,10 @@
+/**
+ * Lecture et validation (zod) des variables d'environnement du backend
+ * local (ports, URL de l'API, Microsoft, dossiers de données).
+ */
 import "dotenv/config";
 import { z } from "zod";
 
-/**
- * Origins the launcher webview can present. The production Tauri webview uses a
- * `tauri://` (macOS/Linux) or `http://tauri.localhost` (Windows) origin, the dev
- * server uses Vite's port.
- */
 const DEFAULT_ALLOWED_ORIGINS = [
   "http://localhost:1420",
   "http://127.0.0.1:1420",
@@ -16,8 +15,6 @@ const DEFAULT_ALLOWED_ORIGINS = [
 ];
 
 const envSchema = z.object({
-  // Port dedie plutot que 8080, tres souvent deja pris par un autre service:
-  // l'API tourne desormais sur la machine du joueur, pas sur un serveur.
   PORT: z.string().default("47820"),
   NODE_ENV: z
     .enum(["development", "production", "test"])
@@ -25,9 +22,6 @@ const envSchema = z.object({
 
   CORS_ALLOWED_ORIGINS: z.string().default(""),
 
-  // Reserved for the modules that are not wired yet (Prisma, JWT sessions,
-  // Microsoft app credentials). They are optional so a fresh clone boots:
-  // requiring them made `pnpm dev` crash before serving a single route.
   DATABASE_URL: z.string().min(1).optional(),
   JWT_SECRET: z.string().min(16).optional(),
   MICROSOFT_CLIENT_ID: z.string().min(1).optional(),
@@ -36,7 +30,7 @@ const envSchema = z.object({
 
   SITE_API_URL: z.string().url().default("https://paranoiastudio.fr/api"),
 
-  BAN_API_URL: z.string().url().default("https://paranoiastudio.fr/api/bans/check"),
+  BAN_API_URL: z.string().url().optional(),
 
   NEWS_API_URL: z.string().url().optional(),
 
@@ -55,7 +49,7 @@ const parsed = envSchema.parse(process.env);
 export const env = {
   ...parsed,
   SITE_API_URL: parsed.SITE_API_URL.replace(/\/$/, ""),
-  BAN_API_URL: parsed.BAN_API_URL || `${parsed.SITE_API_URL}/bans/check`,
+  BAN_API_URL: parsed.BAN_API_URL || "https://api.paranoiastudio.fr/v1/launcher/verify",
   NEWS_API_URL: parsed.NEWS_API_URL || `${parsed.SITE_API_URL}/news`,
   SHOP_API_URL: parsed.SHOP_API_URL || `${parsed.SITE_API_URL}/shop`,
   BUG_REPORT_API_URL:

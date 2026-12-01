@@ -1,20 +1,7 @@
-// Verifie que chaque cible d'injection existe vraiment sur la classe visee.
-//
-// Une injection dont la cible n'existe pas ne se voit ni a la compilation ni au
-// remappage: javac ne lit pas les chaines de caracteres, et loom se contente de
-// traduire les noms qu'il connait. La decouverte se fait au demarrage du jeu,
-// et avec `injectors.defaultRequire: 1` elle est fatale.
-//
-// C'est exactement ce qui est arrive avec `onDisconnected`: la methode est
-// heritee de ClientCommonNetworkHandler, donc absente de
-// ClientPlayNetworkHandler, et le jeu plantait au chargement chez les joueurs
-// alors que la CI etait verte.
-//
-// On lit donc les classes reelles de chaque version, dans les jars remappes par
-// loom, avec javap.
-//
-// Usage: node scripts/check-mixin-targets.mjs
-// (apres `gradle writeCompileClasspath`, qui expose le classpath de loom)
+/**
+ * Vérifie, sans lancer le jeu, que chaque cible de mixin existe dans les
+ * classes Minecraft de la version visée (classe, méthode, ancêtres).
+ */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,7 +9,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
-/** Cibles qu'on ne sait pas verifier: on les signale sans faire echouer. */
 const UNCHECKABLE = "cible pleinement qualifiee (Lowner;name)";
 
 function stripComments(source) {
@@ -48,7 +34,6 @@ function resolveClass(simpleName, imports, file) {
   return fqcn;
 }
 
-/** Noms de methodes cibles d'un @Inject / @Redirect / @ModifyVariable... */
 function collectTargets(source) {
   const targets = [];
   for (const [, raw] of source.matchAll(/method\s*=\s*(\{[^}]*\}|"(?:[^"\\]|\\.)*")/g)) {
@@ -74,13 +59,6 @@ function parseMixin(file) {
   return { file, classes, targets: collectTargets(source) };
 }
 
-/**
- * Methodes declarees par une classe, telles que le jeu les porte reellement.
- *
- * <p>javap ne liste que les methodes declarees, jamais les heritees: c'est
- * precisement la distinction qui nous interesse, mixin ne pouvant injecter que
- * dans le bytecode de la classe qu'il transforme.
- */
 function inspect(fqcn, classpath) {
   let output;
   try {
@@ -113,7 +91,6 @@ function inspect(fqcn, classpath) {
   return { methods, superclass };
 }
 
-/** Ou la methode est-elle reellement declaree ? Sert au message d'erreur. */
 function findInAncestors(superclass, method, classpath) {
   let current = superclass;
   for (let depth = 0; current && depth < 8; depth += 1) {
@@ -129,23 +106,12 @@ function findInAncestors(superclass, method, classpath) {
   return null;
 }
 
-/**
- * Les dossiers de mixins visibles depuis une version, dans le meme ordre que
- * les `srcDirs` de build.gradle.
- *
- * <p>Ils doivent rester d'accord: ce script decide si un mixin declare a bien
- * une source, et il tourne avant la compilation. Un dossier oublie ici fait
- * echouer le build en annoncant introuvable un fichier qui existe.
- */
 function mixinFiles(version) {
   const dirs = [
     path.join(root, "src/main/java/gg/paranoia/client/mixin"),
     path.join(root, "versions", version, "src/main/java/gg/paranoia/client/mixin"),
   ];
 
-  // Partage par toutes les versions sauf 1.21.8, seule a diverger. Meme
-  // condition que dans build.gradle, et pour la meme raison: une nouvelle
-  // version rejoint le tronc commun sans qu'on ait a l'ajouter ici.
   if (version !== "1.21.8") {
     dirs.push(path.join(root, "src/main/java-modern/gg/paranoia/client/mixin"));
   }
@@ -158,11 +124,6 @@ function mixinFiles(version) {
         .map((name) => path.join(dir, name)));
 }
 
-/**
- * Un mixin absent de la configuration n'est jamais applique, et un mixin
- * configure mais supprime fait echouer le chargement du mod. Ni l'un ni l'autre
- * ne se voit a la compilation.
- */
 function checkConfig(version, files, problems) {
   const config = path.join(root, "versions", version, "src/main/resources/paranoia_client.mixins.json");
   if (!fs.existsSync(config)) {
@@ -250,10 +211,6 @@ function main() {
     problems.push(...result.problems);
     console.log(`${version}: ${result.checked} cible(s) verifiee(s), ${result.problems.length} probleme(s)`);
 
-    // Une verification qui ne verifie rien passerait sans bruit et laisserait
-    // repartir en release le bug meme qu'elle est censee attraper. Les sources
-    // partagees portent des injections: n'en trouver aucune veut dire que
-    // l'analyse est cassee, pas que tout va bien.
     if (result.checked === 0) {
       problems.push(`${version}: aucune cible d'injection trouvee dans les sources -- l'analyse des mixins est cassee`);
     }

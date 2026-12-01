@@ -18,29 +18,7 @@ import net.minecraft.client.gui.DrawContext;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * La fenetre du mod menu: bandeau, rail de categories, grille de cartes et
- * panneau de reglages.
- *
- * <p>Trois colonnes, comme la maquette. Le rail de gauche porte les categories
- * avec leur compte, la grille du milieu une carte par module, et la colonne de
- * droite les reglages de celui qu'on vient de choisir. La disposition
- * precedente etait plus pauvre a chaque poste: les categories etaient des
- * pastilles perdues en haut, la carte ne disait que le nom du module, et ouvrir
- * ses reglages remplacait toute la grille -- on perdait de vue ce qu'on
- * reglait.
- *
- * <p>La colonne de droite disparait quand la fenetre est trop etroite pour
- * porter trois colonnes. Les reglages reprennent alors la place de la grille,
- * avec un bouton de retour: c'est exactement l'ancien comportement, garde pour
- * le seul cas ou il vaut mieux que rien.
- *
- * <p>La geometrie est calculee dans {@link #layout} et relue telle quelle par le
- * clic: dessiner et cliquer a deux endroits differents est la facon la plus sure
- * de les desynchroniser.
- */
 public final class ModuleWindow {
-    /** Rayon du cadre, plus large que celui des cartes qu'il contient. */
     private static final int WINDOW_RADIUS = 6;
 
     private static final int HEADER_HEIGHT = 22;
@@ -51,31 +29,20 @@ public final class ModuleWindow {
     private static final int CHIP_HEIGHT = 13;
     private static final int CARD_HEIGHT = 52;
 
-    /**
-     * Sous cette largeur, une carte ne peut plus porter son texte.
-     *
-     * <p>C'est aussi ce qui decide de l'affichage de la colonne de droite: elle
-     * n'apparait que s'il reste au moins une colonne de cartes a cote d'elle.
-     */
     private static final int CARD_MIN_WIDTH = 150;
 
     private static final int ROW_HEIGHT = 12;
 
-    /** Hauteur d'une entree du rail de categories. */
     private static final int RAIL_ROW = 13;
 
-    /** Bornes de la barre d'un curseur: assez large pour se saisir, jamais geante. */
     private static final int BAR_MIN = 28;
 
     private static final int BAR_MAX = 64;
 
-    /** Largeur reservee au nuancier d'un reglage de couleur, ecart compris. */
     private static final int SWATCH_WIDTH = 26;
 
-    /** Ecart entre le chiffre d'un curseur et sa barre. */
     private static final int VALUE_GAP = 5;
 
-    /** Onglets du bandeau. */
     private enum Tab {
         MODULES("MODULES"),
         REGLAGES("REGLAGES");
@@ -90,13 +57,11 @@ public final class ModuleWindow {
     private final HudRegistry registry;
 
     private Tab tab = Tab.MODULES;
-    /** null = "TOUT": la premiere entree du rail. */
     private ModuleCategory filter;
     private Module options;
     private int page;
     private boolean closeRequested;
 
-    // Geometrie de la derniere image, relue par les clics.
     private int x;
     private int y;
     private int width;
@@ -111,7 +76,6 @@ public final class ModuleWindow {
         page = 0;
     }
 
-    /** Ouvre directement les reglages d'un module, depuis l'editeur de HUD. */
     public void openOptions(Module module) {
         tab = Tab.MODULES;
         options = module;
@@ -121,14 +85,6 @@ public final class ModuleWindow {
         return Math.max(min, Math.min(max, value));
     }
 
-    /**
-     * Fenetre centree, large.
-     *
-     * <p>Elle plafonnait a 440 sur 250, ce qui ne laissait la place ni a une
-     * description ni a une troisieme colonne. La maquette, elle, occupe l'ecran
-     * entier. On s'en approche sans y aller tout a fait: un menu qui recouvre
-     * tout donne l'impression d'avoir quitte la partie.
-     */
     private void layout(int screenWidth, int screenHeight) {
         width = clamp(screenWidth - 40, 240, 620);
         height = clamp(screenHeight - 40, 160, 340);
@@ -144,7 +100,6 @@ public final class ModuleWindow {
         return x + 1;
     }
 
-    /** La colonne de droite ne s'affiche que s'il reste une colonne de cartes. */
     private boolean panelVisible() {
         return width - RAIL_WIDTH - PANEL_WIDTH - PAD * 3 >= CARD_MIN_WIDTH;
     }
@@ -170,7 +125,6 @@ public final class ModuleWindow {
         return y + height - PAD - 10 - gridY();
     }
 
-    // ------------------------------------------------------------------ rendu
 
     public void render(
         DrawContext context, TextRenderer font,
@@ -178,9 +132,6 @@ public final class ModuleWindow {
         layout(screenWidth, screenHeight);
 
         context.fill(0, 0, screenWidth, screenHeight, MenuTheme.BACKDROP);
-        // Le cadre prend un rayon plus large que les cartes qu'il contient:
-        // c'est la hierarchie de la maquette, 14 pixels pour le cadre contre 8
-        // pour les cartes.
         MenuTheme.panel(context, x, y, width, height, WINDOW_RADIUS, MenuTheme.WINDOW);
         MenuTheme.outline(context, x, y, width, height, WINDOW_RADIUS, MenuTheme.WINDOW_BORDER);
 
@@ -192,8 +143,6 @@ public final class ModuleWindow {
             return;
         }
 
-        // Etroite: les reglages prennent la place de la grille. Large: les deux
-        // cohabitent, et c'est tout l'interet de la troisieme colonne.
         if (options != null && !panelVisible()) {
             renderOptions(context, font, gridX(), gridWidth(), gridY(), mouseX, mouseY, true);
             return;
@@ -205,7 +154,6 @@ public final class ModuleWindow {
         }
     }
 
-    // ----------------------------------------------------------------- bandeau
 
     private void renderHeader(DrawContext context, TextRenderer font, int mouseX, int mouseY) {
         MenuTheme.panelTop(context, x + 1, y + 1, width - 2, HEADER_HEIGHT - 1,
@@ -226,9 +174,6 @@ public final class ModuleWindow {
 
         int[] close = closeBox();
 
-        // Le compte de la maquette, « 34 mods actifs ». Il tient a droite du
-        // bandeau, avant la croix, et disparait quand la fenetre est trop etroite
-        // pour le porter sans chevaucher les onglets.
         String count = activeCount() + " ACTIFS";
         int countX = close[0] - 8 - font.getWidth(count);
         int[] lastTab = tabBox(font, Tab.values()[Tab.values().length - 1]);
@@ -253,7 +198,6 @@ public final class ModuleWindow {
         return active;
     }
 
-    /** @return {x, y, largeur} de la pastille d'un onglet. */
     private int[] tabBox(TextRenderer font, Tab value) {
         int start = x + RAIL_WIDTH + PAD;
         for (Tab candidate : Tab.values()) {
@@ -266,13 +210,11 @@ public final class ModuleWindow {
         return new int[] {start, y, 0};
     }
 
-    /** @return {x, y, cote} de la croix de fermeture. */
     private int[] closeBox() {
         int size = 12;
         return new int[] {x + width - size - 6, y + (HEADER_HEIGHT - size) / 2, size};
     }
 
-    // -------------------------------------------------------------------- rail
 
     private void renderRail(DrawContext context, TextRenderer font, int mouseX, int mouseY) {
         MenuTheme.panelBottom(context, railX(), contentY() + 1, RAIL_WIDTH - 1,
@@ -293,8 +235,6 @@ public final class ModuleWindow {
                     active ? MenuTheme.CARD_HOVER : MenuTheme.ROW_HOVER);
             }
             if (active) {
-                // Le trait de la maquette: 2 px colles au bord gauche de la
-                // ligne, qui disent « ici » sans repeindre toute la rangee.
                 context.fill(box[0], box[1] + 2, box[0] + 2, box[1] + RAIL_ROW - 2, MenuTheme.ACCENT);
             }
 
@@ -319,17 +259,14 @@ public final class ModuleWindow {
         MenuTheme.text(context, font, "pour fermer", railX() + 7, y + height - 12, MenuTheme.TEXT_DIM);
     }
 
-    /** @return {x, y, largeur} d'une entree du rail. */
     private int[] railBox(int index) {
         return new int[] {railX() + 4, contentY() + 19 + index * (RAIL_ROW + 1), RAIL_WIDTH - 9};
     }
 
-    /** @return {x, y, largeur, hauteur} du bouton d'edition des HUD. */
     private int[] editButtonBox() {
         return new int[] {railX() + 6, y + height - 53, RAIL_WIDTH - 13, 26};
     }
 
-    /** Les entrees du rail: "TOUT" puis une par categorie peuplee. */
     private List<ModuleCategory> filters() {
         List<ModuleCategory> list = new ArrayList<>();
         list.add(null);
@@ -355,7 +292,6 @@ public final class ModuleWindow {
         return category == null ? "Tout" : category.label();
     }
 
-    // ------------------------------------------------------------------ cartes
 
     private List<Module> visibleModules() {
         List<Module> visible = new ArrayList<>();
@@ -408,7 +344,6 @@ public final class ModuleWindow {
         renderPager(context, font, mouseX, mouseY);
     }
 
-    /** @return {x, y, largeur} de la carte a la position donnee dans la page. */
     private int[] cardBox(int slot) {
         int columns = columns();
         return new int[] {
@@ -418,13 +353,6 @@ public final class ModuleWindow {
         };
     }
 
-    /**
-     * Une carte de la maquette: icone, nom, interrupteur, description, categorie.
-     *
-     * <p>Elle ne portait que l'icone, le nom et un bandeau d'etat. La
-     * description est ce qui manquait le plus: le nom seul ne dit pas ce que
-     * fait « Color hit » ni ce que coute « Alleger le decor lointain ».
-     */
     private void renderCard(
         DrawContext context, TextRenderer font, Module module,
         int cardX, int cardY, int cardWidth, int mouseX, int mouseY) {
@@ -461,17 +389,10 @@ public final class ModuleWindow {
         renderPill(context, font, module, cardX + 7, cardY + CARD_HEIGHT - 14);
     }
 
-    /** @return {x, y} de l'interrupteur d'une carte. */
     private int[] toggleBox(int cardX, int cardY, int cardWidth) {
         return new int[] {cardX + cardWidth - 7 - MenuTheme.toggleWidth(), cardY + 7};
     }
 
-    /**
-     * La pastille de categorie, et celle du verrou quand le serveur l'impose.
-     *
-     * <p>Le verrou passe avant la categorie: c'est la seule chose qui explique
-     * pourquoi l'interrupteur ne repond pas.
-     */
     private void renderPill(
         DrawContext context, TextRenderer font, Module module, int pillX, int pillY) {
         String label;
@@ -511,7 +432,6 @@ public final class ModuleWindow {
             previous[0] + previous[2], 24, pagerY, MenuTheme.TEXT_DIM);
     }
 
-    /** @return {x, y, largeur} d'une fleche de pagination. */
     private int[] pagerBox(boolean forward) {
         int arrowWidth = 12;
         int right = gridX() + gridWidth();
@@ -519,7 +439,6 @@ public final class ModuleWindow {
         return new int[] {forward ? right - arrowWidth : start, y + height - 14, arrowWidth};
     }
 
-    // --------------------------------------------------------- colonne droite
 
     private void renderPanel(DrawContext context, TextRenderer font, int mouseX, int mouseY) {
         MenuTheme.panelBottom(context, panelX(), contentY() + 1, PANEL_WIDTH - 1,
@@ -542,25 +461,11 @@ public final class ModuleWindow {
             contentY() + PAD, mouseX, mouseY, false);
     }
 
-    // ----------------------------------------------------------------- options
 
-    /**
-     * Une ligne de reglage, telle qu'elle sera dessinee puis cliquee.
-     *
-     * <p>Le dessin et le clic parcouraient chacun leur liste, en recalculant les
-     * memes decalages a la main. Ils ne pouvaient rester d'accord que par
-     * attention soutenue, et les hauteurs deviennent variables ici -- une ligne
-     * ou deux selon la place. Une seule liste, construite une fois, et les deux
-     * la lisent.
-     *
-     * @param setting le reglage du module, ou {@code null} pour une ligne propre
-     *     a un element de HUD.
-     */
     private record Row(Setting<?> setting, HudRow hud, String label, String value,
                        float fraction, boolean bar) {
     }
 
-    /** Les lignes d'un element de HUD, qui ne sont pas des {@link Setting}. */
     private enum HudRow {
         OPACITE, TAILLE, FOND, OMBRE
     }
@@ -607,13 +512,6 @@ public final class ModuleWindow {
         return new Row(setting, null, setting.label(), "", 0f, false);
     }
 
-    /**
-     * La place que prend la valeur a droite du libelle.
-     *
-     * <p>Un nuancier n'a pas de texte mais occupe quand meme sa largeur, et un
-     * curseur a besoin de sa barre en plus de son chiffre. Sans ce compte, le
-     * libelle d'un reglage de couleur s'ecrivait par-dessus le nuancier.
-     */
     private int valueSlot(TextRenderer font, Row row) {
         if (row.setting() instanceof ColorSetting) {
             return SWATCH_WIDTH;
@@ -622,16 +520,6 @@ public final class ModuleWindow {
         return row.bar() ? BAR_MIN + VALUE_GAP + value : value;
     }
 
-    /**
-     * Deux lignes plutot qu'une, des que les deux ne tiennent pas cote a cote.
-     *
-     * <p>La comparaison porte sur la largeur reelle du libelle, et non sur un
-     * minimum arbitraire. La regle precedente ne regardait que la valeur: le
-     * libelle, lui, etait tronque sans autre forme de proces, et la colonne
-     * affichait trois fois « Couleur ... » pour trois reglages differents.
-     *
-     * <p>Une ligne coupee vaut mieux qu'un nom coupe: la hauteur, on l'a.
-     */
     private boolean twoLines(TextRenderer font, Row row, int available) {
         return font.getWidth(row.label()) + VALUE_GAP + valueSlot(font, row) > available;
     }
@@ -640,13 +528,6 @@ public final class ModuleWindow {
         return twoLines(font, row, available) ? ROW_HEIGHT + 9 : ROW_HEIGHT;
     }
 
-    /**
-     * Les reglages du module choisi, dans la region qu'on lui donne.
-     *
-     * <p>La region est un parametre et non une propriete de la fenetre: le meme
-     * code dessine la colonne de droite quand elle tient, et reprend la place de
-     * la grille quand elle ne tient pas.
-     */
     private void renderOptions(
         DrawContext context, TextRenderer font,
         int left, int available, int top, int mouseX, int mouseY, boolean withBack) {
@@ -683,8 +564,6 @@ public final class ModuleWindow {
             context.fill(left, rowY - 1, left + available, rowY + height - 2, MenuTheme.ROW_HOVER);
         }
 
-        // Sur deux lignes, le libelle a toute la largeur -- sauf pour un curseur,
-        // dont le chiffre reste sur la premiere ligne et seule la barre descend.
         int labelRoom = available;
         if (!split) {
             labelRoom -= VALUE_GAP + valueSlot(font, row);
@@ -706,9 +585,6 @@ public final class ModuleWindow {
         int valueColor = waiting ? MenuTheme.TEXT : MenuTheme.ACCENT;
 
         if (row.bar()) {
-            // Le chiffre dit la valeur, la barre dit la proportion: sans le
-            // chiffre on voit qu'on a pousse le curseur aux deux tiers, mais pas
-            // si cela fait quarante blocs ou soixante.
             MenuTheme.right(context, font, row.value(), left, available - 2, rowY, valueColor);
             int[] bar = barBox(font, row, left, available, rowY);
             context.fill(bar[0], bar[1], bar[0] + bar[2], bar[1] + 3, 0x50FFFFFF);
@@ -722,7 +598,6 @@ public final class ModuleWindow {
             left, available - 2, valueY, valueColor);
     }
 
-    /** @return {x, y, largeur} de la barre d'une ligne a curseur. */
     private int[] barBox(TextRenderer font, Row row, int left, int available, int rowY) {
         if (twoLines(font, row, available)) {
             return new int[] {left + 2, rowY + 12, available - 4};
@@ -736,13 +611,6 @@ public final class ModuleWindow {
         };
     }
 
-    /**
-     * Ou commence la premiere rangee de reglages, dans la region qui les porte.
-     *
-     * <p>Doit rester d'accord avec {@link #renderOptions}, qui avance du meme
-     * nombre de pixels apres son en-tete: la colonne de droite ecrit un kicker
-     * puis le nom du module, la vue etroite un bouton de retour.
-     */
     private int optionsTop() {
         return panelVisible() ? contentY() + PAD + 25 : gridY() + CHIP_HEIGHT + PAD;
     }
@@ -759,7 +627,6 @@ public final class ModuleWindow {
         return new int[] {gridX(), gridY(), font.getWidth("< RETOUR") + 14};
     }
 
-    // ------------------------------------------------------------- reglages
 
     private void renderReglages(DrawContext context, TextRenderer font) {
         int rowY = gridY() + 2;
@@ -788,9 +655,7 @@ public final class ModuleWindow {
         }
     }
 
-    // ----------------------------------------------------------------- souris
 
-    /** @return true si le clic demande l'ouverture du mode edition des HUD. */
     public boolean mouseClicked(TextRenderer font, int mouseX, int mouseY, int button) {
         int[] close = closeBox();
         if (MenuTheme.inside(mouseX, mouseY, close[0], close[1], close[2], close[2])) {
@@ -826,8 +691,6 @@ public final class ModuleWindow {
             return false;
         }
 
-        // Etroite, reglages ouverts: la grille n'est pas dessinee, seuls les
-        // reglages recoivent les clics.
         if (options != null && !panelVisible()) {
             handleOptionsClick(font, mouseX, mouseY, button);
             return false;
@@ -843,20 +706,12 @@ public final class ModuleWindow {
         return false;
     }
 
-    /**
-     * Demande de fermeture emise par la croix.
-     *
-     * <p>Un booleen plutot qu'un retour: {@code mouseClicked} rend deja
-     * l'ouverture de l'editeur, et deux sorties valent mieux qu'un code de
-     * retour a trois valeurs qu'il faudrait decoder de l'autre cote.
-     */
     public boolean pollCloseRequest() {
         boolean requested = closeRequested;
         closeRequested = false;
         return requested;
     }
 
-    /** @return true si le clic a ete consomme par la grille. */
     private boolean handleCardsClick(int mouseX, int mouseY) {
         if (pageCount() > 1) {
             int[] previous = pagerBox(false);
@@ -884,8 +739,6 @@ public final class ModuleWindow {
             Module module = modules.get(index);
             int[] toggle = toggleBox(box[0], box[1], box[2]);
             if (MenuTheme.inside(mouseX, mouseY, toggle[0], toggle[1], MenuTheme.toggleWidth(), 9)) {
-                // Un module verrouille garde son interrupteur visible mais
-                // inerte: la pastille dit deja pourquoi il ne repond pas.
                 if (!module.lockedByServer()) {
                     module.setEnabled(!module.enabledByPlayer());
                     registry.save();
@@ -893,22 +746,12 @@ public final class ModuleWindow {
                 return true;
             }
 
-            // Le reste de la carte choisit le module: ses reglages remplissent
-            // la colonne de droite. Un second clic sur la carte choisie la
-            // relache, pour retrouver l'invite.
             options = module == options ? null : module;
             return true;
         }
         return false;
     }
 
-    /**
-     * Le clic parcourt exactement la liste que le dessin a parcourue.
-     *
-     * <p>Les hauteurs de ligne varient -- une ou deux lignes selon la place --
-     * donc les recalculer ici les ferait deriver a la premiere valeur un peu
-     * longue, et le joueur reglerait la ligne d'a cote sans comprendre.
-     */
     private void handleOptionsClick(TextRenderer font, int mouseX, int mouseY, int button) {
         if (!panelVisible()) {
             int[] back = backBox(font);
@@ -923,8 +766,6 @@ public final class ModuleWindow {
         int available = optionsWidth();
         int rowY = optionsTop();
 
-        // Clic droit: on parcourt les valeurs a l'envers. Indispensable pour les
-        // listes a plus de deux choix, sinon il faut faire le tour complet.
         int direction = button == 1 ? -1 : 1;
 
         for (Row row : rows(font, options)) {
@@ -976,15 +817,12 @@ public final class ModuleWindow {
         } else if (setting instanceof EnumSetting<?> choice) {
             choice.cycle(direction);
         } else if (setting instanceof KeySetting key) {
-            // Un second clic annule l'attente: on ne reste pas coince dedans.
             if (key.waiting()) {
                 KeySetting.cancelCapture();
             } else {
                 key.beginCapture();
             }
         } else if (setting instanceof ColorSetting color) {
-            // Palette courte plutot qu'un selecteur complet: suffisant pour un
-            // HUD, et ca evite un composant entier a maintenir par version.
             int[] palette = {
                 0xFFFFFFFF, 0xFF9184D9, 0xFFB5ABFC, 0xFF7CD8FF, 0xFF7CFF9E, 0xFFFFE07C, 0xFFFF7C7C,
             };

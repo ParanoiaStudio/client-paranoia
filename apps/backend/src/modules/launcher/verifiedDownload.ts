@@ -1,3 +1,7 @@
+/**
+ * Téléchargement sécurisé : URL HTTPS autorisée, destination confinée à un
+ * dossier racine, empreinte SHA vérifiée, fichier supprimé en cas d'échec.
+ */
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -11,11 +15,6 @@ export type Digest = {
   value: string;
 };
 
-/**
- * Resolve `relativePath` under `rootPath` and refuse anything that escapes it.
- * Paths come from remote catalogs and third-party APIs, so a crafted `../../`
- * would otherwise let them write anywhere the process can reach.
- */
 export function resolveInsideRoot(
   rootPath: string,
   relativePath: string,
@@ -63,15 +62,9 @@ export async function safeUnlink(filePath: string): Promise<void> {
   try {
     await fs.promises.unlink(filePath);
   } catch {
-    // le fichier n'existe pas ou a deja ete supprime
   }
 }
 
-/**
- * Download to `targetPath`, hashing the stream on the fly and only publishing
- * the file once the digest matches. A mismatched or interrupted download never
- * leaves a usable file behind.
- */
 export async function downloadVerified(
   downloadUrl: string,
   targetPath: string,
@@ -111,8 +104,6 @@ export async function downloadVerified(
   });
 
   try {
-    // pipeline() propage les erreurs des deux flux et detruit le writer,
-    // contrairement a un pipe() manuel qui laisserait un fichier partiel.
     await pipeline(response.data, fs.createWriteStream(partPath));
 
     const actual = hash.digest("hex");

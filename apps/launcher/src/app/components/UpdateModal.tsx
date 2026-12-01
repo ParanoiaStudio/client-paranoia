@@ -1,3 +1,6 @@
+/**
+ * Fenêtre de mise à jour du launcher : progression du téléchargement et redémarrage.
+ */
 import { Loader2, AlertTriangle, ExternalLink } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,15 +9,14 @@ import type { UpdateState } from "../hooks/useUpdater";
 
 type UpdateModalProps = {
   state: UpdateState;
-  onInstall: () => void;
   onDismiss: () => void;
 };
 
-export function UpdateModal({ state, onInstall, onDismiss }: UpdateModalProps) {
+export function UpdateModal({ state, onDismiss }: UpdateModalProps) {
   const { t } = useTranslation();
 
   useEffect(() => {
-    if (state.status === "idle") return;
+    if (state.status !== "error") return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onDismiss();
@@ -38,7 +40,6 @@ export function UpdateModal({ state, onInstall, onDismiss }: UpdateModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="relative w-full max-w-[500px] rounded-2xl border border-divider bg-surface p-7 shadow-2xl flex flex-col gap-6 text-neutral-200">
         
-        {/* HEADER */}
         <div className="flex flex-col gap-2.5">
           <h2 className="text-lg font-mono font-bold tracking-wider text-ink uppercase">
             UPDATE {state.status === "available" ? state.version : ""}
@@ -73,28 +74,7 @@ export function UpdateModal({ state, onInstall, onDismiss }: UpdateModalProps) {
           </div>
         </div>
 
-        {/* ACTIONS */}
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-divider">
-          {state.status === "available" && (
-            <>
-              <button
-                type="button"
-                onClick={onDismiss}
-                className="px-5 py-2 rounded-xl bg-well hover:bg-neutral-800 text-neutral-300 hover:text-ink text-xs sm:text-sm font-medium transition-colors border border-divider"
-              >
-                {t("update.ignore", "Ignorer")}
-              </button>
-              
-              <button
-                type="button"
-                onClick={onInstall}
-                className="px-6 py-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-100 text-xs sm:text-sm font-semibold transition-all shadow-sm"
-              >
-                {t("update.install", "Installer")}
-              </button>
-            </>
-          )}
-
           {state.status === "error" && (
             <>
               <button

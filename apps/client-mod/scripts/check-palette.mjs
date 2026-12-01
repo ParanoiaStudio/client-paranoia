@@ -1,16 +1,6 @@
 #!/usr/bin/env node
 /**
- * Verifie que le menu du mod et le launcher portent la meme gamme.
- *
- * Les deux moities du client ont derive une fois deja, et sans bruit: elles
- * gardaient le meme escalier de clarte, mais le menu etait gris la ou le
- * launcher etait violet -- 5 points d'ecart entre le bleu et le rouge contre
- * 16. Rien ne casse quand cela arrive, rien ne le signale, et on ne s'en
- * apercoit qu'en posant les deux ecrans cote a cote.
- *
- * Ce controle est donc la seule chose qui empeche la derive de recommencer.
- * Il tourne avant la compilation, comme le verificateur de mixins, et pour la
- * meme raison: un ecart de couleur ne se voit pas dans un jar.
+ * Vérifie la palette de couleurs utilisée par le mod client.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -25,13 +15,6 @@ const JAVA = path.join(
   "apps/client-mod/src/main/java/gg/paranoia/client/menu/MenuTheme.java",
 );
 
-/**
- * Constante du menu -> jeton du launcher dont elle doit reprendre la valeur.
- *
- * Les etats -- vert d'allume, rouge d'eteint -- n'y figurent pas: ils ne
- * disent pas la marque mais l'etat, et les ramener sur la gamme effacerait
- * justement ce qu'ils signalent.
- */
 const PAIRES = {
   WINDOW: "ground",
   HEADER: "surface",
@@ -53,9 +36,6 @@ const jeton = (nom) => {
   return m ? m[1].toLowerCase() : null;
 };
 
-// L'alpha du mod ne regarde pas le launcher: une fenetre posee sur le jeu a
-// besoin d'etre translucide, une div n'a pas ce probleme. Seuls les six
-// chiffres de couleur sont compares.
 const constante = (nom) => {
   const m = java.match(
     new RegExp(`public static final int ${nom} = 0x([0-9A-Fa-f]{8})`),

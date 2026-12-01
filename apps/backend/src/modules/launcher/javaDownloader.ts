@@ -1,3 +1,7 @@
+/**
+ * Téléchargement d'un JRE Temurin (Adoptium) pour l'OS courant, extraction
+ * et vérification ; renvoie le chemin du binaire java.
+ */
 import axios from "axios";
 import AdmZip from "adm-zip";
 import fs from "node:fs/promises";
@@ -11,19 +15,14 @@ const execFileAsync = promisify(execFile);
 
 
 type JavaTarget = {
-  /** Adoptium `os` path segment. */
   os: "windows" | "mac" | "linux";
-  /** Adoptium `arch` path segment. */
   arch: "x64" | "aarch64";
   archive: "zip" | "tar.gz";
 };
 
 export type JavaInstall = {
-  /** Root of the extracted runtime. */
   home: string;
-  /** Console binary — use it when the process output has to be read. */
   java: string;
-  /** Windowed binary (`javaw.exe`); same as `java` on macOS and Linux. */
   javaw: string;
 };
 
@@ -61,10 +60,6 @@ function adoptiumUrl(
   );
 }
 
-/**
- * Adoptium ships macOS runtimes with the binaries under `Contents/Home`,
- * while Windows and Linux keep them directly at the root.
- */
 function installLayout(home: string): JavaInstall {
   if (process.platform === "win32") {
     return {
@@ -90,14 +85,9 @@ async function extractArchive(
     return;
   }
 
-  // tar est present d'origine sur macOS et Linux; adm-zip ne lit pas les .tar.gz.
   await execFileAsync("tar", ["-xzf", archivePath, "-C", destination]);
 }
 
-/**
- * Find the directory Adoptium extracted, whatever exact version it carries
- * (`jdk-21.0.5+11-jre`, `jdk-25.0.4.1+1`, `jdk-17.0.6+7`, ...).
- */
 async function findExtractedRuntime(
   targetDir: string,
   major: number,
@@ -110,13 +100,10 @@ async function findExtractedRuntime(
     name.startsWith(`jre-${major}`) ||
     name.startsWith(`jre${major}u`);
 
-  // Chercher d'abord un nouveau dossier qui n'existait pas avant l'extraction
   let candidate = entries.find(
     (entry) => entry.isDirectory() && !before.has(entry.name) && matchesMajor(entry.name),
   );
 
-  // Si aucun nouveau dossier n'est trouve (ex: extraction precedente interrompue),
-  // chercher parmi tous les dossiers existants correspondant a cette majeure
   if (!candidate) {
     candidate = entries.find((entry) => entry.isDirectory() && matchesMajor(entry.name));
   }
@@ -128,14 +115,6 @@ async function findExtractedRuntime(
   return path.join(targetDir, candidate.name);
 }
 
-/**
- * Download and install the requested Java major under `targetDir`, reusing it
- * when already present.
- *
- * Runtimes live side by side (`jre-8`, `jre-17`, `jre-21`, ...): Minecraft
- * needs a different one depending on the version, and installing only Java 21
- * made every pre-1.20.5 profile fail to launch.
- */
 export async function ensureJava(
   major: number,
   targetDir: string,
@@ -167,7 +146,6 @@ export async function ensureJava(
       timeout: 120_000,
     });
   } catch (err) {
-    // Si le JRE n'est pas disponible pour cette version, repli sur le JDK complet
     try {
       response = await axios({
         url: adoptiumUrl(major, target, "jdk"),

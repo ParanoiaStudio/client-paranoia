@@ -8,18 +8,6 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
 
-/**
- * La latence vers le serveur, en millisecondes.
- *
- * <p>La valeur vient de la liste des joueurs -- celle qu'affiche la touche
- * Tab -- et non d'une mesure maison: c'est le meme chiffre que celui sur lequel
- * le jeu dessine ses barres de connexion, donc le joueur ne verra pas deux
- * nombres differents pour la meme chose. {@code InfoHud} le lit deja ainsi.
- *
- * <p>Elle n'existe qu'en multijoueur: en solo la liste ne contient pas
- * d'entree pour soi-meme, et l'element s'efface plutot que d'afficher un zero
- * qui passerait pour une latence parfaite.
- */
 public final class PingHud extends HudElement {
     private final BooleanSetting colorByQuality =
         add(new BooleanSetting("quality", "Couleur selon la latence", true));
@@ -59,14 +47,6 @@ public final class PingHud extends HudElement {
         return entry == null ? -1 : entry.getLatency();
     }
 
-    /**
-     * Le ton suit la qualite de la connexion.
-     *
-     * <p>Les seuils sont ceux que le jeu emploie lui-meme pour ses barres:
-     * en dessous de 150 la partie est confortable, au-dela de 300 elle ne
-     * l'est plus. Reprendre d'autres bornes ferait dire deux choses
-     * differentes a deux affichages de la meme mesure.
-     */
     private int tone() {
         if (!colorByQuality.get() || latency < 0) {
             return color.argb();

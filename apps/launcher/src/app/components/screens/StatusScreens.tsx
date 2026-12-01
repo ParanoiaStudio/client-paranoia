@@ -1,3 +1,6 @@
+/**
+ * Écrans d'état plein cadre : erreur d'amorçage, chargement et connexion.
+ */
 import { useEffect, useRef } from "react";
 import { AlertTriangle, LogIn, Pickaxe } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -5,17 +8,7 @@ import type { MicrosoftAccount } from "@paranoia/contracts";
 
 import { TitleBar } from "../shell/TitleBar";
 
-/*
- * Les trois ecrans que l'application montre a la place d'elle-meme: l'echec du
- * demarrage, l'attente, et la connexion.
- *
- * Tous les trois portent la barre de titre. Ce n'est pas une coquetterie: la
- * fenetre est en `decorations: false`, donc sans cette barre elle n'a ni
- * bouton de fermeture ni zone de deplacement. Un ecran d'erreur dont on ne
- * peut pas sortir serait pire que l'erreur qu'il annonce.
- */
 
-/** La coquille minimale: de quoi fermer la fenetre, et rien d'autre. */
 function Frame({ children }: { children: React.ReactNode }) {
 	return (
 		<div className="flex h-screen w-full flex-col overflow-hidden bg-ground">
@@ -27,7 +20,6 @@ function Frame({ children }: { children: React.ReactNode }) {
 	);
 }
 
-/** Le service local n'a pas repondu. Le seul ecran qui propose une action. */
 export function BootstrapErrorScreen({
 	error,
 	onRetry,
@@ -60,7 +52,6 @@ export function BootstrapErrorScreen({
 	);
 }
 
-/** Le temps que le service local ecoute et que le catalogue arrive. */
 export function LoadingScreen() {
 	const { t } = useTranslation();
 
@@ -83,13 +74,6 @@ type LoginScreenProps = {
 	account: MicrosoftAccount | null;
 	accounts: MicrosoftAccount[];
 	connectingMicrosoft: boolean;
-	/**
-	 * Autorise l'ouverture spontanee de la fenetre Microsoft.
-	 *
-	 * <p>Calcule par {@code useAuth}, qui est le seul a savoir si la liste vide
-	 * veut dire « aucun compte » ou « on n'a pas pu lire le magasin », et si le
-	 * joueur vient de se deconnecter.
-	 */
 	connexionAutomatiqueAutorisee: boolean;
 	devModeAvailable: boolean;
 	onConnectMicrosoft: () => void;
@@ -98,16 +82,6 @@ type LoginScreenProps = {
 	onLogout: () => void;
 };
 
-/**
- * Personne n'est connecte.
- *
- * <p>L'ecran portait la barre du haut de l'ancienne interface, uniquement pour
- * le bouton de connexion qu'elle contenait. La barre a disparu avec le reste;
- * le bouton est donc ici, ou il est de toute facon la seule chose a faire.
- *
- * <p>Les comptes deja enregistres sont proposes directement: apres une
- * deconnexion, se reconnecter ne devrait pas repasser par Microsoft.
- */
 export function LoginScreen({
 	accounts,
 	connectingMicrosoft,
@@ -119,10 +93,6 @@ export function LoginScreen({
 }: LoginScreenProps) {
 	const attemptedAutoLogin = useRef(false);
 
-	// La condition etait « la liste est vide », et la liste etait vide a chaque
-	// demarrage: la fenetre Microsoft s'ouvrait donc toute seule a chaque
-	// lancement, devant un joueur deja connecte. Elle restait ensuite ouverte,
-	// son etiquette prise, et « Ajouter un compte » n'ouvrait plus rien.
 	useEffect(() => {
 		if (
 			connexionAutomatiqueAutorisee &&

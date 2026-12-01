@@ -113,10 +113,13 @@ curl http://127.0.0.1:8080/health
 
 ## 4. En faire un service
 
-Le service tourne sous un compte dédié qui n'a **que le droit de lire** les
-fichiers — il n'en possède aucun. C'est volontaire : le service n'écrit nulle
-part (tout son état est en mémoire), et lui donner la propriété du clone
-n'apporterait rien qu'un risque.
+Le service tourne sous un compte dédié qui ne possède pas le clone. Il écrit
+toutefois ses données (état, bans, événement, utilisateurs) : le dossier
+`apps/api/data` doit lui appartenir (`sudo chown -R paranoia apps/api/data`).
+Le reste du clone reste en lecture seule.
+
+> Alternative recommandée : la pile Docker de `infra/stack/` (Caddy racine,
+> données sur un volume `./data`). Ce tuto reste valable pour un VPS sans Docker.
 
 ```
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin paranoia

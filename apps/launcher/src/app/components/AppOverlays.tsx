@@ -1,3 +1,6 @@
+/**
+ * Fenêtres superposées de l'application : création d'instance, rapport de bug, mise à jour.
+ */
 import { useTranslation } from "react-i18next";
 import type { LauncherProfile, MicrosoftAccount, RemoteConfiguration } from "@paranoia/contracts";
 
@@ -5,8 +8,6 @@ import type { useProfileCreation } from "../hooks/useProfileCreation";
 import type { Overlay } from "../navigation";
 
 import { Modal } from "./Modal";
-import { MigrationModal } from "./MigrationModal";
-import { InstanceMenu } from "./InstanceMenu";
 import { ProfileCreation } from "./ProfileCreation";
 import { BugReportModal } from "./BugReportModal";
 
@@ -20,14 +21,7 @@ type AppOverlaysProps = {
 	connected: boolean;
 
 	mainProfile: LauncherProfile | null;
-	refreshProfiles: () => Promise<unknown>;
-	onFavorite: (id: string) => void;
-	onDelete: (id: string) => Promise<unknown>;
-	onOpenMods: () => void;
-
-	modCount: number | null;
 	running: boolean;
-	onPlay: (profile: LauncherProfile) => void;
 
 	creation: ReturnType<typeof useProfileCreation>;
 
@@ -40,19 +34,6 @@ type AppOverlaysProps = {
 	bugReportData?: { category?: string | undefined; description?: string | undefined } | undefined;
 };
 
-/**
- * Ce qui s'ouvre par-dessus un ecran sans le remplacer.
- *
- * <p>Il en restait huit; il en reste trois. Les cinq autres -- mods, comptes,
- * parametres, journaux, profils -- etaient des destinations deguisees en
- * fenetres: on y allait pour y rester, et une fenetre qui ne se ferme jamais
- * est un ecran qui s'ignore. Elles sont passees dans la barre laterale.
- *
- * <p>Les trois qui restent meritent leur statut: l'assistant de creation et
- * l'import depuis un autre launcher sont des taches qu'on mene jusqu'au bout ou
- * qu'on abandonne, et la fiche d'instance est une aparte sur une ligne de la
- * liste.
- */
 export function AppOverlays({
 	active,
 	onClose,
@@ -61,13 +42,7 @@ export function AppOverlays({
 	onClearError,
 	connected,
 	mainProfile,
-	refreshProfiles,
-	onFavorite,
-	onDelete,
-	onOpenMods,
-	modCount,
 	running,
-	onPlay,
 	creation,
 	isDragging,
 	isProcessing,
@@ -89,8 +64,7 @@ export function AppOverlays({
 				title={t("home.add_instance", "Nouvelle instance")}
 			>
 				<ProfileCreation
-					step={creation.step}
-					setStep={creation.setStep}
+					installing={creation.installing}
 					connected={connected}
 					error={error}
 					profileName={creation.profileName}
@@ -103,8 +77,7 @@ export function AppOverlays({
 					keybindSource={creation.keybindSource}
 					setKeybindSource={creation.setKeybindSource}
 					detectedProfiles={creation.detectedProfiles}
-					importOptions={creation.importOptions}
-					setImportOptions={creation.setImportOptions}
+					ownProfiles={creation.ownProfiles}
 					profileType={creation.profileType}
 					setProfileType={creation.setProfileType}
 					graphicsMode={creation.graphicsMode}
@@ -112,39 +85,7 @@ export function AppOverlays({
 					selectedType={creation.selectedType}
 					selectedGraphics={creation.selectedGraphics}
 					handleInstall={creation.install}
-					installState={running ? "running" : "idle"}
 				/>
-			</Modal>
-
-			<Modal isOpen={active === "migrate_profile"} onClose={onClose} title="">
-				<MigrationModal onClose={onClose} onRefresh={refreshProfiles} />
-			</Modal>
-
-			<Modal
-				isOpen={active === "instance" && !!mainProfile}
-				onClose={onClose}
-				title={mainProfile ? mainProfile.name : "Instance"}
-			>
-				{mainProfile && (
-					<InstanceMenu
-						profile={mainProfile}
-						modCount={modCount}
-						running={running}
-						onPlay={() => {
-							onClose();
-							onPlay(mainProfile);
-						}}
-						onOpenMods={onOpenMods}
-						onFavorite={() => onFavorite(mainProfile.id)}
-						onDelete={async () => {
-							await onDelete(mainProfile.id);
-							onClose();
-						}}
-						onRefresh={refreshProfiles}
-						config={config}
-						onClose={onClose}
-					/>
-				)}
 			</Modal>
 
 			{isDragging && !isProcessing && (
@@ -177,7 +118,6 @@ export function AppOverlays({
 				initialDescription={bugReportData?.description}
 			/>
 
-			{/* Modal pour afficher les erreurs globales (ex: Ban) */}
 			<Modal
 				isOpen={!!error && active === "none" && !creation.isCreating}
 				onClose={() => onClearError?.()}

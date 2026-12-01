@@ -1,5 +1,14 @@
-import { Router } from "express";
+/**
+ * Routes /v1/cosmetics : catalogue, profil du joueur (solde, possédés,
+ * équipés), achat et équipement (un objet par type, 16 maximum).
+ */
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import express, { Router } from "express";
 import { z } from "zod";
+
+import { env } from "../../config/env.js";
+import { requireAdmin } from "../event/event.routes.js";
 
 import { requireToken } from "../auth/requireToken.js";
 import {
@@ -8,35 +17,24 @@ import {
   equippedFor,
   isAdmin,
   itemById,
+  loadCosmetics,
   ownedBy,
 } from "./cosmetics.store.js";
 import { mutate } from "./state.store.js";
 
 export const cosmeticsRouter = Router();
 
-/**
- * Catalogue complet, sans identifiants de joueurs.
- *
- * <p>Public: c'est une vitrine, la boutique et le launcher l'affichent avant
- * toute connexion. Qui possede quoi ne s'obtient que par le lookup, avec un
- * jeton.
- */
 cosmeticsRouter.get("/catalog", (_req, res) => {
-  // Une minute de cache: le fichier change quelques fois par semaine, et le
-  // catalogue est la reponse la plus demandee du service.
   res.set("Cache-Control", "public, max-age=60");
   res.json(catalogItems());
 });
 
-/** Etat du joueur connecte: solde, possessions, equipement. */
 cosmeticsRouter.get("/me", requireToken, (req, res) => {
   const uuid = req.profile!.uuid;
 
   res.json({
     uuid,
     username: req.profile!.username,
-    // null et non un grand nombre: le vestiaire affiche l'infini plutot
-    // qu'un solde qui n'aurait aucun sens a decompter.
     balance: balanceOf(uuid),
     admin: isAdmin(uuid),
     owned: ownedBy(uuid),
@@ -46,13 +44,6 @@ cosmeticsRouter.get("/me", requireToken, (req, res) => {
 
 const purchaseSchema = z.object({ id: z.string().min(1) });
 
-/**
- * Achete un cosmetique.
- *
- * <p>Le prix est lu dans le catalogue, jamais recu du client: sinon
- * n'importe qui pourrait acheter une cape legendaire pour zero paracoin en
- * modifiant sa requete.
- */
 cosmeticsRouter.post("/purchase", requireToken, (req, res) => {
   const parsed = purchaseSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -68,8 +59,6 @@ cosmeticsRouter.post("/purchase", requireToken, (req, res) => {
   }
 
   if (ownedBy(uuid).includes(item.id)) {
-    // Deja possede: on repond 200 sans rien debiter. Un double clic ne doit
-    // pas faire payer deux fois.
     res.json({ balance: balanceOf(uuid), owned: ownedBy(uuid), deja: true });
     return;
   }
@@ -84,8 +73,6 @@ cosmeticsRouter.post("/purchase", requireToken, (req, res) => {
 
   mutate(uuid, (current) => ({
     ...current,
-    // Un admin n'est jamais debite: son solde reste illimite, et aucun
-    // compteur ne derive derriere son dos.
     spent: admin ? current.spent : current.spent + item.price,
     owned: [...current.owned, item.id],
   }));
@@ -95,12 +82,6 @@ cosmeticsRouter.post("/purchase", requireToken, (req, res) => {
 
 const equipSchema = z.object({ ids: z.array(z.string()).max(16) });
 
-/**
- * Remplace ce que porte le joueur.
- *
- * <p>Un seul objet par type: porter deux capes n'a pas de sens, et laisser
- * passer la liste telle quelle ferait dependre le rendu de l'ordre d'envoi.
- */
 cosmeticsRouter.put("/equipped", requireToken, (req, res) => {
   const parsed = equipSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -129,7 +110,6 @@ cosmeticsRouter.put("/equipped", requireToken, (req, res) => {
   res.json({ equipped: equippedFor(uuid) });
 });
 
-/** Retire tout, ou seulement un type. */
 cosmeticsRouter.delete("/equipped", requireToken, (req, res) => {
   const uuid = req.profile!.uuid;
   const type = typeof req.query.type === "string" ? req.query.type : null;
@@ -140,4 +120,69 @@ cosmeticsRouter.delete("/equipped", requireToken, (req, res) => {
 
   mutate(uuid, (current) => ({ ...current, equipped: kept }));
   res.json({ equipped: equippedFor(uuid) });
+});
+
+/* Publication par l'admin (x-admin-key): image + entrée dans cosmetics.json, rechargé aussitôt. */
+const TYPES = ["cape", "wings", "halo", "hat", "particle", "emote"] as const;
+const RARITIES = ["common", "rare", "epic", "legendary"] as const;
+
+const publishSchema = z.object({
+  id: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  type: z.enum(TYPES),
+  name: z.string().trim().min(1).max(64),
+  rarity: z.enum(RARITIES),
+  price: z.coerce.number().int().min(0).max(1_000_000),
+});
+
+function imageExt(b: Buffer): "png" | "jpg" | "webp" | null {
+  if (b.length > 12 && b.toString("latin1", 1, 4) === "PNG") return "png";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8) return "jpg";
+  if (b.length > 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "webp";
+  return null;
+}
+
+// shortcut: lecture-modification-écriture sans verrou, une seule instance et un seul admin à la fois.
+function editFile(change: (items: Record<string, unknown>[]) => Record<string, unknown>[]): void {
+  const path = resolve(env.COSMETICS_FILE);
+  const data = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  data.items = change(Array.isArray(data.items) ? data.items : []);
+  writeFileSync(path, JSON.stringify(data, null, 2));
+  loadCosmetics();
+}
+
+cosmeticsRouter.put(
+  "/admin/item",
+  requireAdmin,
+  express.raw({ type: () => true, limit: "3mb" }),
+  (req, res) => {
+    const parsed = publishSchema.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Parametres invalides (id, type, name, rarity, price)" });
+      return;
+    }
+    const body = req.body as Buffer;
+    const ext = Buffer.isBuffer(body) ? imageExt(body) : null;
+    if (!ext || !Buffer.isBuffer(body)) {
+      res.status(422).json({ error: "Image png, jpg ou webp attendue (3 Mo max)" });
+      return;
+    }
+    const item = parsed.data;
+    for (const old of ["png", "jpg", "webp"]) rmSync(join(resolve(env.COSMETICS_ASSETS_DIR), `${item.id}.${old}`), { force: true });
+    writeFileSync(join(resolve(env.COSMETICS_ASSETS_DIR), `${item.id}.${ext}`), body);
+    const url = `${env.COSMETICS_PUBLIC_URL}/cosmetics/${item.id}.${ext}`;
+    const entry = { ...item, previewUrl: url, textureUrl: url };
+    editFile((items) => [...items.filter((i) => i.id !== item.id), entry]);
+    res.json({ item: entry });
+  },
+);
+
+cosmeticsRouter.delete("/admin/item", requireAdmin, (req, res) => {
+  const id = String(req.query.id ?? "");
+  if (!itemById(id)) {
+    res.status(404).json({ error: "Cosmetique inconnu" });
+    return;
+  }
+  for (const ext of ["png", "jpg", "webp"]) rmSync(join(resolve(env.COSMETICS_ASSETS_DIR), `${id}.${ext}`), { force: true });
+  editFile((items) => items.filter((i) => i.id !== id));
+  res.json({ ok: true });
 });

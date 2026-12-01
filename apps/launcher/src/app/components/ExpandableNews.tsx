@@ -1,3 +1,6 @@
+/**
+ * Carte d'actualités dépliable avec animation d'ouverture et rendu du contenu.
+ */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Maximize2, Search, X, Calendar, Tag, ArrowRight } from "lucide-react";
@@ -26,7 +29,6 @@ export function ExpandableNews({
   const id = useId();
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Close active card on Escape
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -69,7 +71,6 @@ export function ExpandableNews({
     setActive(null);
   };
 
-  // Collect all unique tags for filtering in full view
   const allTags = useMemo(() => {
     const tagsSet = new Set<string>();
     for (const item of news) {
@@ -82,7 +83,6 @@ export function ExpandableNews({
     return Array.from(tagsSet);
   }, [news]);
 
-  // Filtered news for the full grid view
   const filteredNews = useMemo(() => {
     return news.filter((item) => {
       const matchesSearch =
@@ -100,7 +100,6 @@ export function ExpandableNews({
 
   return (
     <>
-      {/* 1. EXPANDED SINGLE ARTICLE MODAL (Aceternity Pop-out view) */}
       <AnimatePresence>
         {active && (
           <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 md:p-10">
@@ -117,7 +116,6 @@ export function ExpandableNews({
               ref={cardRef}
               className="relative z-10 w-full max-w-3xl flex flex-col bg-surface border border-divider rounded-2xl overflow-hidden shadow-2xl max-h-[90vh]"
             >
-              {/* Image banner */}
               <div className="relative shrink-0">
                 <motion.div layoutId={`image-${active.id}-${id}`}>
                   {active.imageUrl ? (
@@ -141,7 +139,6 @@ export function ExpandableNews({
                 </button>
               </div>
 
-              {/* Content body */}
               <div className="flex flex-col p-6 overflow-y-auto">
                 <div className="flex flex-col gap-2.5 mb-6 border-b border-divider pb-4">
                   <div className="flex flex-wrap items-center gap-2">
@@ -198,7 +195,6 @@ export function ExpandableNews({
         )}
       </AnimatePresence>
 
-      {/* 2. FULL GRID MODAL (Aceternity Expandable Card Grid in full screen) */}
       <AnimatePresence>
         {isFullView && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
@@ -216,7 +212,6 @@ export function ExpandableNews({
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               className="relative z-10 w-full max-w-6xl max-h-[90vh] bg-ground border border-divider rounded-2xl overflow-hidden shadow-2xl flex flex-col"
             >
-              {/* Full Grid Header */}
               <div className="p-6 border-b border-divider bg-surface flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -241,9 +236,7 @@ export function ExpandableNews({
                   </button>
                 </div>
 
-                {/* Search & Tag Filter Bar */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                  {/* Search input */}
                   <div className="flex items-center bg-ground border border-divider rounded-xl px-3.5 py-2 flex-1 max-w-md">
                     <Search className="w-4 h-4 text-neutral-500 mr-2 shrink-0" />
                     <input
@@ -264,7 +257,6 @@ export function ExpandableNews({
                     )}
                   </div>
 
-                  {/* Tag filters */}
                   {allTags.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto py-1">
                       <button
@@ -297,7 +289,6 @@ export function ExpandableNews({
                 </div>
               </div>
 
-              {/* Grid of All Cards */}
               <div className="p-6 overflow-y-auto flex-1">
                 {filteredNews.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -391,7 +382,6 @@ export function ExpandableNews({
         )}
       </AnimatePresence>
 
-      {/* 3. DEFAULT COMPACT HOME GRID (Shows top 3 cards + "Voir en grand" CTA) */}
       <div className="flex flex-col gap-3">
         <ul className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">
           {news.slice(0, 3).map((item) => (

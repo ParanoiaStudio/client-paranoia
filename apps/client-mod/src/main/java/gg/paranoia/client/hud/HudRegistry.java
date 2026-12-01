@@ -13,13 +13,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Registre des modules, et rendu des HUD en jeu. */
 public final class HudRegistry {
     private final Map<String, Module> modules = new LinkedHashMap<>();
 
-    // Les modules s'enregistrent au demarrage et plus jamais ensuite. Ces deux
-    // vues sont donc construites une fois: `hudElements()` est parcourue a
-    // chaque image, et l'editeur l'appelle plusieurs fois par image.
     private List<Module> allView;
     private List<HudElement> hudView;
 
@@ -59,15 +55,12 @@ public final class HudRegistry {
         ParanoiaConfig.save(all());
     }
 
-    /** Rendu en jeu: seuls les elements actifs et pertinents sont dessines. */
     public void renderInGame(DrawContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.options == null) {
             return;
         }
 
-        // Le menu du jeu, l'ecran de chat ou un ecran quelconque doivent laisser
-        // les HUD visibles, mais pas l'ecran de debug F3 ni le masquage d'ATH.
         if (client.options.hudHidden) {
             return;
         }
@@ -86,8 +79,6 @@ public final class HudRegistry {
             if (!element.enabled()) {
                 continue;
             }
-            // Avant `visibleInGame()`: certains elements repondent en lisant
-            // leur contenu, qui doit donc etre celui de cette image.
             element.prepare();
             if (!element.visibleInGame()) {
                 continue;
@@ -96,19 +87,11 @@ public final class HudRegistry {
         }
     }
 
-    /**
-     * Dessine un element a sa place, mise a l'echelle comprise.
-     *
-     * <p>Partage avec le menu: en mode edition, les HUD doivent apparaitre
-     * exactement comme en jeu, sinon on ne place pas ce qu'on croit placer.
-     */
     public static void draw(
         DrawContext context, TextRenderer textRenderer, HudElement element, int screenWidth, int screenHeight) {
         element.prepare();
         float scale = element.layout().scale();
 
-        // Les positions sont calculees dans l'espace mis a l'echelle: sinon un
-        // element a 2x se retrouve deux fois plus loin du bord qu'il ne devrait.
         int scaledWidth = (int) (screenWidth / scale);
         int scaledHeight = (int) (screenHeight / scale);
         int x = element.layout().x(scaledWidth, element.width(textRenderer));
@@ -127,12 +110,8 @@ public final class HudRegistry {
         }
     }
 
-    /** Rectangle occupe a l'ecran, en pixels reels: sert au glisser-deposer. */
     public static int[] bounds(
         HudElement element, TextRenderer textRenderer, int screenWidth, int screenHeight) {
-        // L'editeur mesure avant de dessiner, et re-mesure a chaque element
-        // pendant l'aimantation: c'est le premier appel de l'image qui prepare,
-        // les suivants relisent le meme instantane.
         element.prepare();
         float scale = element.layout().scale();
         int scaledWidth = (int) (screenWidth / scale);

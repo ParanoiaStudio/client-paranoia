@@ -1,3 +1,7 @@
+/**
+ * Paramètre `state` OAuth à usage unique (anti-CSRF) pour la connexion
+ * Microsoft, avec expiration et comparaison en temps constant.
+ */
 import { randomBytes, timingSafeEqual } from "node:crypto";
 
 interface AuthStateRecord {
@@ -17,7 +21,6 @@ function cleanup() {
   }
 }
 
-/** Issue a single-use CSRF token bound to the redirect URI it was created for. */
 export function createAuthState(redirectUri: string): string {
   cleanup();
   const state = randomBytes(24).toString("base64url");
@@ -25,10 +28,6 @@ export function createAuthState(redirectUri: string): string {
   return state;
 }
 
-/**
- * Validate and burn a state token. Returns the redirect URI it was issued for,
- * or null when the token is unknown, already used, or expired.
- */
 export function consumeAuthState(
   state: string,
 ): { redirectUri: string } | null {
@@ -47,7 +46,6 @@ export function consumeAuthState(
   return { redirectUri: record.redirectUri };
 }
 
-/** Constant-time comparison, so a mismatch does not leak its position by timing. */
 export function safeEquals(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");
   const bufB = Buffer.from(b, "utf8");

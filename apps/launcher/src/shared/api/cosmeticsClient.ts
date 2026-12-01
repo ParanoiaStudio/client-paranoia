@@ -1,3 +1,6 @@
+/**
+ * Client du backend pour le catalogue de cosmétiques.
+ */
 import type { CosmeticItem } from "@paranoia/contracts";
 import { apiRequest } from "./http";
 
