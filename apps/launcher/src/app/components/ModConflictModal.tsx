@@ -1,8 +1,8 @@
 /**
  * Page des conflits de mods : explique chaque problème en clair et propose de
- * le corriger (télécharger la bonne version, installer une dépendance, retirer
- * un mod). Rien ne change avant « Corriger et lancer » ; un mod retiré est
- * désactivé (.disabled) et peut être réactivé dans l'onglet Mods.
+ * le corriger (télécharger la bonne version, installer une dépendance,
+ * supprimer un mod). Rien ne change avant « Corriger et lancer », qui vaut
+ * confirmation : les mods à supprimer sont listés juste au-dessus.
  */
 import { CircleNotchIcon as Loader2, WarningIcon as AlertTriangle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
@@ -44,6 +44,14 @@ export function ModConflictModal({ state, onClose, onResolved }: Props) {
 	const issues = report?.issues ?? [];
 	const missingChoice = issues.some((i) => choices[i.id] == null);
 	const blocking = issues.some((i) => i.blocking);
+	// Ce que « Corriger et lancer » va effacer, montré avant le clic.
+	const toDelete = [
+		...new Set(
+			issues.flatMap((issue) =>
+				(issue.options.find((o) => o.id === choices[issue.id])?.actions ?? []).flatMap((a) => (a.type === "delete" ? [a.file] : [])),
+			),
+		),
+	];
 
 	async function fix() {
 		if (!state) return;
@@ -130,7 +138,9 @@ export function ModConflictModal({ state, onClose, onResolved }: Props) {
 
 				{issues.length > 0 && (
 					<p className="text-xs text-neutral-500">
-						Aucun fichier n'est supprimé : un mod retiré est désactivé et peut être réactivé dans l'onglet Mods.
+						{toDelete.length > 0
+							? `Fichiers supprimés définitivement : ${toDelete.join(", ")}.`
+							: "Aucun fichier ne sera supprimé."}
 					</p>
 				)}
 			</div>

@@ -165,7 +165,7 @@ const fixSchema = z.object({
         actions: z
           .array(
             z.discriminatedUnion("type", [
-              z.object({ type: z.literal("disable"), file: z.string().min(1).max(255) }),
+              z.object({ type: z.literal("delete"), file: z.string().min(1).max(255) }),
               z.object({ type: z.literal("install"), versionId: z.string().regex(/^[A-Za-z0-9]{1,64}$/) }),
             ]),
           )

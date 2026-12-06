@@ -2,8 +2,8 @@
  * Conflits de mods d'une instance, détectés avant le lancement à partir des
  * fabric.mod.json : doublons, mod prévu pour une autre version de Minecraft ou
  * de Fabric, dépendance absente ou dans la mauvaise version, mods incompatibles.
- * Chaque problème vient avec des corrections ; un mod retiré est désactivé
- * (renommé en .jar.disabled, visible dans l'onglet Mods), jamais supprimé.
+ * Chaque problème vient avec des corrections, appliquées seulement quand le
+ * joueur les valide ; un mod retiré est alors supprimé du dossier mods.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +12,7 @@ import { instanceDir, paranoiaDataDir } from "../launcher/paths.js";
 import { hashFile, resolveInsideRoot } from "../launcher/verifiedDownload.js";
 import { compareVersions, describePredicate, satisfies } from "./fabricVersion.js";
 import { loadModsMetadata, saveModsMetadata } from "./modrinth.metadata.js";
-import { downloadVersion, modrinthGet, modrinthPost, toModVersion, toggleMod, type ModVersion } from "./modrinth.service.js";
+import { downloadVersion, modrinthGet, modrinthPost, removeMod, toModVersion, type ModVersion } from "./modrinth.service.js";
 
 type Predicate = string | string[];
 
@@ -32,7 +32,7 @@ type LoadedMod = ModJson & { file: string; nested: boolean };
 type TopJar = { file: string; mtime: number; mod: ModJson; all: LoadedMod[] };
 
 export type ConflictAction =
-	| { type: "disable"; file: string }
+	| { type: "delete"; file: string }
 	| { type: "install"; versionId: string };
 
 export type ConflictOption = {
@@ -222,7 +222,7 @@ async function findDependency(id: string, mc: string, hints: string[]): Promise<
 		})());
 }
 
-const disable = (file: string): ConflictAction => ({ type: "disable", file });
+const remove = (file: string): ConflictAction => ({ type: "delete", file });
 
 export async function analyzeInstance(profileId: string, mc: string, loaderVersion: string | null): Promise<ConflictReport> {
 	const modsDir = path.join(instanceDir(profileId), "mods");
@@ -249,7 +249,7 @@ export async function analyzeInstance(profileId: string, mc: string, loaderVersi
 			options: sorted.map((j, i) => ({
 				id: `keep:${j.file}`,
 				label: `Garder la version ${j.mod.version}${i === 0 ? " (la plus récente)" : ""}`,
-				actions: sorted.filter((o) => o !== j).map((o) => disable(o.file)),
+				actions: sorted.filter((o) => o !== j).map((o) => remove(o.file)),
 			})),
 			recommended: `keep:${keep.file}`,
 		});
@@ -272,10 +272,10 @@ export async function analyzeInstance(profileId: string, mc: string, loaderVersi
 	const updateOption = (j: TopJar, why: string): ConflictOption | null => {
 		const v = updateOf(j.file);
 		return v
-			? { id: `update:${j.file}`, label: `Télécharger ${j.mod.name} ${v.versionNumber} ${why}`, actions: [{ type: "install", versionId: v.versionId }, disable(j.file)] }
+			? { id: `update:${j.file}`, label: `Télécharger ${j.mod.name} ${v.versionNumber} ${why}`, actions: [{ type: "install", versionId: v.versionId }, remove(j.file)] }
 			: null;
 	};
-	const removeOption = (j: TopJar): ConflictOption => ({ id: `remove:${j.file}`, label: `Retirer ${j.mod.name}`, actions: [disable(j.file)] });
+	const removeOption = (j: TopJar): ConflictOption => ({ id: `remove:${j.file}`, label: `Supprimer ${j.mod.name}`, actions: [remove(j.file)] });
 	const topOf = (m: LoadedMod) => active.find((j) => j.file === m.file)!;
 	const seen = new Set<string>();
 
@@ -385,7 +385,7 @@ export async function analyzeInstance(profileId: string, mc: string, loaderVersi
 						blocking,
 						title: `${m.name} et ${pj.mod.name} ne vont pas ensemble`,
 						explanation: blocking
-							? `${m.name} indique qu'il ne fonctionne pas avec ${pj.mod.name}${p.nested ? ` (inclus dans ${pj.mod.name})` : ""}. Il faut en retirer un des deux.`
+							? `${m.name} indique qu'il ne fonctionne pas avec ${pj.mod.name}${p.nested ? ` (inclus dans ${pj.mod.name})` : ""}. Il faut en supprimer un des deux.`
 							: `${m.name} signale des problèmes connus avec ${pj.mod.name}. Le jeu peut démarrer, mais mieux vaut n'en garder qu'un.`,
 						files: [j.file, pj.file],
 						options: [removeOption(j), removeOption(pj)],
@@ -403,7 +403,7 @@ export type FixResult = { applied: number; failed: { label: string; error: strin
 
 /**
  * Applique des corrections. Dans chaque groupe (= une option choisie), les
- * téléchargements passent d'abord : si l'un échoue, rien n'est désactivé.
+ * téléchargements passent d'abord : si l'un échoue, rien n'est supprimé.
  */
 export async function applyFixes(profileId: string, groups: { label: string; actions: ConflictAction[] }[]): Promise<FixResult> {
 	const modsDir = path.join(instanceDir(profileId), "mods");
@@ -418,7 +418,7 @@ export async function applyFixes(profileId: string, groups: { label: string; act
 				const version = toModVersion(raw);
 				if (!version) throw new Error("version introuvable sur Modrinth");
 				const installed = await downloadVersion(profileId, version, "mod");
-				// Même nom de fichier que l'ancien : il vient d'être remplacé, il ne faut pas le désactiver.
+				// Même nom de fichier que l'ancien : il vient d'être remplacé, il ne faut pas le supprimer.
 				done.add(`d:${installed.fileName}`);
 				const project = await modrinthGet<any>(`/project/${encodeURIComponent(raw.project_id)}`, {}).catch(() => null);
 				metadata[installed.fileName] = {
@@ -430,16 +430,13 @@ export async function applyFixes(profileId: string, groups: { label: string; act
 			}
 			await saveModsMetadata(profileId, metadata, "mod");
 			for (const a of group.actions) {
-				if (a.type !== "disable" || done.has(`d:${a.file}`)) continue;
+				if (a.type !== "delete" || done.has(`d:${a.file}`)) continue;
 				const file = path.basename(a.file);
 				if (!file.toLowerCase().endsWith(".jar")) throw new Error(`fichier refusé: ${file}`);
-				resolveInsideRoot(modsDir, file);
-				if (fs.existsSync(path.join(modsDir, `${file}.disabled`))) {
-					// Une copie désactivée existe déjà : on garde les deux sans écraser.
-					fs.renameSync(path.join(modsDir, file), path.join(modsDir, `${file.slice(0, -4)}-${Date.now()}.jar.disabled`));
-				} else if (!(await toggleMod(profileId, file, "mod"))) {
-					throw new Error(`${file} introuvable`);
-				}
+				const target = resolveInsideRoot(modsDir, file);
+				if (!(await removeMod(profileId, file, "mod"))) throw new Error(`${file} introuvable`);
+				// removeMod ignore les échecs d'effacement (fichier verrouillé si le jeu tourne).
+				if (fs.existsSync(target)) throw new Error(`${file} n'a pas pu être supprimé (le jeu est-il encore ouvert ?)`);
 				done.add(`d:${a.file}`);
 			}
 			result.applied++;

@@ -166,7 +166,7 @@ export async function installModpack(input: {
 }
 
 export type ModConflictAction =
-  | { type: "disable"; file: string }
+  | { type: "delete"; file: string }
   | { type: "install"; versionId: string };
 
 export type ModConflictOption = { id: string; label: string; actions: ModConflictAction[] };
