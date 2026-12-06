@@ -60,15 +60,15 @@ function sous(fuseau: string, bloc: () => void): void {
 
 console.log("--- la fenetre d'Halloween");
 {
-  verifie(themeSaisonnier(le(9, 30)) === "nocturne", "le 30 septembre: encore Nocturne");
+  verifie(themeSaisonnier(le(9, 30)) === "clair", "le 30 septembre: encore le theme clair");
   verifie(themeSaisonnier(le(10, 1)) === "halloween", "le 1er octobre: la fenetre s'ouvre");
   verifie(themeSaisonnier(le(10, 31)) === "halloween", "le 31 octobre");
   verifie(
     themeSaisonnier(le(11, 2)) === "halloween",
     "le 2 novembre: la soiree du 31 a le droit de deborder",
   );
-  verifie(themeSaisonnier(le(11, 3)) === "nocturne", "le 3 novembre: retour a Nocturne");
-  verifie(themeSaisonnier(le(6, 15)) === "nocturne", "un jour de juin quelconque");
+  verifie(themeSaisonnier(le(11, 3)) === "clair", "le 3 novembre: retour au theme clair");
+  verifie(themeSaisonnier(le(6, 15)) === "clair", "un jour de juin quelconque");
 }
 
 console.log("\n--- le compte a rebours, a Paris");
@@ -128,7 +128,7 @@ console.log("\n--- ce que le bandeau annonce");
 console.log("\n--- la preference du joueur passe avant la date");
 {
   verifie(resoudreTheme("auto", le(10, 17)) === "halloween", "auto en octobre");
-  verifie(resoudreTheme("auto", le(6, 15)) === "nocturne", "auto en juin");
+  verifie(resoudreTheme("auto", le(6, 15)) === "clair", "auto en juin");
   verifie(
     resoudreTheme("nocturne", le(10, 31)) === "nocturne",
     "Nocturne force le 31 octobre: celui que la decoration derange la coupe",
