@@ -6,6 +6,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { exportProfile } from "../profiles/profiles.store.js";
 import { ModpackError, installModpack } from "./modpacks.service.js";
+import { getManifest } from "../catalog/catalog.routes.js";
+import { analyzeInstance, applyFixes, resolveLoaderVersion } from "./modConflicts.js";
 import {
   getProject,
   installMod,
@@ -135,6 +137,51 @@ modsRouter.delete("/installed/:profileId/:fileName", async (req, res, next) => {
       return res.status(404).json({ message: "mod not found" });
     }
     return res.status(204).send();
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Conflits de mods d'une instance, vérifiés avant chaque lancement.
+modsRouter.get("/conflicts/:profileId", async (req, res, next) => {
+  try {
+    const profile = exportProfile(req.params.profileId);
+    if (!profile) {
+      return res.status(404).json({ message: "profile not found" });
+    }
+    const manifest = getManifest(profile.minecraftVersion, profile.profileTypeId, profile.graphicsModeId);
+    const loader = resolveLoaderVersion(profile.minecraftVersion, manifest.fabricLoaderVersion);
+    return res.json(await analyzeInstance(profile.id, profile.minecraftVersion, loader));
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const fixSchema = z.object({
+  groups: z
+    .array(
+      z.object({
+        label: z.string().max(300),
+        actions: z
+          .array(
+            z.discriminatedUnion("type", [
+              z.object({ type: z.literal("delete"), file: z.string().min(1).max(255) }),
+              z.object({ type: z.literal("install"), versionId: z.string().regex(/^[A-Za-z0-9]{1,64}$/) }),
+            ]),
+          )
+          .max(50),
+      }),
+    )
+    .max(100),
+});
+
+modsRouter.post("/conflicts/:profileId/fix", async (req, res, next) => {
+  try {
+    if (!exportProfile(req.params.profileId)) {
+      return res.status(404).json({ message: "profile not found" });
+    }
+    const body = fixSchema.parse(req.body);
+    return res.json(await applyFixes(req.params.profileId, body.groups));
   } catch (err) {
     return next(err);
   }

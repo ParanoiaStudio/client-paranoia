@@ -12,6 +12,7 @@ export type LaunchStatusResponse = {
 		| "downloading_assets"
 		| "launching"
 		| "running"
+		| "mod_conflict"
 		| "error";
 	progress: number;
 	text: string;

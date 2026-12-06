@@ -19,6 +19,7 @@
     "test:java": "tsx scripts/test-java-detect.ts",
     "test:ban": "tsx scripts/test-ban-check.ts",
     "test:tamper": "tsx scripts/test-client-mod-tamper.ts",
+    "test:conflicts": "tsx scripts/test-mod-conflicts.ts",
     "lint": "echo \"no lint configured\"",
     "format": "echo \"no format configured\"",
     "prisma:generate": "prisma generate",

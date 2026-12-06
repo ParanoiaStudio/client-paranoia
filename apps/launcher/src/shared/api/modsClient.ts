@@ -164,3 +164,47 @@ export async function installModpack(input: {
     body: JSON.stringify(input),
   });
 }
+
+export type ModConflictAction =
+  | { type: "delete"; file: string }
+  | { type: "install"; versionId: string };
+
+export type ModConflictOption = { id: string; label: string; actions: ModConflictAction[] };
+
+export type ModConflictIssue = {
+  id: string;
+  kind:
+    | "duplicate"
+    | "wrong_minecraft"
+    | "wrong_loader"
+    | "missing_dependency"
+    | "wrong_dependency_version"
+    | "incompatible";
+  blocking: boolean;
+  title: string;
+  explanation: string;
+  files: string[];
+  options: ModConflictOption[];
+  recommended: string | null;
+};
+
+export type ModConflictReport = {
+  minecraftVersion: string;
+  loaderVersion: string | null;
+  modCount: number;
+  issues: ModConflictIssue[];
+};
+
+export async function getModConflicts(profileId: string): Promise<ModConflictReport> {
+  return apiRequest(`/v1/mods/conflicts/${encodeURIComponent(profileId)}`);
+}
+
+export async function fixModConflicts(
+  profileId: string,
+  groups: { label: string; actions: ModConflictAction[] }[],
+): Promise<{ applied: number; failed: { label: string; error: string }[] }> {
+  return apiRequest(`/v1/mods/conflicts/${encodeURIComponent(profileId)}/fix`, {
+    method: "POST",
+    body: JSON.stringify({ groups }),
+  });
+}
