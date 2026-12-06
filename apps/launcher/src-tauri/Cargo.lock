@@ -2375,7 +2375,7 @@ dependencies = [
 
 [[package]]
 name = "paranoia-launcher"
-version = "0.7.43"
+version = "0.7.44"
 dependencies = [
  "flate2",
  "futures-util",
