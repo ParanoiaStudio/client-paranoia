@@ -8,29 +8,29 @@ public final class MenuTheme {
 
     public static final int BACKDROP = 0x99161826;
 
-    public static final int WINDOW = 0xF2FFFFFF;
-    public static final int WINDOW_BORDER = 0x29141216;
-    public static final int HEADER = 0xFFF5F4F6;
-    public static final int SIDEBAR = 0xFFF5F4F6;
+    public static final int WINDOW = 0xF2000000;
+    public static final int WINDOW_BORDER = 0x29FFFFFF;
+    public static final int HEADER = 0xFF171717;
+    public static final int SIDEBAR = 0xFF171717;
 
-    public static final int CARD = 0xFFF5F4F6;
-    public static final int CARD_HOVER = 0xFFEEEDF0;
-    public static final int CARD_BORDER = 0x1F141216;
+    public static final int CARD = 0xFF171717;
+    public static final int CARD_HOVER = 0xFF1C1C1C;
+    public static final int CARD_BORDER = 0x1FFFFFFF;
 
-    public static final int ACCENT = 0xFF7824DC;
-    public static final int ACCENT_DIM = 0x557824DC;
-    public static final int TEXT = 0xFF141216;
-    public static final int TEXT_DIM = 0xFF696472;
+    public static final int ACCENT = 0xFF7B2FDE;
+    public static final int ACCENT_DIM = 0x557B2FDE;
+    public static final int TEXT = 0xFFFFFFFF;
+    public static final int TEXT_DIM = 0xFF8C8C8C;
 
     public static final int TRACK_ON = 0xE6796CBF;
     public static final int TRACK_OFF = 0xE63F424D;
     public static final int KNOB_ON = 0xFFF5F4FF;
     public static final int KNOB_OFF = 0xFF9397AB;
     public static final int STATE_OFF = 0xFFC2404C;
-    public static final int STATE_LOCKED = 0xFFD3CED8;
+    public static final int STATE_LOCKED = 0xFF4A4A4A;
 
-    public static final int ROW_HOVER = 0x1A141216;
-    public static final int GUIDE = 0xFF7824DC;
+    public static final int ROW_HOVER = 0x1AFFFFFF;
+    public static final int GUIDE = 0xFF7B2FDE;
 
     private MenuTheme() {
     }
