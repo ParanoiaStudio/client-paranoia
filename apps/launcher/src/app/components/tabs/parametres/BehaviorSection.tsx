@@ -1,5 +1,5 @@
 /** Section « Comportement du launcher » : deux interrupteurs de session. */
-import { Sliders } from "lucide-react";
+import { SlidersHorizontalIcon as Sliders } from "@phosphor-icons/react";
 import { ToggleSwitch } from "../ToggleSwitch";
 import { SectionCard } from "./ui";
 

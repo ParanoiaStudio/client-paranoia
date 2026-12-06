@@ -1,7 +1,7 @@
 /**
  * Écran de la boutique (espace réservé).
  */
-import { Store } from "lucide-react";
+import { StorefrontIcon as Store } from "@phosphor-icons/react";
 
 import { ScreenHeader } from "./ScreenHeader";
 

@@ -127,6 +127,6 @@ pub async fn ensure_client_mod(root: &Path, cm: Option<&ClientMod>, mc: &str, pr
     // Pas de jar au catalogue : jar local déjà présent pour cette version (dev).
     std::fs::read_dir(&dir).ok()?.flatten().map(|e| e.path()).find(|p| {
         let n = p.file_name().unwrap().to_string_lossy().to_lowercase();
-        n.starts_with("paranoia-client") && n.ends_with(".jar") && !n.ends_with("-sources.jar") && n.contains(&format!("+{}", mc.to_lowercase()))
+        n.starts_with("paranoia-client") && n.ends_with(".jar") && !n.ends_with("-sources.jar") && n.ends_with(&format!("+{}.jar", mc.to_lowercase()))
     })
 }

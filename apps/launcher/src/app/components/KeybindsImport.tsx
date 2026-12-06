@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { Keyboard, Loader2 } from "lucide-react";
+import { KeyboardIcon as Keyboard, CircleNotchIcon as Loader2 } from "@phosphor-icons/react";
 import type { LauncherProfile } from "@paranoia/contracts";
 import { importKeybinds, listProfiles } from "../../shared/api/profilesClient";
 

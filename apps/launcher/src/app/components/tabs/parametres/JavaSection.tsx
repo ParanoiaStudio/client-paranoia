@@ -2,7 +2,7 @@
  * Section « Installations Java » : runtimes recommandés (installation en un
  * clic), choix automatique ou manuel du binaire, chemin et arguments JVM.
  */
-import { Check, ChevronDown, Coffee, Download, Loader2, RotateCcw, Search, Terminal } from "lucide-react";
+import { CheckIcon as Check, CaretDownIcon as ChevronDown, CoffeeIcon as Coffee, DownloadSimpleIcon as Download, CircleNotchIcon as Loader2, ArrowCounterClockwiseIcon as RotateCcw, MagnifyingGlassIcon as Search, TerminalWindowIcon as Terminal } from "@phosphor-icons/react";
 import { MANAGED_JAVA_TARGETS } from "../parametres.constants";
 import type { useJavaInstaller } from "./useJavaInstaller";
 import { FIELD, FOCUS, SectionCard } from "./ui";
@@ -54,7 +54,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
     >
       {notice && (
         <div className="p-3 rounded-lg border border-divider bg-well/40 text-xs text-ink flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          <Check className="w-4 h-4 text-success shrink-0" />
           <span>{notice}</span>
         </div>
       )}
@@ -84,7 +84,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
                       <span className="text-[10px] text-neutral-400 font-mono">({target.versionName})</span>
                     </div>
                     {isInstalled ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                         <Check className="w-3 h-3" />
                         Installé
                       </span>
@@ -105,7 +105,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
                       onClick={() => onJavaPath(matching[0]?.chemin ?? "")}
                       className={`text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer font-medium ${
                         isActive
-                          ? "bg-accent text-ink"
+                          ? "bg-accent text-on-accent"
                           : "bg-well hover:bg-neutral-800 text-neutral-300 hover:text-ink border border-divider"
                       }`}
                     >
@@ -116,7 +116,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
                       type="button"
                       onClick={() => java.install(target.major)}
                       disabled={isBusy || installingAll}
-                      className="text-xs px-3 py-1.5 rounded-md bg-accent hover:bg-accent-600 disabled:opacity-50 text-ink font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                      className="text-xs px-3 py-1.5 rounded-md bg-accent hover:bg-accent-600 disabled:opacity-50 text-on-accent font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
                       <span>{isBusy ? "Installation..." : "Télécharger & Installer"}</span>

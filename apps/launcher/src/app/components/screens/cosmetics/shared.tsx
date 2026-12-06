@@ -1,5 +1,5 @@
 /** Types, constantes et petits composants partagés de l'écran Cosmétiques. */
-import { Check } from "lucide-react";
+import { CheckIcon as Check } from "@phosphor-icons/react";
 
 export type CosmeticType = "cape" | "wings" | "halo" | "hat" | "particle" | "emote";
 
@@ -68,7 +68,7 @@ export function CapePreview({ url, size = 5 }: { url: string; size?: number }) {
 export function Price({ value, owned }: { value: number; owned: boolean }) {
   if (owned) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4ade80]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success">
         <Check className="h-3 w-3" /> Possede
       </span>
     );

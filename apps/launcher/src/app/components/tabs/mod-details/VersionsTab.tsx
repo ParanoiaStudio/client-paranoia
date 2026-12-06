@@ -1,5 +1,5 @@
 /** Onglet « Versions » : fichiers récents compatibles avec la config de jeu. */
-import { Download } from "lucide-react";
+import { DownloadSimpleIcon as Download } from "@phosphor-icons/react";
 import type { ModVersion } from "../../../../shared/api/modsClient";
 import { openLink } from "./ui";
 

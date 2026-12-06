@@ -94,6 +94,21 @@
       "close": "Fermer",
       "download_manual": "Télécharger la mise à jour",
       "description_fallback": "Nouvelle version disponible."
+    },
+    "setup": {
+      "title0": "Bienvenue sur Paranoia",
+      "desc0": "Deux réglages rapides et on lance la partie.",
+      "title1": "Ta langue",
+      "desc1": "Modifiable à tout moment dans les paramètres.",
+      "title2": "Ton thème",
+      "desc2": "« Auto » suit les saisons.",
+      "theme_auto": "Auto",
+      "theme_nocturne": "Nocturne",
+      "theme_halloween": "Halloween",
+      "next": "Continuer",
+      "finish": "C'est parti",
+      "title3": "Ta version",
+      "desc3": "Choisis ta version de Minecraft. Tu pourras en ajouter d'autres plus tard."
     }
   }
 }

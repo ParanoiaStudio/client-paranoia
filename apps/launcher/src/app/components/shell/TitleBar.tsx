@@ -3,7 +3,7 @@
  */
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Copy, Minus, Square, X } from "lucide-react";
+import { CloseIcon, MaximizeIcon, MinimizeIcon, RestoreIcon } from "../Icons";
 
 import { useAppVersion } from "../../hooks/useAppVersion";
 
@@ -41,20 +41,14 @@ export function TitleBar({ eventSwitch }: { eventSwitch?: EventSwitchProps }) {
 	return (
 		<div
 			data-tauri-drag-region
-			className="flex h-12 shrink-0 items-center justify-between border-b border-divider bg-gradient-to-b from-surface to-ground px-3"
+			className="flex h-12 shrink-0 items-center justify-between border-b border-divider bg-ground px-3"
 		>
 			<div
 				data-tauri-drag-region
 				className="flex min-w-0 items-center gap-3"
 			>
-				<img
-					alt="Paranoia Client"
-					className="h-[22px] w-auto shrink-0"
-					draggable={false}
-					src="/assets/paranoia-wordmark.png"
-				/>
 				<span className="truncate text-xs uppercase tracking-[0.08em] text-neutral-300">
-					launcher {version}
+					Paranoia Launcher {version}
 				</span>
 			</div>
 
@@ -70,7 +64,7 @@ export function TitleBar({ eventSwitch }: { eventSwitch?: EventSwitchProps }) {
 					>
 						Événement
 						<span className={`flex h-[18px] w-8 items-center rounded-full p-0.5 transition-colors duration-200 ${eventSwitch.on ? "bg-accent-600" : "bg-well"}`}>
-							<span className={`size-3.5 rounded-full bg-ink transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${eventSwitch.on ? "translate-x-3.5" : ""}`} />
+							<span className={`size-3.5 rounded-full bg-on-accent shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${eventSwitch.on ? "translate-x-3.5" : ""}`} />
 						</span>
 					</button>
 				)}
@@ -78,16 +72,16 @@ export function TitleBar({ eventSwitch }: { eventSwitch?: EventSwitchProps }) {
 					label="Réduire"
 					onClick={() => void getCurrentWindow().minimize()}
 				>
-					<Minus className="size-[15px]" />
+					<MinimizeIcon className="size-3.5" />
 				</WindowButton>
 				<WindowButton
 					label={maximized ? "Restaurer" : "Agrandir"}
 					onClick={() => void getCurrentWindow().toggleMaximize()}
 				>
 					{maximized ? (
-						<Copy className="size-[13px]" />
+						<RestoreIcon className="size-3.5" />
 					) : (
-						<Square className="size-[13px]" />
+						<MaximizeIcon className="size-3.5" />
 					)}
 				</WindowButton>
 				<WindowButton
@@ -95,7 +89,7 @@ export function TitleBar({ eventSwitch }: { eventSwitch?: EventSwitchProps }) {
 					danger
 					onClick={() => void getCurrentWindow().close()}
 				>
-					<X className="size-[15px]" />
+					<CloseIcon className="size-3.5" />
 				</WindowButton>
 			</div>
 		</div>
@@ -121,7 +115,7 @@ function WindowButton({
 			onClick={onClick}
 			className={`grid size-7 place-items-center rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
 				danger
-					? "hover:bg-accent-800 hover:text-accent-100"
+					? "hover:bg-accent-800 hover:text-white"
 					: "hover:bg-well hover:text-ink"
 			}`}
 		>

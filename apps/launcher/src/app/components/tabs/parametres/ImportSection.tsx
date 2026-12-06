@@ -1,5 +1,5 @@
 /** Section « Import de profil » : colle un JSON exporté et le valide. */
-import { AlertTriangle, FileJson, Upload } from "lucide-react";
+import { WarningIcon as AlertTriangle, BracketsCurlyIcon as FileJson, UploadSimpleIcon as Upload } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { FOCUS, SectionCard } from "./ui";
 
@@ -31,7 +31,7 @@ export function ImportSection({ importJson, setImportJson, onImport, error }: Pr
             type="button"
             onClick={onImport}
             disabled={!importJson.trim()}
-            className={`px-4 py-2 bg-well hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed text-ink text-xs font-semibold rounded-lg border border-divider transition-colors flex items-center gap-2 cursor-pointer ${FOCUS}`}
+            className={`px-4 py-2 bg-well hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed text-on-accent text-xs font-semibold rounded-lg border border-divider transition-colors flex items-center gap-2 cursor-pointer ${FOCUS}`}
           >
             <Upload className="w-3.5 h-3.5 text-accent" />
             {t("settings.import_validate")}

@@ -1,5 +1,5 @@
 /** En-tête de la fiche d'un mod : icône, titre, stats, bouton d'installation et onglets. */
-import { Check, Code2, Download, FileText, History, Images, Info, Loader2, Plus, Shield } from "lucide-react";
+import { CheckIcon as Check, CodeIcon as Code2, DownloadSimpleIcon as Download, FileTextIcon as FileText, ClockCounterClockwiseIcon as History, ImagesIcon as Images, InfoIcon as Info, CircleNotchIcon as Loader2, PlusIcon as Plus, ShieldIcon as Shield } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import type { ModProject, ModSearchHit } from "../../../../shared/api/modsClient";
 import { openLink } from "./ui";
@@ -83,7 +83,7 @@ export function ModHeader({ hit, project, versionCount, galleryCount, activeTab,
             type="button"
             onClick={onInstall}
             disabled={isInstalling || isInstalled}
-            className="w-full sm:w-auto px-5 py-2.5 bg-accent text-accent-100 disabled:opacity-50 disabled:bg-well disabled:text-neutral-500 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-sm"
+            className="w-full sm:w-auto px-5 py-2.5 bg-accent text-on-accent disabled:opacity-50 disabled:bg-well disabled:text-neutral-500 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-sm"
           >
             {isInstalling ? <Loader2 className="w-4 h-4 animate-spin" /> : isInstalled ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{isInstalled ? "Déjà installé" : "Installer dans le profil"}</span>
@@ -110,7 +110,7 @@ export function ModHeader({ hit, project, versionCount, galleryCount, activeTab,
             onClick={() => onTab(id)}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
               activeTab === id
-                ? "bg-accent/20 border border-accent text-accent-100"
+                ? "bg-accent/20 border border-accent text-ink"
                 : "text-neutral-400 hover:text-ink hover:bg-well border border-transparent"
             }`}
           >

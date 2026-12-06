@@ -2,7 +2,7 @@
  * Onglet des journaux : suit les logs du jeu en direct, filtre et copie.
  */
 import { useEffect, useState, useRef } from "react";
-import { Copy, Trash2, Check, RefreshCw } from "lucide-react";
+import { CopyIcon as Copy, TrashIcon as Trash2, CheckIcon as Check, ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react";
 import { getGameLogs, clearGameLogs } from "../../../shared/api/launcherClient";
 
 export function LogsTab() {
@@ -59,10 +59,10 @@ export function LogsTab() {
 	const getLineColor = (line: string) => {
 		const upper = line.toUpperCase();
 		if (upper.includes("ERROR") || upper.includes("ERR") || upper.includes("EXCEPTION") || upper.includes("FATAL")) {
-			return "text-red-400 font-medium";
+			return "text-danger font-medium";
 		}
 		if (upper.includes("WARN") || upper.includes("WARNING")) {
-			return "text-amber-400 font-medium";
+			return "text-warning font-medium";
 		}
 		if (upper.includes("[LAUNCHER]") || upper.includes("STARTING") || upper.includes("LAUNCHING")) {
 			return "text-purple-400 font-medium";
@@ -70,7 +70,7 @@ export function LogsTab() {
 		if (upper.includes("DEBUG") || upper.includes("[🔍 DEBUG]")) {
 			return "text-zinc-500 text-xs";
 		}
-		return "text-zinc-300";
+		return "text-neutral-300";
 	};
 
 	return (
@@ -82,7 +82,7 @@ export function LogsTab() {
 							type="checkbox"
 							checked={autoScroll}
 							onChange={(e) => setAutoScroll(e.target.checked)}
-							className="rounded bg-zinc-900 border-zinc-700 text-purple-600 focus:ring-purple-500 focus:ring-offset-zinc-900 size-3.5 hover:border-purple-500 transition-colors"
+							className="rounded bg-surface border-divider text-accent focus:ring-accent focus:ring-offset-surface size-3.5 hover:border-accent transition-colors"
 						/>
 						Défilement automatique
 					</label>
@@ -99,12 +99,12 @@ export function LogsTab() {
 					<button
 						onClick={handleCopy}
 						disabled={logs.length === 0}
-						className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+						className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-divider bg-surface hover:bg-well text-neutral-300 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-all"
 					>
 						{copied ? (
 							<>
-								<Check className="size-3.5 text-emerald-400 animate-in zoom-in duration-200" />
-								<span className="text-emerald-400">Copié !</span>
+								<Check className="size-3.5 text-success animate-in zoom-in duration-200" />
+								<span className="text-success">Copié !</span>
 							</>
 						) : (
 							<>
@@ -116,7 +116,7 @@ export function LogsTab() {
 					<button
 						onClick={handleClear}
 						disabled={logs.length === 0}
-						className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-zinc-700/60 bg-red-950/20 hover:bg-red-950/40 text-red-400 hover:text-red-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+						className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-divider/60 bg-danger/10 hover:bg-danger/20 text-danger hover:text-danger disabled:opacity-40 disabled:cursor-not-allowed transition-all"
 					>
 						<Trash2 className="size-3.5" />
 						<span>Effacer</span>
@@ -130,7 +130,7 @@ export function LogsTab() {
 			>
 				{logs.length === 0 ? (
 					<div className="absolute inset-0 flex flex-col items-center justify-center text-zinc-500 gap-2 p-4 text-center">
-						<div className="size-8 rounded-full border border-dashed border-zinc-700 flex items-center justify-center animate-pulse">
+						<div className="size-8 rounded-full border border-dashed border-divider flex items-center justify-center animate-pulse">
 							$
 						</div>
 						<p className="text-xs">Aucun log pour le moment.</p>

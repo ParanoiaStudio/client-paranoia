@@ -1,48 +1,58 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ground: #161826;
-  --color-surface: #232532;
-  --color-well: #292b31;
+  --color-ground: #ffffff;
+  --color-surface: #f5f4f6;
+  --color-well: #eeedf0;
+  --color-ink: #141216;
+  --color-divider: #dedbe2;
 
-  --color-ink: #e9e9ed;
-  --color-accent: #9184d9;
+  --color-neutral-100: #18161b;
+  --color-neutral-200: #28252c;
+  --color-neutral-300: #45414b;
+  --color-neutral-400: #5c5763;
+  --color-neutral-500: #696472;
+  --color-neutral-600: #aaa4b1;
+  --color-neutral-700: #d3ced8;
+  --color-neutral-800: #e7e4ea;
+  --color-neutral-900: #f2f0f4;
 
-  --color-divider: color-mix(in srgb, #e9e9ed 16%, transparent);
-
-  --color-neutral-100: #f3f5fe;
-  --color-neutral-200: #e4e7f5;
-  --color-neutral-300: #cfd3e5;
-  --color-neutral-400: #b2b6ca;
-  --color-neutral-500: #9397ab;
-  --color-neutral-600: #75798c;
-  --color-neutral-700: #595d6c;
-  --color-neutral-800: #3f424d;
-  --color-neutral-900: #292b31;
-
-  --color-accent-100: #f5f4ff;
-  --color-accent-200: #e7e5fe;
-  --color-accent-300: #d2cefd;
-  --color-accent-400: #b5abfc;
-  --color-accent-500: #968ae0;
-  --color-accent-600: #796cbf;
-  --color-accent-700: #5d5294;
-  --color-accent-800: #423a6a;
-  --color-accent-900: #2b2741;
-
-  --color-danger: #e0616b;
-  --color-danger-dim: #7a2f36;
+  --color-accent: #7824dc;
+  --color-accent-100: #ffffff;
+  --color-accent-200: #481184;
+  --color-accent-300: #6020aa;
+  --color-accent-400: #6a20c2;
+  --color-accent-500: #7824dc;
+  --color-accent-600: #6419c0;
+  --color-accent-700: #53139e;
+  --color-accent-800: #431178;
+  --color-accent-900: #f1e7fc;
+  --color-on-accent: #ffffff;
+  --color-inverse: #141216;
+  --color-on-inverse: #ffffff;
+  --color-inverse-muted: #c4bdcc;
+  --color-success: #16643e;
+  --color-warning: #855100;
+  --color-danger: #ad2539;
+  --color-danger-dim: #f9dbe0;
 
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 14px;
 
   --font-body: "Inter", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-display: "Clash Display", "Space Grotesk", system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Clash Display";
+  src: url("/assets/ClashDisplay-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -55,29 +65,23 @@ h3,
 h4,
 h5,
 h6 {
-  @apply font-display font-medium tracking-tight;
+  @apply font-display font-bold tracking-tight;
 }
 
 .elev-sm {
-  box-shadow: 0 0 0 1px var(--color-neutral-800);
+  box-shadow: 0 0 0 1px var(--color-divider);
 }
 
 .elev-md {
-  box-shadow:
-    0 0 0 1px var(--color-neutral-700),
-    0 6px 18px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px var(--color-divider), 0 6px 18px rgb(20 18 22 / 9%);
 }
 
 .elev-lg {
-  box-shadow:
-    0 0 0 1px var(--color-neutral-500),
-    0 16px 40px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 1px var(--color-divider), 0 16px 40px rgb(20 18 22 / 16%);
 }
 
 .nav-active {
   background: var(--color-accent-900);
-  border-left: 3px solid var(--color-accent);
-  box-shadow: -1px 0 12px -2px var(--color-accent);
 }
 
 .no-scrollbar {
@@ -107,33 +111,42 @@ h6 {
   background: var(--color-neutral-700);
 }
 
-/*
- * Halloween.
- *
- * Un thème saisonnier n'est pas une seconde interface: c'est la même, avec
- * d'autres jetons. Seuls les fonds et la gamme accentuée changent ici. Les
- * neutres — donc tout le texte — ne bougent pas, et c'est voulu: ils portent la
- * lisibilité, et la retoucher pour une décoration serait payer en confort ce
- * qu'on gagne en ambiance.
- *
- * La règle de Nocturne tient, et c'est la seule contrainte qui comptait: chaque
- * cran orange est posé sur EXACTEMENT la clarté OKLCh de son équivalent violet
- * (0.9711, 0.9310, 0.8699, 0.7798, 0.6791, 0.5802, 0.4801, 0.3802, 0.2898).
- * Un `bg-accent-900` remplace donc un `bg-neutral-900` sans que rien ne bouge,
- * ici comme là-bas. Seule la teinte change — 289° pour le violet, 58° pour
- * l'orange — avec la chroma relevée d'un cinquième, l'orange étant moins saturé
- * que le violet à clarté égale et paraissant terne sans cela.
- *
- * Les fonds sont les mêmes clartés que Nocturne, réchauffées à 52°: l'escalier
- * ground/surface/well garde ses trois marches et l'élévation reste juste.
- *
- * Contraste mesuré (WCAG 2.1), par rapport au Nocturne qu'il remplace:
- *   accent sur surface      5,87:1  (Nocturne: 4,71:1)
- *   accent-300 sur surface 10,10:1  (Nocturne: 10,12:1)
- *   ink sur ground         14,57:1
- *   danger sur surface      4,41:1  (identique à Nocturne)
- */
+/* Surfaces et texte communs aux deux thèmes sombres. */
+:root:is([data-theme="nocturne"], [data-theme="halloween"]) {
+  color-scheme: dark;
+  --color-ground: #000000;
+  --color-surface: #1a1a1a;
+  --color-well: #292929;
+  --color-ink: #ffffff;
+  --color-divider: #4a4a4a;
+  --color-neutral-100: #ffffff;
+  --color-neutral-200: #f2f2f2;
+  --color-neutral-300: #e3e3e3;
+  --color-neutral-400: #cfcfcf;
+  --color-neutral-500: #b5b5b5;
+  --color-neutral-600: #8a8a8a;
+  --color-neutral-700: #666666;
+  --color-neutral-800: #363636;
+  --color-neutral-900: #1f1f1f;
+  --color-accent: #bb8bff;
+  --color-accent-200: #e7d4ff;
+  --color-accent-300: #d7b8ff;
+  --color-accent-400: #c99eff;
+  --color-accent-500: #8041cc;
+  --color-accent-600: #7836c0;
+  --color-accent-700: #6529a7;
+  --color-accent-800: #512184;
+  --color-accent-900: #352746;
+  --color-on-accent: #1d102c;
+  --color-inverse: #2c2c2c;
+  --color-success: #76db9f;
+  --color-warning: #ffbf64;
+  --color-danger: #ff8c9b;
+  --color-danger-dim: #5e2934;
+}
+
 :root[data-theme="halloween"] {
+  --color-on-accent: #1d1008;
   --color-ground: #221610;
   --color-surface: #2f231c;
   --color-well: #342821;
@@ -154,6 +167,8 @@ h6 {
      de l'accent, « ARRÊTER » et « JOUER » se seraient ressemblés de loin, et ces
      deux boutons occupent la même place à l'écran. Même clarté, donc même
      contraste qu'avant — 4,41:1 dans les deux thèmes. */
+  --color-success: #76db9f;
+  --color-warning: #ffbf64;
   --color-danger: #df6076;
   --color-danger-dim: #792f3c;
 }
@@ -205,4 +220,25 @@ h6 {
   .chauve-souris {
     animation: none;
   }
+}
+
+@keyframes enter-rise {
+  from { opacity: 0; translate: 0 12px; }
+}
+.enter-rise { animation: enter-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes splash-logo {
+  from { opacity: 0; translate: 0 -16px; letter-spacing: 0.3em; }
+  to { opacity: 1; translate: 0 0; letter-spacing: 0; }
+}
+@keyframes splash-curtain {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.splash { animation: splash-curtain 2.4s ease-in forwards; pointer-events: none; }
+.splash-logo { animation: splash-logo 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-rise, .splash-logo { animation: none; }
+  .splash { animation-duration: 0.01s; }
 }

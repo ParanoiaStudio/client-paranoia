@@ -2,16 +2,16 @@
  * Écrans, fenêtres superposées et entrées de navigation de l'application.
  */
 import {
-	Home,
-	Layers,
-	Puzzle,
-	Shirt,
-	SlidersHorizontal,
-	Store,
-	Terminal,
-	UserCircle,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+	AccountIcon,
+	HomeIcon,
+	LogsIcon,
+	ModsIcon,
+	ProfilesIcon,
+	SettingsIcon,
+	ShirtIcon,
+	ShopIcon,
+} from "./components/Icons";
+import type { Icon } from "./components/Icons";
 
 export type Screen =
 	| "home"
@@ -34,21 +34,21 @@ export const NAV_PARENT: Partial<Record<Screen, Screen>> = {
 
 export type NavItem = {
 	screen: Screen;
-	icon: LucideIcon;
+	icon: Icon;
 	label: string;
 	upcoming?: boolean;
 };
 
 export const PRIMARY_NAV: NavItem[] = [
-	{ screen: "home", icon: Home, label: "Accueil" },
-	{ screen: "versions", icon: Layers, label: "Profils" },
-	{ screen: "mods", icon: Puzzle, label: "Mods" },
-	{ screen: "cosmetics", icon: Shirt, label: "Cosmétiques", upcoming: true },
-	{ screen: "shop", icon: Store, label: "Boutique", upcoming: true },
-	{ screen: "accounts", icon: UserCircle, label: "Comptes" },
+	{ screen: "home", icon: HomeIcon, label: "Accueil" },
+	{ screen: "versions", icon: ProfilesIcon, label: "Profils" },
+	{ screen: "mods", icon: ModsIcon, label: "Mods" },
+	{ screen: "cosmetics", icon: ShirtIcon, label: "Cosmétiques", upcoming: true },
+	{ screen: "shop", icon: ShopIcon, label: "Boutique", upcoming: true },
+	{ screen: "accounts", icon: AccountIcon, label: "Comptes" },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
-	{ screen: "settings", icon: SlidersHorizontal, label: "Paramètres" },
-	{ screen: "logs", icon: Terminal, label: "Journaux" },
+	{ screen: "settings", icon: SettingsIcon, label: "Paramètres" },
+	{ screen: "logs", icon: LogsIcon, label: "Journaux" },
 ];

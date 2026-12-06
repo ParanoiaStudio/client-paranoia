@@ -4,7 +4,7 @@
  * Les données viennent de `useCosmetics`, l'affichage des composants de `cosmetics/`.
  */
 import { useMemo, useState } from "react";
-import { Infinity as InfinityIcon, Loader2 } from "lucide-react";
+import { InfinityIcon as InfinityIcon, CircleNotchIcon as Loader2 } from "@phosphor-icons/react";
 import { ScreenHeader } from "./ScreenHeader";
 import { CosmeticCard } from "./cosmetics/CosmeticCard";
 import { DetailPanel } from "./cosmetics/DetailPanel";
@@ -38,7 +38,7 @@ export function CosmeticsScreen() {
             P
           </span>
           {unlimited ? (
-            <span className="flex items-center gap-1 text-sm font-bold text-[#ffb020]" title="Compte administrateur : paracoins illimites">
+            <span className="flex items-center gap-1 text-sm font-bold text-warning" title="Compte administrateur : paracoins illimites">
               <InfinityIcon className="h-4 w-4" />
             </span>
           ) : (
@@ -131,7 +131,7 @@ export function CosmeticsScreen() {
             />
           )}
           {profile?.admin && (
-            <p className="rounded-[12px] border border-[#ffb020]/25 bg-[#ffb020]/10 px-3 py-2 text-[11px] leading-relaxed text-[#ffb020]">
+            <p className="rounded-[12px] border border-[#ffb020]/25 bg-[#ffb020]/10 px-3 py-2 text-[11px] leading-relaxed text-warning">
               Compte administrateur : paracoins illimites, rien ne t'est facture.
             </p>
           )}

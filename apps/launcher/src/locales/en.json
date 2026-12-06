@@ -94,6 +94,21 @@
       "close": "Close",
       "download_manual": "Download update",
       "description_fallback": "New version available."
+    },
+    "setup": {
+      "title0": "Welcome to Paranoia",
+      "desc0": "Two quick settings and you're in.",
+      "title1": "Your language",
+      "desc1": "You can change it anytime in settings.",
+      "title2": "Your theme",
+      "desc2": "\"Auto\" follows the seasons.",
+      "theme_auto": "Auto",
+      "theme_nocturne": "Nocturne",
+      "theme_halloween": "Halloween",
+      "next": "Continue",
+      "finish": "Let's go",
+      "title3": "Your version",
+      "desc3": "Pick your Minecraft version. You can add more later."
     }
   }
 }

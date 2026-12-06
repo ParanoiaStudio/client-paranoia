@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, Loader2, Package, Play, Plus, RefreshCw, Search, Settings, Star, Trash2 } from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft, CircleNotchIcon as Loader2, PackageIcon as Package, PlayIcon as Play, PlusIcon as Plus, ArrowsClockwiseIcon as RefreshCw, MagnifyingGlassIcon as Search, GearSixIcon as Settings, StarIcon as Star, TrashIcon as Trash2 } from "@phosphor-icons/react";
 import type { LauncherProfile, RemoteConfiguration } from "@paranoia/contracts";
 
 import {
@@ -141,7 +141,7 @@ export function ProfileScreen({
 						type="button"
 						onClick={onPlay}
 						disabled={running}
-						className="flex h-10 items-center gap-2 rounded-md bg-accent-700 px-5 text-[14px] font-medium text-accent-100 transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						className="flex h-10 items-center gap-2 rounded-md bg-accent-700 px-5 text-[14px] font-medium text-on-accent transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					>
 						{running ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4 fill-current" />}
 						{running ? "En cours" : "Jouer"}
@@ -231,7 +231,7 @@ export function ProfileScreen({
 							<button
 								type="button"
 								onClick={() => onBrowse(tab)}
-								className="flex items-center gap-2 rounded-md bg-accent-700 px-4 py-2 text-[13.5px] font-medium text-accent-100 transition-colors hover:bg-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+								className="flex items-center gap-2 rounded-md bg-accent-700 px-4 py-2 text-[13.5px] font-medium text-on-accent transition-colors hover:bg-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 							>
 								<Plus className="size-4" />
 								Parcourir le catalogue

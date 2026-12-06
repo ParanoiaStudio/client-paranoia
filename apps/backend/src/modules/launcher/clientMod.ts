@@ -30,7 +30,7 @@ export async function findLocalClientMod(
           f.toLowerCase().startsWith("paranoia-client") &&
           f.toLowerCase().endsWith(".jar") &&
           !f.toLowerCase().endsWith("-sources.jar") &&
-          f.includes(`+${minecraftVersion}`)
+          f.endsWith(`+${minecraftVersion}.jar`)
         );
         if (match) return path.join(directory, match);
       }
@@ -63,7 +63,7 @@ export async function findLocalClientMod(
           f.toLowerCase().startsWith("paranoia-client") &&
           f.toLowerCase().endsWith(".jar") &&
           !f.toLowerCase().endsWith("-sources.jar") &&
-          (!minecraftVersion || f.includes(`+${minecraftVersion}`))
+          (!minecraftVersion || f.endsWith(`+${minecraftVersion}.jar`))
         );
         if (jar) {
           const sourcePath = path.join(cDir, jar);
@@ -150,7 +150,7 @@ async function removeOtherVersions(
     entries
       .filter((name) => {
         if (name === keep || !/^paranoia-client.*\.jar$/i.test(name)) return false;
-        if (minecraftVersion && !name.includes(`+${minecraftVersion}`)) return false;
+        if (minecraftVersion && !name.endsWith(`+${minecraftVersion}.jar`)) return false;
         return true;
       })
       .map((name) => safeUnlink(path.join(directory, name))),

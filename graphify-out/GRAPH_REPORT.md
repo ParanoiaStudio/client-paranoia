@@ -1,578 +1,530 @@
-# Graph Report - ParanoiaLauncher  (2026-10-12)
+# Graph Report - ParanoiaLauncher  (2026-10-26)
 
 ## Corpus Check
-- Large corpus: 402 files · ~627,462 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
+- Large corpus: 415 files · ~628,719 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
 
 ## Summary
-- 2682 nodes · 6312 edges · 147 communities (96 shown, 51 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 391 edges (avg confidence: 0.85)
+- 2753 nodes · 6410 edges · 223 communities (88 shown, 135 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 374 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- HUD editor (mod)
-- Accounts store
-- Background style (mod)
-- HUD elements (mod)
-- Launcher App shell
-- Inventory rendering (mod)
-- Backend logger and paths
-- Cape template generator
-- Discord RPC and Fabric download
-- Auth restore test
-- Keybinds import UI
-- Dependency overrides
-- Community 12
-- Community 13
-- Community 14
-- Community 15
-- Community 16
-- Community 17
-- Community 18
-- Community 19
-- Community 20
-- Community 21
-- Community 22
-- Community 23
-- Community 24
-- Community 25
-- Community 26
-- Community 27
-- Community 28
-- Community 29
-- Community 30
-- Community 31
-- Community 32
-- Community 33
-- Community 34
-- Community 35
-- Community 36
-- Community 37
-- Community 38
-- Community 39
-- Community 40
-- Community 41
-- Community 42
-- Community 43
-- Community 44
-- Community 45
-- Community 46
-- Community 47
-- Community 48
-- Community 49
-- Community 50
-- Community 51
-- Community 52
-- Community 53
-- Community 54
-- Community 55
-- Community 56
-- Community 57
-- Community 58
-- Community 59
-- Community 60
-- Community 61
-- Community 62
-- Community 63
-- Community 64
-- Community 65
-- Community 67
-- Community 68
-- Community 69
-- Community 71
-- Community 73
-- Community 74
-- Community 75
-- Community 76
-- Community 77
-- Community 78
-- Community 79
-- Community 80
-- Community 81
-- Community 82
-- Community 83
-- Community 84
-- Community 85
-- Community 86
-- Community 87
-- Community 88
-- Community 89
-- Community 90
-- Community 91
-- Community 92
-- Community 93
-- Community 94
-- Community 95
-- Community 96
-- Community 97
-- Community 98
-- Community 99
-- Community 100
-- Community 101
-- Community 102
-- Community 103
-- Community 104
-- Community 105
-- Community 106
-- Community 107
-- Community 108
-- Community 109
-- Community 110
-- Community 111
-- Community 112
-- Community 113
-- Community 114
-- Community 115
-- Community 116
-- Community 117
-- Community 118
-- Community 119
-- Community 121
-- Community 122
-- Community 124
-- Community 125
-- Community 126
-- Community 127
-- Community 130
-- Community 132
-- Community 146
+- Mod Module Hud
+- Auth Cosmetics Skins
+- App Importscreen Shared
+- Mod Config Hudlayout
+- Settings Discord Logs
+- Mods Modrinth Verifieddownload
+- Profiles Importer Archive
+- Dossier Docx Html
+- Auth Update Manifest
+- Preset Graphicspreset Sodiumpreset
+- App Hooks Uselaunch
+- Mod Module Keysetting
+- Package Json
+- Mod Menu Paranoiamenuscreen
+- Mod Hud Hudelement
+- Mjs Check Mod
+- Api Package Json
+- Mod Hud Elements
+- Mod Menu Modulewindow
+- Mod Hud Elements
+- App Packages Contracts
+- App Profilescreen Profilesscreen
+- Mod Platform Clientplatform
+- Mod Title Paranoiatitlescreen
+- App Tabs Parametrestab
+- Design Extract Package
+- Gameui Design Extract
+- Figma Export Package
+- Mod Title Titlecontroller
+- Reports Settings Config
+- App Shared Api
+- App Shared Api
+- Tauri
+- Mod Hud Elements
+- App Cosmeticsscreen Settingsscreen
+- Tauri Conf Json
+- Package Json
+- Mod Mixin Playerlistentrymixin
+- Package Json
+- Mod Net Paranoiaapi
+- Javadownloader Fabricversions Fabricdownloader
+- Mod Hud Elements
+- Mod Menu Menutheme
+- App Expandablenews Homescreen
+- Catalog Minecraftversions Packages
+- Mod Net Paranoiausers
+- Mod Hud Elements
+- Mod Hud Elements
+- Server Plugin Paranoiaplugin
+- Package Json
+- Mod Hud Elements
+- Mod Badgemodule Mixin
+- Mod Crosshairmodule Render
+- App Hooks Useauth
+- Auth Api Tokens
+- App Shared Api
+- Cosmetics Api State
+- Mod Mixin Clientplaynetworkhandlermixin
+- Mod Paranoiaclient Platform
+- Design Extract Tsconfig
+- Figma Export Tsconfig
+- Mod Config Hudfont
+- Mod Menu Modulewindow
+- Mod Mixin Inactivityfpslimitermixin
+- Package Json
+- Build Sidecar Mjs
+- Mod Entityvisibility Entitycullingmodule
+- Tsconfig Base Json
+- Api Lib Cosmetics
+- Presence Api Users
+- Package Json
+- Mod Cosmetics Cosmetictextures
+- Mod Net Policypayload
+- Javadetect
+- Mod Title Titlecontroller
+- Check Mixin Targets
+- Mod Menu Hudeditor
+- Mod Combat Combattracker
+- Mod Menu Modulewindow
+- Modern Platform Impl
+- Versions Platform Impl
+- Package Json
+- App Navigation Shell
+- Update Manifest Mjs
+- Packages Contracts Package
+- Api Cosmetics State
+- Package Json
+- Ban Check Bancheck
+- Mod Tamper Clientmod
+- Mod Entitycullingmodule Mixin
+- Mod Mixin Minecraftclientmixin
+- Mod Mixin Blockentityrenderercullingmixin
+- Mod Net Presenceservice
+- Event Api
+- Api Tsconfig Json
+- Tsconfig Json
+- Resolve Fabric Versions
+- Mod Hud Elements
+- Api Mjs
+- Mod Cosmetics Cosmeticscatalog
+- Mod Hud Elements
+- Package Json
+- App Skinchanger
+- Packages Contracts Tsconfig
+- Detect
+- Mod Mixin Clientplayerinteractionmanagermixin
+- Mod Crosshairmodule
+- Tsconfig Json
+- Tauri Capabilities Default
+- Mod Hud Elements
+- Mod Hud Elements
+- Mod Menu Moduleicons
+- I18N Package Json
+- Vite Env
+- Tauri Cargo Toml
 
 ## God Nodes (most connected - your core abstractions)
 1. `HudElement` - 71 edges
 2. `ModuleWindow` - 64 edges
 3. `Module` - 60 edges
-4. `apiRequest()` - 56 edges
+4. `apiRequest()` - 60 edges
 5. `BooleanSetting` - 46 edges
 6. `ColorSetting` - 42 edges
 7. `TitleController` - 42 edges
 8. `ModuleCategory` - 38 edges
-9. `App()` - 36 edges
-10. `launchMinecraft()` - 29 edges
+9. `App()` - 38 edges
+10. `MenuController` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Part 0: PvP-first admission rule` --semantically_similar_to--> `PvP-first optimization rule`  [EXTRACTED] [semantically similar]
-  docs/dossier-optimisation.md → README.md
-- `Level 0: file cleanup and SHA-256 whitelist` --semantically_similar_to--> `Integrity control (SHA-256, signed manifest, rescan)`  [INFERRED] [semantically similar]
-  doc/anti-cheat-strategy.md → docs/security/security-model.md
-- `Installation manifest (artifacts, URL, SHA-256, targetPath)` --implements--> `Signed remote config, no hardcoded mods`  [INFERRED]
-  docs/architecture/overview.md → README.md
-- `Ten JVM flags (short-pause vs rare-pause groups)` --conceptually_related_to--> `Level 1: JVM -XX:+DisableAttachMechanism`  [INFERRED]
-  docs/dossier-optimisation.md → doc/anti-cheat-strategy.md
-- `launcher.service.ts launch flow` --semantically_similar_to--> `launcher.service.ts launch orchestration`  [EXTRACTED] [semantically similar]
-  doc/api/launcher/readme.md → docs/architecture/game-launch.md
+- `createApp()` --indirect_call--> `eventPackDownload()`  [INFERRED]
+  apps/api/src/app.ts → apps/api/src/modules/event/event.routes.ts
+- `apply()` --indirect_call--> `png()`  [INFERRED]
+  apps/launcher/src/app/components/SkinChanger.tsx → apps/backend/scripts/test-skins.ts
+- `exportProfile()` --calls--> `apiRequest()`  [EXTRACTED]
+  apps/launcher/src/shared/api/profilesClient.ts → apps/launcher/src/shared/api/http.ts
+- `createApp()` --indirect_call--> `adminEventPage()`  [INFERRED]
+  apps/api/src/app.ts → apps/api/src/modules/event/event.routes.ts
+- `loadCosmetics()` --calls--> `normalizeUuid()`  [EXTRACTED]
+  apps/api/src/modules/cosmetics/cosmetics.store.ts → apps/api/src/lib/uuid.ts
 
 ## Import Cycles
 - None detected.
 
-## Hyperedges (group relationships)
-- **Defense in depth layers** — docs_security_security_model_integrity, docs_security_security_model_runtime, docs_security_security_model_transport, doc_anti_cheat_strategy_l0, doc_anti_cheat_strategy_l1 [INFERRED 0.75]
-- **Server-client plugin channels** — docs_protocole_badge_utilisateurs_channel, docs_protocole_politique_modules_channel, apps_api_readme_api_service, docs_tuto_vps_serveur_plugin [INFERRED 0.85]
-- **Game launch pipeline** — docs_architecture_game_launch_ensure_java21, docs_architecture_game_launch_minecraft_launcher_core, docs_architecture_game_launch_launcher_service, doc_api_microsoft_auth_readme_oauth [INFERRED 0.85]
+## Communities (223 total, 135 thin omitted)
 
-## Communities (147 total, 51 thin omitted)
-
-### Community 0 - "HUD editor (mod)"
-Cohesion: 0.05
-Nodes (13): HudEditor, MenuTheme, ModuleIcons, HudRow, FOND, OMBRE, OPACITE, TAILLE (+5 more)
-
-### Community 1 - "Accounts store"
+### Community 0 - "Mod Module Hud"
 Cohesion: 0.06
-Nodes (63): DB_PATH(), deduplicate(), deleteAccount(), ensureStore(), getAccount(), isExpired(), listAccounts(), normalizeUuid() (+55 more)
+Nodes (20): Rate, BooleanSetting, ColorSetting, Module, ModuleCategory, COMBAT, HUD, OPTIMISATION (+12 more)
 
-### Community 2 - "Background style (mod)"
+### Community 1 - "Auth Cosmetics Skins"
+Cohesion: 0.06
+Nodes (64): DB_PATH(), deduplicate(), deleteAccount(), ensureStore(), getAccount(), isExpired(), listAccounts(), normalizeUuid() (+56 more)
+
+### Community 2 - "App Importscreen Shared"
+Cohesion: 0.06
+Nodes (55): DangerZone(), duplicate(), FolderAction(), GeneralForm(), save(), InstanceSettings(), InstanceSettingsProps, SPRING (+47 more)
+
+### Community 3 - "Mod Config Hudlayout"
 Cohesion: 0.05
 Nodes (13): BackgroundStyle, AUTO, NONE, OUTLINE, ROUNDED, SOLID, HudLayout, HudStyle (+5 more)
 
-### Community 3 - "HUD elements (mod)"
-Cohesion: 0.07
-Nodes (15): EnumSetting, Module, ModuleCategory, COMBAT, HUD, OPTIMISATION, PARAMETRES, VISUEL (+7 more)
+### Community 4 - "Settings Discord Logs"
+Cohesion: 0.06
+Nodes (45): ENV, getManifest(), resolveLocalClientModArtifact(), minecraftVersionType(), initDiscordRPC(), logger, setIdlePresence(), setPlayingPresence() (+37 more)
 
-### Community 4 - "Launcher App shell"
+### Community 5 - "Mods Modrinth Verifieddownload"
 Cohesion: 0.08
-Nodes (43): App(), play(), AccountsScreen(), AccountsScreenProps, LogsScreen(), ScreenHeader(), SettingsScreen(), handleImportProfile() (+35 more)
+Nodes (49): downloadArtifacts(), ensureFabricApi(), removeOtherVersions(), ensurePerformanceMods(), markerPath(), PERFORMANCE_MODS, PerformanceMod, readMarker() (+41 more)
 
-### Community 6 - "Backend logger and paths"
-Cohesion: 0.11
-Nodes (44): logger, ensureInstanceLayout(), INSTANCE_SUBFOLDERS, instanceDir(), ensurePerformanceMods(), markerPath(), PERFORMANCE_MODS, PerformanceMod (+36 more)
+### Community 6 - "Profiles Importer Archive"
+Cohesion: 0.09
+Nodes (48): ensureInstanceLayout(), ArchiveImportResult, extractPrefix(), importArchive(), importCurseForge(), importMmcExport(), loaderOf(), safeJoin() (+40 more)
 
-### Community 7 - "Cape template generator"
+### Community 7 - "Dossier Docx Html"
 Cohesion: 0.07
 Nodes (24): build(), png(), scale(), bloc_code(), cellules(), corps_document(), _emets(), esc() (+16 more)
 
-### Community 8 - "Discord RPC and Fabric download"
-Cohesion: 0.07
-Nodes (41): initDiscordRPC(), logger, setIdlePresence(), setPlayingPresence(), ensureFabric(), execFileAsync, cache, latestStableLoader() (+33 more)
-
-### Community 9 - "Auth restore test"
+### Community 8 - "Auth Update Manifest"
 Cohesion: 0.06
 Nodes (35): charge(), DEUX_COMPTES, Faux, principal(), Reglage, sers(), verifie(), charge() (+27 more)
 
-### Community 10 - "Keybinds import UI"
-Cohesion: 0.09
-Nodes (38): DetectedProfile, KeybindsImport(), pickFile(), run(), Source, DetectedProfile, DetectionSkeleton(), displayName() (+30 more)
+### Community 9 - "Preset Graphicspreset Sodiumpreset"
+Cohesion: 0.07
+Nodes (25): PNG_SIGNATURE, ATTENDU_PARTOUT, cas(), JAMAIS, verifie(), app, dataHome, png() (+17 more)
 
-### Community 11 - "Dependency overrides"
+### Community 10 - "App Hooks Uselaunch"
+Cohesion: 0.10
+Nodes (31): App(), play(), BootstrapErrorScreen(), Frame(), LoadingScreen(), LoginScreen(), LoginScreenProps, StatusBar() (+23 more)
+
+### Community 12 - "Package Json"
 Cohesion: 0.05
 Nodes (41): description, name, adm-zip@<0.6.0, adm-zip@<0.6.1, axios@>=1.0.0 <1.20.0, axios@>=1.12.0 <1.20.0, axios@>=1.13.0 <1.20.0, axios@>=1.15.0 <1.20.0 (+33 more)
 
-### Community 12 - "Community 12"
-Cohesion: 0.08
-Nodes (24): ENV, DEFAULT_ALLOWED_ORIGINS, env, envSchema, parsed, app, ALL_TUNING_FLAGS, PAUSES_COURTES (+16 more)
-
-### Community 13 - "Community 13"
+### Community 13 - "Mod Menu Paranoiamenuscreen"
 Cohesion: 0.09
-Nodes (6): ComboHud, CpsHud, ShieldHud, BooleanSetting, ColorSetting, HitIndicatorModule
+Nodes (7): MenuController, Mode, EDITION, FENETRE, ParanoiaMenu, ParanoiaMenuScreen, ParanoiaMenuScreen
 
-### Community 14 - "Community 14"
+### Community 14 - "Mod Hud Hudelement"
+Cohesion: 0.10
+Nodes (3): HudElement, HudRegistry, Platforms
+
+### Community 15 - "Mjs Check Mod"
+Cohesion: 0.06
+Nodes (29): backendRoot, catalogPath, collectJars(), walk(), main(), minecraftVersionOf(), sha256(), connue() (+21 more)
+
+### Community 16 - "Api Package Json"
 Cohesion: 0.05
 Nodes (36): dependencies, cors, dotenv, express, pino, pino-http, zod, devDependencies (+28 more)
 
-### Community 15 - "Community 15"
-Cohesion: 0.11
-Nodes (33): installModpack(), ModpackError, installSchema, modpackSchema, modsRouter, searchSchema, contentDir(), downloadVersion() (+25 more)
+### Community 19 - "Mod Hud Elements"
+Cohesion: 0.14
+Nodes (4): ComboHud, CpsHud, PingHud, ReachHud
 
-### Community 16 - "Community 16"
-Cohesion: 0.10
-Nodes (27): serverStatusRouter, AppOverlays(), AppOverlaysProps, Modal(), DetectedProfile, ImportOptions, ProfileCreation(), ProfileCreationProps (+19 more)
-
-### Community 17 - "Community 17"
-Cohesion: 0.11
-Nodes (26): BugReportModal(), handleSubmit(), BugReportModalProps, CATEGORIES, getGpuInfo(), useBootstrap(), bootstrap(), UseBootstrapOptions (+18 more)
-
-### Community 18 - "Community 18"
+### Community 20 - "App Packages Contracts"
 Cohesion: 0.12
-Nodes (7): MenuController, Mode, EDITION, FENETRE, ParanoiaMenu, ParanoiaMenuScreen, ParanoiaMenuScreen
+Nodes (25): AppOverlays(), AppOverlaysProps, Modal(), DetectedProfile, ImportOptions, ProfileCreation(), ProfileCreationProps, SetupStep (+17 more)
 
-### Community 19 - "Community 19"
-Cohesion: 0.12
-Nodes (27): Content, ContentRow(), remove(), toggle(), ContentSkeleton(), EMPTY, ProfileScreen(), replace() (+19 more)
+### Community 21 - "App Profilescreen Profilesscreen"
+Cohesion: 0.11
+Nodes (28): Content, ContentRow(), remove(), toggle(), ContentSkeleton(), EMPTY, ProfileScreen(), replace() (+20 more)
 
-### Community 20 - "Community 20"
+### Community 24 - "App Tabs Parametrestab"
+Cohesion: 0.11
+Nodes (20): MANAGED_JAVA_TARGETS, ManagedJavaTarget, RAM_PRESETS, RAMPreset, RESOLUTION_PRESETS, SettingsSection, ParametresTab(), handleInstallAllJavas() (+12 more)
+
+### Community 25 - "Design Extract Package"
 Cohesion: 0.06
 Nodes (30): dependencies, motion, react, react-dom, devDependencies, tailwindcss, @tailwindcss/vite, @types/react (+22 more)
 
-### Community 21 - "Community 21"
+### Community 26 - "Gameui Design Extract"
 Cohesion: 0.09
 Nodes (20): App(), CARD_POSITIONS, GameUi(), GameUiProps, InstanceCard(), InstanceCardProps, SETTINGS_HEIGHTS, SETTINGS_TIMES (+12 more)
 
-### Community 22 - "Community 22"
+### Community 27 - "Figma Export Package"
 Cohesion: 0.06
 Nodes (30): dependencies, motion, react, react-dom, devDependencies, tailwindcss, @tailwindcss/vite, @types/react (+22 more)
 
-### Community 23 - "Community 23"
+### Community 28 - "Mod Title Titlecontroller"
 Cohesion: 0.11
-Nodes (18): ExpandableNews(), ExpandableNewsProps, formatDate(), ModalProps, FALLBACK_STATUS, HomeScreen(), HomeScreenProps, useOutsideClick() (+10 more)
+Nodes (8): Teinte, AMBRE, AMETHYSTE, CYAN, EMERAUDE, ROSE, Bouton, TitleController
 
-### Community 24 - "Community 24"
-Cohesion: 0.14
-Nodes (26): KINDS, ModsScreen(), install(), loadMore(), ModsScreenProps, Notice, ResultRow(), ResultsSkeleton() (+18 more)
+### Community 29 - "Reports Settings Config"
+Cohesion: 0.12
+Nodes (15): DEFAULT_ALLOWED_ORIGINS, env, envSchema, parsed, logger, app, modsRouter, newsRouter (+7 more)
 
-### Community 25 - "Community 25"
-Cohesion: 0.16
-Nodes (3): Key, KeystrokesHud, Shapes
+### Community 30 - "App Shared Api"
+Cohesion: 0.15
+Nodes (25): KINDS, ModsScreen(), install(), loadMore(), ModsScreenProps, Notice, ResultRow(), ResultsSkeleton() (+17 more)
 
-### Community 27 - "Community 27"
-Cohesion: 0.11
-Nodes (19): MANAGED_JAVA_TARGETS, ManagedJavaTarget, ParametresTab(), handleInstallAllJavas(), handleInstallJava(), handleSave(), ParametresTabProps, RAM_PRESETS (+11 more)
+### Community 31 - "App Shared Api"
+Cohesion: 0.13
+Nodes (21): SkinChangerProps, Variant, useBootstrap(), bootstrap(), UseBootstrapOptions, useFileDrop(), setup(), CosmeticItem (+13 more)
 
-### Community 28 - "Community 28"
+### Community 32 - "Tauri"
 Cohesion: 0.10
-Nodes (12): BACKEND_PORT, BackendProcess, DetectedProfile, ETIQUETTE_CONNEXION, get_detected_profiles(), main(), open_external_url(), open_instance_folder() (+4 more)
+Nodes (13): BACKEND_PORT, BackendProcess, DetectedProfile, ETIQUETTE_CONNEXION, get_detected_profiles(), main(), open_external_url(), open_instance_folder() (+5 more)
 
-### Community 30 - "Community 30"
-Cohesion: 0.16
-Nodes (4): ApiException, Lookup, ParanoiaApi, Token
+### Community 33 - "Mod Hud Elements"
+Cohesion: 0.13
+Nodes (4): DiagnosticsHud, Line, EffectsHud, Entry
 
-### Community 31 - "Community 31"
+### Community 35 - "App Cosmeticsscreen Settingsscreen"
+Cohesion: 0.12
+Nodes (21): AccountsScreen(), AccountsScreenProps, CapePreview(), CATEGORIES, CosmeticItem, CosmeticsScreen(), act(), catalogType() (+13 more)
+
+### Community 36 - "Tauri Conf Json"
 Cohesion: 0.08
 Nodes (25): app, security, windows, build, beforeBuildCommand, beforeDevCommand, devUrl, frontendDist (+17 more)
 
-### Community 32 - "Community 32"
+### Community 37 - "Package Json"
 Cohesion: 0.08
 Nodes (24): @biomejs/biome, cors, dotenv, express, jszip, @paranoia/contracts, pino, pino-http (+16 more)
 
-### Community 33 - "Community 33"
+### Community 38 - "Mod Mixin Playerlistentrymixin"
 Cohesion: 0.14
-Nodes (21): base, catalogRouter, createManifestSchema, getManifest(), installCatalogSchema, resolveLocalClientModArtifact(), validatedCatalog, CACHE_FILE() (+13 more)
-
-### Community 34 - "Community 34"
-Cohesion: 0.12
-Nodes (23): CapePreview(), CATEGORIES, CosmeticItem, CosmeticsScreen(), act(), catalogType(), clearSlot(), CosmeticType (+15 more)
-
-### Community 35 - "Community 35"
-Cohesion: 0.12
-Nodes (13): PNG_SIGNATURE, charge(), dossierJetable(), fauxJava(), fauxTout(), principal(), verifie(), applySodiumPreset() (+5 more)
-
-### Community 36 - "Community 36"
-Cohesion: 0.11
-Nodes (7): MenuAccueilModule, Teinte, AMBRE, AMETHYSTE, CYAN, EMERAUDE, ROSE
-
-### Community 37 - "Community 37"
-Cohesion: 0.15
 Nodes (5): CosmeticCapes, Patched, ParanoiaCapeAsset, PlayerListEntryMixin, PlayerListEntryMixin
 
-### Community 39 - "Community 39"
-Cohesion: 0.09
-Nodes (22): @biomejs/biome, jszip, motion, @paranoia/contracts, react, react-dom, tailwindcss, @tailwindcss/vite (+14 more)
+### Community 39 - "Package Json"
+Cohesion: 0.08
+Nodes (24): @biomejs/biome, jszip, motion, @paranoia/contracts, react, react-dom, tailwindcss, @tailwindcss/vite (+16 more)
 
-### Community 41 - "Community 41"
-Cohesion: 0.15
-Nodes (3): Rate, EntityRendererCullingMixin, EntityCullingModule
-
-### Community 42 - "Community 42"
-Cohesion: 0.23
-Nodes (16): downloadArtifacts(), ensureClientMod(), findLocalClientMod(), removeOtherVersions(), runtimeDir(), ensureFabricApi(), findInstalledFabricApi(), removeOtherVersions() (+8 more)
-
-### Community 43 - "Community 43"
+### Community 40 - "Mod Net Paranoiaapi"
 Cohesion: 0.17
-Nodes (4): ClientPlayNetworkHandlerMixin, InactivityFpsLimiterMixin, InGameHudMixin, ParticleManagerMixin
+Nodes (4): ApiException, Lookup, ParanoiaApi, Token
 
-### Community 45 - "Community 45"
+### Community 41 - "Javadownloader Fabricversions Fabricdownloader"
 Cohesion: 0.14
-Nodes (15): authRouter, completeSchema, VerifiedProfile, verifySession(), Express, Request, requireToken(), challenges (+7 more)
+Nodes (17): ensureFabric(), execFileAsync, cache, latestStableLoader(), LoaderEntry, adoptiumUrl(), detectTarget(), ensureJava() (+9 more)
 
-### Community 46 - "Community 46"
-Cohesion: 0.19
-Nodes (3): ArmorHud, Cell, CoordinatesHud
+### Community 42 - "Mod Hud Elements"
+Cohesion: 0.15
+Nodes (4): ArmorHud, Cell, EnumSetting, MenuAccueilModule
 
-### Community 47 - "Community 47"
+### Community 44 - "App Expandablenews Homescreen"
+Cohesion: 0.14
+Nodes (13): ExpandableNews(), ExpandableNewsProps, formatDate(), ModalProps, FALLBACK_STATUS, HomeScreen(), HomeScreenProps, useOutsideClick() (+5 more)
+
+### Community 45 - "Catalog Minecraftversions Packages"
+Cohesion: 0.14
+Nodes (18): base, catalogRouter, createManifestSchema, installCatalogSchema, validatedCatalog, CACHE_FILE(), Catalogue, derniereSnapshot() (+10 more)
+
+### Community 47 - "Mod Net Paranoiausers"
+Cohesion: 0.11
+Nodes (3): CosmeticsRegistry, ModulePolicy, ParanoiaUsers
+
+### Community 48 - "Mod Hud Elements"
+Cohesion: 0.17
+Nodes (3): AttackChargeHud, ShieldHud, TotemHud
+
+### Community 51 - "Package Json"
+Cohesion: 0.10
+Nodes (20): scripts, build, build:sidecar, dev, format, lint, prisma:generate, prisma:migrate (+12 more)
+
+### Community 52 - "Mod Hud Elements"
+Cohesion: 0.16
+Nodes (3): InfoHud, Line, ServerTpsTracker
+
+### Community 53 - "Mod Badgemodule Mixin"
+Cohesion: 0.15
+Nodes (7): PlayerListHudMixin, BadgeModule, Symbol, ETOILE, LETTRE, LOSANGE, POINT
+
+### Community 54 - "Mod Crosshairmodule Render"
+Cohesion: 0.17
+Nodes (3): CrosshairModule, HitIndicatorModule, CrosshairRenderer
+
+### Community 55 - "App Hooks Useauth"
 Cohesion: 0.22
 Nodes (17): renouvelleAvecPatience(), surWindows(), useAuth(), handleDeleteAccount(), handleLogout(), handleMicrosoftConnect(), handleSwitchAccount(), restore() (+9 more)
 
-### Community 48 - "Community 48"
+### Community 56 - "Auth Api Tokens"
+Cohesion: 0.15
+Nodes (14): authRouter, completeSchema, VerifiedProfile, Express, Request, requireToken(), challenges, consumeChallenge() (+6 more)
+
+### Community 57 - "App Shared Api"
+Cohesion: 0.20
+Nodes (14): BugReportModal(), handleSubmit(), BugReportModalProps, CATEGORIES, getGpuInfo(), LogsScreen(), LogsTab(), BugReportPayload (+6 more)
+
+### Community 58 - "Cosmetics Api State"
 Cohesion: 0.20
 Nodes (16): cosmeticsRouter, equipSchema, purchaseSchema, balanceOf(), Catalog, catalogItems(), CosmeticDefinition, equippedFor() (+8 more)
 
-### Community 49 - "Community 49"
-Cohesion: 0.11
-Nodes (18): scripts, build, build:sidecar, dev, format, lint, prisma:generate, prisma:migrate (+10 more)
+### Community 60 - "Mod Mixin Clientplaynetworkhandlermixin"
+Cohesion: 0.20
+Nodes (3): ClientPlayNetworkHandlerMixin, InGameHudMixin, ParticleManagerMixin
 
-### Community 51 - "Community 51"
-Cohesion: 0.19
-Nodes (3): InfoHud, Line, ServerTpsTracker
+### Community 61 - "Mod Paranoiaclient Platform"
+Cohesion: 0.14
+Nodes (3): ParanoiaClient, VersionEntrypoint, VersionEntrypoint
 
-### Community 55 - "Community 55"
-Cohesion: 0.11
-Nodes (17): compilerOptions, allowJs, allowSyntheticDefaultImports, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx, lib (+9 more)
-
-### Community 56 - "Community 56"
+### Community 62 - "Design Extract Tsconfig"
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowJs, allowSyntheticDefaultImports, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx, lib (+9 more)
 
-### Community 57 - "Community 57"
+### Community 63 - "Figma Export Tsconfig"
+Cohesion: 0.11
+Nodes (17): compilerOptions, allowJs, allowSyntheticDefaultImports, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx, lib (+9 more)
+
+### Community 64 - "Mod Config Hudfont"
 Cohesion: 0.15
 Nodes (7): HudFont, SILKSCREEN, VANILLA, Panorama, NOCTURNE, SPAWN, VANILLA
 
-### Community 58 - "Community 58"
-Cohesion: 0.12
-Nodes (3): CosmeticsCatalog, CosmeticsRegistry, CatalogItem
+### Community 65 - "Mod Menu Modulewindow"
+Cohesion: 0.16
+Nodes (3): Tab, MODULES, REGLAGES
 
-### Community 60 - "Community 60"
+### Community 66 - "Mod Mixin Inactivityfpslimitermixin"
 Cohesion: 0.21
-Nodes (3): LightmapTextureManagerMixin, LivingEntityRendererMixin, PlayerListHudMixin
+Nodes (3): InactivityFpsLimiterMixin, LightmapTextureManagerMixin, LivingEntityRendererMixin
 
-### Community 61 - "Community 61"
-Cohesion: 0.15
-Nodes (3): ParanoiaClient, VersionEntrypoint, VersionEntrypoint
-
-### Community 63 - "Community 63"
+### Community 67 - "Package Json"
 Cohesion: 0.12
 Nodes (17): dependencies, @fontsource-variable/inter, @fontsource-variable/space-grotesk, i18next, jszip, lucide-react, marked, motion (+9 more)
 
-### Community 64 - "Community 64"
-Cohesion: 0.16
-Nodes (9): createApp(), httpLogger, rateLimit(), Window, assetsDir, cosmeticsFile, dataDir, stateFile (+1 more)
-
-### Community 65 - "Community 65"
+### Community 68 - "Build Sidecar Mjs"
 Cohesion: 0.15
 Nodes (10): backendDir, main(), outDir, repoRoot, require, run(), scriptDir, targetTriple() (+2 more)
 
-### Community 68 - "Community 68"
+### Community 70 - "Tsconfig Base Json"
 Cohesion: 0.12
 Nodes (15): compilerOptions, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, ignoreDeprecations, isolatedModules, module, moduleResolution (+7 more)
 
-### Community 69 - "Community 69"
+### Community 71 - "Api Lib Cosmetics"
+Cohesion: 0.24
+Nodes (11): createApp(), env, httpLogger, logger, rateLimit(), Window, app, server (+3 more)
+
+### Community 72 - "Presence Api Users"
+Cohesion: 0.18
+Nodes (10): envSchema, parsed, presenceRouter, isOnline(), online, onlineCount(), sweep, touch() (+2 more)
+
+### Community 73 - "Package Json"
 Cohesion: 0.13
 Nodes (15): dependencies, adm-zip, axios, cors, discord-rpc, dotenv, express, jsonwebtoken (+7 more)
 
-### Community 75 - "Community 75"
-Cohesion: 0.23
-Nodes (8): env, envSchema, parsed, logger, app, server, loadCosmetics(), watchCosmetics()
-
-### Community 76 - "Community 76"
+### Community 76 - "Javadetect"
 Cohesion: 0.27
 Nodes (13): binaireDe(), Candidat, candidats(), detecteJava(), execFileAsync, javaInstallePour(), JavaTrouve, majorDepuisVersion() (+5 more)
 
-### Community 77 - "Community 77"
+### Community 77 - "Mod Title Titlecontroller"
+Cohesion: 0.15
+Nodes (9): Action, BOUTIQUE, MULTI, OPTIONS, PANORAMA, PARANOIA, QUITTER, SOLO (+1 more)
+
+### Community 78 - "Check Mixin Targets"
 Cohesion: 0.29
 Nodes (12): checkConfig(), checkVersion(), collectImports(), collectTargets(), findInAncestors(), inspect(), main(), mixinFiles() (+4 more)
 
-### Community 80 - "Community 80"
-Cohesion: 0.24
-Nodes (10): DangerZone(), duplicate(), FolderAction(), GeneralForm(), save(), InstanceSettings(), InstanceSettingsProps, SPRING (+2 more)
+### Community 81 - "Mod Menu Modulewindow"
+Cohesion: 0.27
+Nodes (6): HudRow, FOND, OMBRE, OPACITE, TAILLE, Row
 
-### Community 81 - "Community 81"
-Cohesion: 0.24
-Nodes (8): normalizeUuid(), loadState(), mutate(), State, statePath(), stateSchema, lookupSchema, usersRouter
-
-### Community 82 - "Community 82"
-Cohesion: 0.26
-Nodes (10): ATTENDU_PARTOUT, cas(), JAMAIS, verifie(), applyGraphicsPreset(), LATENCE, markerPath(), PRESETS (+2 more)
-
-### Community 83 - "Community 83"
-Cohesion: 0.17
-Nodes (10): connue(), declarations, fichiers(), here, HERITEES, manquants, MOTS_CLES, parents (+2 more)
-
-### Community 86 - "Community 86"
+### Community 84 - "Package Json"
 Cohesion: 0.17
 Nodes (12): devDependencies, autoprefixer, @biomejs/biome, postcss, tailwindcss, @tailwindcss/vite, @tauri-apps/cli, @types/react (+4 more)
 
-### Community 87 - "Community 87"
+### Community 85 - "App Navigation Shell"
+Cohesion: 0.27
+Nodes (9): NavButton(), Sidebar(), SidebarProps, NAV_PARENT, NavItem, PRIMARY_NAV, Screen, SECONDARY_NAV (+1 more)
+
+### Community 86 - "Update Manifest Mjs"
 Cohesion: 0.32
 Nodes (11): RFC-6570, api(), args(), complet(), environnement(), JETON, manifeste(), plateformesConservees() (+3 more)
 
-### Community 88 - "Community 88"
+### Community 87 - "Packages Contracts Package"
 Cohesion: 0.17
 Nodes (11): main, name, private, scripts, build, format, lint, typecheck (+3 more)
 
-### Community 89 - "Community 89"
+### Community 88 - "Api Cosmetics State"
+Cohesion: 0.29
+Nodes (7): normalizeUuid(), verifySession(), loadState(), mutate(), State, statePath(), stateSchema
+
+### Community 89 - "Package Json"
 Cohesion: 0.18
 Nodes (11): devDependencies, @biomejs/biome, esbuild, prisma, tsx, @types/cors, @types/discord-rpc, @types/express (+3 more)
 
-### Community 91 - "Community 91"
-Cohesion: 0.18
-Nodes (8): launcher.service.ts launch flow, Per-OS JRE provisioning, Natives rule filtering and classpath separator, Runtime OS detection (std::env::consts), Tauri distribution (exe/msi, dmg, AppImage/deb) via tauri-action CI, ensureJava21 (Temurin JRE 21 download), launcher.service.ts launch orchestration, minecraft-launcher-core options
-
-### Community 92 - "Community 92"
+### Community 90 - "Ban Check Bancheck"
 Cohesion: 0.24
-Nodes (7): Plugin channel paranoia:users, Plugin channel paranoia:policy, Server plugin to block modules (Gradle build, install), Fabric client mod (Java 21), Paranoia Client Monorepo, PvP-first optimization rule, Signed remote config, no hardcoded mods
+Nodes (8): acc, lastBody, replies, server, t, checkBan(), hwid(), permanentBan
 
-### Community 93 - "Community 93"
-Cohesion: 0.20
-Nodes (7): Microsoft OAuth2 flow, Auth endpoints /v1/auth/microsoft, Catalog endpoints /v1/catalog/remote-config, manifest, Launcher content: updates, cosmetics, news, server-status, Profiles endpoints /v1/profiles, Telemetry endpoints /v1/telemetry, Microsoft Azure app setup for OAuth
+### Community 91 - "Mod Tamper Clientmod"
+Cohesion: 0.29
+Nodes (8): clientMod, officiel, root, target, ensureClientMod(), findLocalClientMod(), removeOtherVersions(), runtimeDir()
 
-### Community 94 - "Community 94"
-Cohesion: 0.28
-Nodes (6): presenceRouter, isOnline(), online, onlineCount(), sweep, touch()
+### Community 96 - "Event Api"
+Cohesion: 0.33
+Nodes (6): eventPackDownload(), eventRouter, Meta, metaFile(), packFile(), readMeta()
 
-### Community 95 - "Community 95"
+### Community 97 - "Api Tsconfig Json"
 Cohesion: 0.22
 Nodes (8): compilerOptions, module, moduleResolution, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
-### Community 96 - "Community 96"
-Cohesion: 0.31
-Nodes (7): backendRoot, catalogPath, collectJars(), walk(), main(), minecraftVersionOf(), sha256()
-
-### Community 97 - "Community 97"
-Cohesion: 0.22
-Nodes (4): app, dataHome, png(), server
-
-### Community 98 - "Community 98"
+### Community 98 - "Tsconfig Json"
 Cohesion: 0.22
 Nodes (8): compilerOptions, module, moduleResolution, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
-### Community 99 - "Community 99"
-Cohesion: 0.22
-Nodes (6): CSS, ecarts, here, JAVA, PAIRES, repo
-
-### Community 100 - "Community 100"
+### Community 99 - "Resolve Fabric Versions"
 Cohesion: 0.44
 Nodes (8): get(), getJson(), main(), modRoot, resolveFabricApi(), resolveLoader(), resolveYarn(), targets()
 
-### Community 103 - "Community 103"
-Cohesion: 0.22
-Nodes (9): Action, BOUTIQUE, MULTI, OPTIONS, PANORAMA, PARANOIA, QUITTER, SOLO (+1 more)
-
-### Community 104 - "Community 104"
-Cohesion: 0.28
-Nodes (7): First setup sequence diagram, First setup flow (MS auth, version, profile type, graphics mode, recap), Install engine, Installation manifest (artifacts, URL, SHA-256, targetPath), Integrity control (SHA-256, signed manifest, rescan), Runtime controls (DLL injection detection, module monitoring), Transport security (TLS, short tokens, optional pinning)
-
-### Community 107 - "Community 107"
+### Community 101 - "Api Mjs"
 Cohesion: 0.25
-Nodes (5): Symbol, ETOILE, LETTRE, LOSANGE, POINT
+Nodes (5): assetsDir, cosmeticsFile, dataDir, stateFile, UUID_UNDASHED
 
-### Community 108 - "Community 108"
-Cohesion: 0.25
-Nodes (5): Shape, CIRCLE, CROSS, DOT, TEE
-
-### Community 109 - "Community 109"
+### Community 104 - "Package Json"
 Cohesion: 0.25
 Nodes (8): scripts, build, dev, format, lint, preview, tauri, typecheck
 
-### Community 110 - "Community 110"
-Cohesion: 0.25
-Nodes (3): @fontsource-variable/inter, @fontsource-variable/space-grotesk, i18next
+### Community 105 - "App Skinchanger"
+Cohesion: 0.43
+Nodes (8): SkinChanger(), apply(), onFile(), previewUsername(), releaseObjectUrl(), reset(), restoreDefault(), toBase64()
 
-### Community 111 - "Community 111"
-Cohesion: 0.29
-Nodes (6): i18n with react-i18next, Strict instance isolation (instances/ per profile), Offline fallback mode, RAM and JVM args settings, Tauri auto-updater, Requirements checklist (done/todo)
-
-### Community 112 - "Community 112"
+### Community 106 - "Packages Contracts Tsconfig"
 Cohesion: 0.25
 Nodes (7): compilerOptions, declaration, outDir, rootDir, extends, include, ../../tsconfig.base.json
 
-### Community 113 - "Community 113"
-Cohesion: 0.29
-Nodes (4): Antislop audit 001 (em dashes, focus indicators, contrast), GameUi React/Tailwind component from Figma Game UI frame, GameUi React/Tailwind component from Figma Game UI frame, Launcher (Tauri+Rust+React)
-
-### Community 114 - "Community 114"
-Cohesion: 0.29
-Nodes (5): Paranoia API on VPS (who uses Paranoia), Mojang join/hasJoined auth flow, Privacy: no user list route, no persistence, lookup bodies never logged, Deploy API on VPS (DNS, Node 22, systemd, HTTPS), Backend API (Node/PostgreSQL)
-
-### Community 115 - "Community 115"
+### Community 107 - "Detect"
 Cohesion: 0.52
-Nodes (6): importKeybinds(), KeybindImportError, KeybindImportResult, readKeybinds(), setOption(), styleOf()
+Nodes (6): charge(), dossierJetable(), fauxJava(), fauxTout(), principal(), verifie()
 
-### Community 116 - "Community 116"
-Cohesion: 0.48
-Nodes (6): describeSource(), fromMmcPack(), inspectSourceInstance(), readJson(), SourceDescription, SourceInstanceInfo
+### Community 109 - "Mod Crosshairmodule"
+Cohesion: 0.29
+Nodes (5): Shape, CIRCLE, CROSS, DOT, TEE
 
-### Community 119 - "Community 119"
+### Community 110 - "Tsconfig Json"
 Cohesion: 0.29
 Nodes (6): compilerOptions, jsx, noEmit, extends, include, ../../tsconfig.base.json
 
-### Community 121 - "Community 121"
-Cohesion: 0.48
-Nodes (6): Java version imposed by Mojang; memory allocation, Ten JVM flags (short-pause vs rare-pause groups), Six performance mods; do not rebuild Sodium, Part 0: PvP-first admission rule, Sodium installed then configured (modify, not overwrite), Video settings with three forbidden ones
-
-### Community 122 - "Community 122"
-Cohesion: 0.43
-Nodes (6): bumpCargoLock(), bumpCargoToml(), bumpJson(), JSON_FILES, main(), root
-
-### Community 124 - "Community 124"
+### Community 112 - "Tauri Capabilities Default"
 Cohesion: 0.33
 Nodes (5): description, identifier, permissions, $schema, windows
 
-### Community 125 - "Community 125"
-Cohesion: 0.60
-Nodes (5): Level 0: file cleanup and SHA-256 whitelist, Level 1: JVM -XX:+DisableAttachMechanism, Level 2: Windows process mitigation (signed DLLs only), Level 3: user-mode anti-cheat DLL hooking, Level 4: kernel-mode anti-cheat
-
-### Community 126 - "Community 126"
+### Community 113 - "Mod Hud Elements"
 Cohesion: 0.40
 Nodes (3): Durability, POINTS, POURCENTAGE
 
-### Community 127 - "Community 127"
+### Community 114 - "Mod Hud Elements"
 Cohesion: 0.40
 Nodes (3): Orientation, HORIZONTAL, VERTICAL
 
 ## Knowledge Gaps
-- **139 isolated node(s):** `cors`, `dotenv`, `express`, `pino`, `pino-http` (+134 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 876 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **51 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **124 isolated node(s):** `cors`, `dotenv`, `express`, `pino`, `pino-http` (+119 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 954 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **135 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `HudElement` connect `Community 59` to `HUD editor (mod)`, `Background style (mod)`, `HUD elements (mod)`, `Inventory rendering (mod)`, `Community 70`, `Community 38`, `Community 101`, `Community 40`, `Community 102`, `Community 105`, `Community 13`, `Community 46`, `Community 50`, `Community 51`, `Community 117`, `Community 25`, `Community 26`, `Community 57`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `HudElement` connect `Mod Hud Hudelement` to `Mod Module Hud`, `Mod Hud Elements`, `Mod Config Hudfont`, `Mod Config Hudlayout`, `Mod Hud Elements`, `Mod Hud Elements`, `Mod Hud Elements`, `Mod Hud Elements`, `Mod Menu Paranoiamenuscreen`, `Mod Net Config`, `Mod Menu Hudeditor`, `Mod Hud Elements`, `Mod Hud Elements`, `Mod Hud Elements`, `Mod Hud Elements`, `Mod Hud Elements`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **What connects `cors`, `dotenv`, `express` to the rest of the system?**
-  _139 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `HUD editor (mod)` be split into smaller, more focused modules?**
-  _Cohesion score 0.05341055341055341 - nodes in this community are weakly interconnected._
-- **Why does `Module` connect `HUD elements (mod)` to `HUD editor (mod)`, `Background style (mod)`, `Community 67`, `Community 36`, `Community 70`, `Community 38`, `Community 40`, `Community 41`, `Community 106`, `Community 13`, `Community 79`, `Community 52`, `Community 59`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Should `Accounts store` be split into smaller, more focused modules?**
-  _Cohesion score 0.059125085440874914 - nodes in this community are weakly interconnected._
-- **Why does `ModuleWindow` connect `HUD editor (mod)` to `Community 40`, `HUD elements (mod)`, `Community 18`, `Community 59`?**
+  _124 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Mod Module Hud` be split into smaller, more focused modules?**
+  _Cohesion score 0.06148088746324512 - nodes in this community are weakly interconnected._
+- **Why does `Module` connect `Mod Module Hud` to `Mod Hud Elements`, `Mod Config Hudlayout`, `Mod Hud Elements`, `Mod Menu Menutheme`, `Mod Module Keysetting`, `Mod Menu Paranoiamenuscreen`, `Mod Net Config`, `Mod Hud Hudelement`, `Mod Menu Hudeditor`, `Mod Menu Modulewindow`, `Mod Badgemodule Mixin`, `Mod Crosshairmodule Render`, `Mod Mixin Blockentityrenderercullingmixin`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Should `Auth Cosmetics Skins` be split into smaller, more focused modules?**
+  _Cohesion score 0.05960705960705961 - nodes in this community are weakly interconnected._
+- **Why does `MenuController` connect `Mod Menu Paranoiamenuscreen` to `Mod Module Hud`, `Mod Hud Hudelement`, `Mod Menu Hudeditor`, `Mod Menu Modulewindow`, `Mod Hud Elements`, `Modern Platform Impl`, `Versions Platform Impl`, `Mod Platform Clientplatform`, `Mod Title Paranoiatitlescreen`, `Mod Paranoiaclient Platform`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Should `Background style (mod)` be split into smaller, more focused modules?**
-  _Cohesion score 0.051587301587301584 - nodes in this community are weakly interconnected._
+- **Should `App Importscreen Shared` be split into smaller, more focused modules?**
+  _Cohesion score 0.06349206349206349 - nodes in this community are weakly interconnected._

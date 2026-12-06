@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { invoke } from "@tauri-apps/api/core";
-import { Copy, FolderOpen, Loader2, Trash2, X } from "lucide-react";
+import { CopyIcon as Copy, FolderOpenIcon as FolderOpen, CircleNotchIcon as Loader2, TrashIcon as Trash2, XIcon as X } from "@phosphor-icons/react";
 import type { LauncherProfile, RemoteConfiguration } from "@paranoia/contracts";
 
 import { duplicateProfile, updateProfile } from "../../shared/api/profilesClient";
@@ -202,7 +202,7 @@ function GeneralForm({
 			<button
 				type="submit"
 				disabled={!dirty || saving}
-				className="flex items-center justify-center gap-2 rounded-md bg-accent-700 px-4 py-2.5 text-[14px] font-medium text-accent-100 transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+				className="flex items-center justify-center gap-2 rounded-md bg-accent-700 px-4 py-2.5 text-[14px] font-medium text-on-accent transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 			>
 				{saving && <Loader2 className="size-4 animate-spin" />}
 				{saving ? "Enregistrement" : "Enregistrer"}

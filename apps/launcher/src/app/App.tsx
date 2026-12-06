@@ -2,14 +2,16 @@
  * Composant racine du launcher : amorçage, connexion, navigation entre
  * écrans, lancement du jeu, mode Événement et fenêtres superposées.
  */
+import { useAppVersion } from "./hooks/useAppVersion";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LauncherProfile } from "@paranoia/contracts";
 
+import { FirstRunSetup, setupDone } from "./components/screens/FirstRunSetup";
 import { UpdateModal } from "./components/UpdateModal";
 import { AppOverlays } from "./components/AppOverlays";
+import { Mascotte } from "./components/shell/Mascotte";
 import { Sidebar } from "./components/shell/Sidebar";
-import { StatusBar } from "./components/shell/StatusBar";
 import { TitleBar } from "./components/shell/TitleBar";
 import { AccountsScreen } from "./components/screens/AccountsScreen";
 import { CosmeticsScreen } from "./components/screens/CosmeticsScreen";
@@ -31,7 +33,6 @@ import type { CatalogKind } from "../shared/api/modsClient";
 import type { Overlay, Screen } from "./navigation";
 import { bandeauSaison } from "./theme/season";
 
-import { useAppVersion } from "./hooks/useAppVersion";
 import { useAuth } from "./hooks/useAuth";
 import { useBootstrap } from "./hooks/useBootstrap";
 import { useFileDrop } from "./hooks/useFileDrop";
@@ -49,12 +50,12 @@ export function App() {
 
 	const [error, setError] = useState<string | null>(null);
 	const [screen, setScreen] = useState<Screen>("home");
+	const [needsSetup, setNeedsSetup] = useState(() => !setupDone());
 	const [overlay, setOverlay] = useState<Overlay>("none");
 	const [modsKind, setModsKind] = useState<CatalogKind>("mod");
 	const [bugReportData, setBugReportData] = useState<
 		{ category?: string | undefined; description?: string | undefined } | undefined
 	>(undefined);
-	const version = useAppVersion();
 	const [eventMode, setEventMode] = useState(() => {
 		try {
 			return localStorage.getItem("paranoia.eventMode") === "1";
@@ -98,6 +99,7 @@ export function App() {
 		fallbackError: t("app.error_load"),
 	});
 
+	const version = useAppVersion();
 	const { settings, reload: reloadSettings } = useSettings();
 
 	// Le thème avant tout le reste: il ne dépend que des réglages, et le reste
@@ -158,6 +160,10 @@ export function App() {
 		return <LoadingScreen />;
 	}
 
+	if (needsSetup) {
+		return <FirstRunSetup settings={settings} config={config} onDone={() => { setNeedsSetup(false); void reloadSettings(); }} />;
+	}
+
 	if (!connected) {
 		return (
 			<LoginScreen
@@ -176,6 +182,10 @@ export function App() {
 
 	return (
 		<div className="flex h-dvh w-full flex-col overflow-hidden bg-ground">
+			<div className="splash fixed inset-0 z-[60] overflow-hidden bg-[#7a2bd9]" aria-hidden>
+				<h1 className="splash-logo absolute inset-x-0 top-1/3 m-0 text-center text-6xl font-black uppercase text-white">Paranoia</h1>
+				<Mascotte className="bottom-0 left-1/2 translate-y-[36%] aspect-square h-72 -translate-x-1/2" />
+			</div>
 			<TitleBar eventSwitch={{ on: eventOn, onToggle: toggleEvent }} />
 
 			<div className="flex min-h-0 flex-1">
@@ -204,6 +214,8 @@ export function App() {
 					{!eventOn && screen === "home" && (
 						<HomeScreen
 							profile={mainProfile}
+							profiles={profiles}
+							onSelectProfile={setSelectedProfileId}
 							modCount={modCount}
 							account={account}
 							lobbyCape={lobbyCape}
@@ -328,12 +340,6 @@ export function App() {
 					{!eventOn && screen === "logs" && <LogsScreen />}
 				</main>
 			</div>
-
-			<StatusBar
-				ramMaxMb={settings?.ramMaxMb ?? null}
-				instanceCount={profiles.length}
-				version={version}
-			/>
 
 			<UpdateModal
 				state={updateState}

@@ -8,7 +8,7 @@
  */
 
 /** Un thème réellement dessiné, par opposition à la préférence « auto ». */
-export type ThemeId = "nocturne" | "halloween";
+export type ThemeId = "clair" | "nocturne" | "halloween";
 
 /**
  * Ce que le joueur a choisi dans les paramètres.
@@ -18,7 +18,7 @@ export type ThemeId = "nocturne" | "halloween";
  * saison » plus un thème évite l'état impossible — « ne pas suivre la saison »
  * sans dire quoi afficher à la place.
  */
-export type ThemePreference = "auto" | ThemeId;
+export type ThemePreference = "auto" | Exclude<ThemeId, "clair">;
 
 export const THEME_PREFERENCES: ThemePreference[] = [
   "auto",
@@ -68,7 +68,7 @@ export function themeSaisonnier(maintenant: Date = new Date()): ThemeId {
 
   if (mois === 9) return "halloween";
   if (mois === 10 && jour <= 2) return "halloween";
-  return "nocturne";
+  return "clair";
 }
 
 /** Le thème à appliquer, préférence du joueur comprise. */

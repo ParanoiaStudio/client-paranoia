@@ -1,5 +1,5 @@
 /** Colonne « Casier » : aperçu 3D du joueur, changement de skin, emplacements équipés. */
-import { Loader2, X } from "lucide-react";
+import { CircleNotchIcon as Loader2, XIcon as X } from "@phosphor-icons/react";
 import { SkinViewer3D } from "../../../../components/SkinViewer3D";
 import { SkinChanger } from "../../SkinChanger";
 import { CapePreview, SLOTS, type CosmeticItem, type CosmeticType } from "./shared";
@@ -25,7 +25,7 @@ export function Locker({ username, skinUrl, capeUrl, previewingName, equippedByT
         {username && <span className="truncate text-xs text-neutral-500">{username}</span>}
       </div>
 
-      <div className="relative h-[210px] shrink-0 overflow-hidden rounded-[14px] border border-divider bg-gradient-to-b from-[#1c1a24] to-surface">
+      <div className="relative h-[210px] shrink-0 overflow-hidden rounded-[14px] border border-divider bg-surface">
         <SkinViewer3D
           {...(skinUrl ? { skinUrl } : {})}
           {...(capeUrl ? { capeUrl } : {})}
@@ -50,7 +50,7 @@ export function Locker({ username, skinUrl, capeUrl, previewingName, equippedByT
             <div
               key={slot.type}
               className={`relative flex h-[84px] flex-col items-center justify-center gap-1 rounded-[14px] border-2 p-2 transition-colors ${
-                worn ? "border-accent bg-gradient-to-br from-[#3a1a57] via-[#231430] to-[#17151b]" : "border-dashed border-neutral-700 bg-ground"
+                worn ? "border-accent bg-accent-900" : "border-dashed border-neutral-700 bg-ground"
               }`}
             >
               {worn ? (

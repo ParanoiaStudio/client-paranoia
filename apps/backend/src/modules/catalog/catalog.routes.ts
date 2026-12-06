@@ -127,7 +127,7 @@ function resolveLocalClientModArtifact(minecraftVersion: string): ClientModArtif
         f.toLowerCase().startsWith("paranoia-client") &&
         f.toLowerCase().endsWith(".jar") &&
         !f.toLowerCase().endsWith("-sources.jar") &&
-        f.includes(`+${minecraftVersion}`)
+        f.endsWith(`+${minecraftVersion}.jar`)
       );
       if (match) targetJar = path.join(directory, match);
     }

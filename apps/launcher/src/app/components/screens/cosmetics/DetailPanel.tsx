@@ -1,5 +1,5 @@
 /** Panneau de détail d'un cosmétique sélectionné + bouton acheter / équiper / retirer. */
-import { Loader2, X } from "lucide-react";
+import { CircleNotchIcon as Loader2, XIcon as X } from "@phosphor-icons/react";
 import { RARITY, type CosmeticItem } from "./shared";
 
 type Props = {
@@ -65,7 +65,7 @@ export function DetailPanel({ item, owned, worn, balance, unlimited, busy, onAct
         onClick={onAct}
         disabled={busy || missing}
         className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-[13px] font-medium transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-          owned && worn ? "border border-divider hover:bg-well" : "bg-accent-700 text-accent-100 hover:bg-accent-600"
+          owned && worn ? "border border-divider hover:bg-well" : "bg-accent-700 text-white hover:bg-accent-600"
         }`}
       >
         {busy && <Loader2 className="size-4 animate-spin" />}

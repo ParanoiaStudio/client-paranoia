@@ -1,7 +1,7 @@
 /**
  * Fenêtre de mise à jour du launcher : progression du téléchargement et redémarrage.
  */
-import { Loader2, AlertTriangle, ExternalLink } from "lucide-react";
+import { CircleNotchIcon as Loader2, WarningIcon as AlertTriangle, ArrowSquareOutIcon as ExternalLink } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
@@ -89,7 +89,7 @@ export function UpdateModal({ state, onDismiss }: UpdateModalProps) {
                 <button
                   type="button"
                   onClick={() => openLink(state.downloadUrl!)}
-                  className="flex items-center gap-2 px-5 py-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-100 text-xs sm:text-sm font-semibold transition-all shadow-sm"
+                  className="flex items-center gap-2 px-5 py-2 rounded-xl bg-accent hover:bg-accent/90 text-on-accent text-xs sm:text-sm font-semibold transition-all shadow-sm"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>{t("update.download_manual", "Télécharger la mise à jour")}</span>

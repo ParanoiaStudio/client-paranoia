@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { AlertTriangle, Check, Download, Loader2, Package, RefreshCw, Search } from "lucide-react";
+import { WarningIcon as AlertTriangle, CheckIcon as Check, DownloadSimpleIcon as Download, CircleNotchIcon as Loader2, PackageIcon as Package, ArrowsClockwiseIcon as RefreshCw, MagnifyingGlassIcon as Search } from "@phosphor-icons/react";
 import type { LauncherProfile } from "@paranoia/contracts";
 
 import {

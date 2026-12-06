@@ -5,7 +5,7 @@
  * `mod-details/`.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw, X } from "lucide-react";
+import { CircleNotchIcon as Loader2, ArrowsClockwiseIcon as RefreshCw, XIcon as X } from "@phosphor-icons/react";
 import { marked } from "marked";
 import type { ModSearchHit } from "../../../shared/api/modsClient";
 import { Modal } from "../Modal";

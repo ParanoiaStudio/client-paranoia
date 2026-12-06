@@ -13,7 +13,7 @@ export function ScreenHeader({
 	return (
 		<header className="flex flex-wrap items-end justify-between gap-4">
 			<div className="flex flex-col gap-1.5">
-				<h1 className="m-0 text-[26px] font-medium tracking-[-0.01em]">
+				<h1 className="m-0 text-3xl font-black tracking-tight">
 					{title}
 				</h1>
 				<p className="m-0 text-sm text-neutral-300">{subtitle}</p>

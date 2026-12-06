@@ -27,6 +27,7 @@
   },
   "bundle": {
     "active": true,
+    "licenseFile": "installer/terms.txt",
     "createUpdaterArtifacts": true,
     "targets": [
       "nsis",
@@ -35,6 +36,15 @@
       "appimage",
       "deb"
     ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installMode": "currentUser",
+        "displayLanguageSelector": true,
+        "languages": ["French", "English"],
+        "installerHooks": "installer/hooks.nsh"
+      }
+    },
     "externalBin": [
       "binaries/paranoia-server"
     ],

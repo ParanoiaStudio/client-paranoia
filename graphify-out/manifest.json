@@ -36,16 +36,16 @@
     "semantic_hash": "0cb7d55874e3e33603b142fc09dd9571"
   },
   "apps/api/src/app.ts": {
-    "mtime": 1791799612.4332323,
-    "seen": 1791819075.2105465,
-    "ast_hash": "83c95fc93582340d903b785b154f2c93",
-    "semantic_hash": "83c95fc93582340d903b785b154f2c93"
+    "mtime": 1792682166.216302,
+    "seen": 1793021828.9423995,
+    "ast_hash": "797612957c4ab03109a991a6293baf01",
+    "semantic_hash": "797612957c4ab03109a991a6293baf01"
   },
   "apps/api/src/config/env.ts": {
-    "mtime": 1790709480.4195411,
-    "seen": 1791819075.210547,
-    "ast_hash": "cfaa9f8ed4a6ee1122ea653f27a038b0",
-    "semantic_hash": "cfaa9f8ed4a6ee1122ea653f27a038b0"
+    "mtime": 1792682165.6215224,
+    "seen": 1793021828.942402,
+    "ast_hash": "24e5ee91aa5b299b57641771cf897450",
+    "semantic_hash": "24e5ee91aa5b299b57641771cf897450"
   },
   "apps/api/src/lib/logger.ts": {
     "mtime": 1790709480.4195411,
@@ -102,8 +102,8 @@
     "semantic_hash": "47809df86555b70f6e87f896a3ff0742"
   },
   "apps/api/src/modules/cosmetics/cosmetics.store.ts": {
-    "mtime": 1790709480.4199739,
-    "seen": 1791819075.2105541,
+    "mtime": 1792341915.8639493,
+    "seen": 1793021828.9424224,
     "ast_hash": "a534fa55f80d00b891c04220bae614b5",
     "semantic_hash": "a534fa55f80d00b891c04220bae614b5"
   },
@@ -144,10 +144,10 @@
     "semantic_hash": "f9203f09b5ff17ad43074b23c72a1bf7"
   },
   "apps/backend/package.json": {
-    "mtime": 1791804122.8693452,
-    "seen": 1791819075.2105591,
-    "ast_hash": "3221a1b1d009953707bbc3de5f9776c9",
-    "semantic_hash": "3221a1b1d009953707bbc3de5f9776c9"
+    "mtime": 1793015696.6368024,
+    "seen": 1793021828.9424345,
+    "ast_hash": "fa33169fa1ee867cbac51a37c3e920a4",
+    "semantic_hash": "fa33169fa1ee867cbac51a37c3e920a4"
   },
   "apps/backend/scripts/build-sidecar.mjs": {
     "mtime": 1791109160.1572297,
@@ -210,10 +210,10 @@
     "semantic_hash": "afbb103bab7f7711f7b06b5583481097"
   },
   "apps/backend/src/config/env.ts": {
-    "mtime": 1791109160.1582296,
-    "seen": 1791819075.2105675,
-    "ast_hash": "0f208276caf30653dc11af725293be22",
-    "semantic_hash": "0f208276caf30653dc11af725293be22"
+    "mtime": 1793014721.3426745,
+    "seen": 1793021828.942452,
+    "ast_hash": "f115dfeffce27a61d744b168242f1887",
+    "semantic_hash": "f115dfeffce27a61d744b168242f1887"
   },
   "apps/backend/src/logger.ts": {
     "mtime": 1790709480.4207911,
@@ -240,16 +240,16 @@
     "semantic_hash": "08a67f772b7ebcceaf2f244a38a9653a"
   },
   "apps/backend/src/modules/auth/auth.routes.ts": {
-    "mtime": 1791109160.1582296,
-    "seen": 1791819075.2105713,
-    "ast_hash": "01bd094d6a7035799d4a30730c681a02",
-    "semantic_hash": "01bd094d6a7035799d4a30730c681a02"
+    "mtime": 1793014721.3427649,
+    "seen": 1793021828.9424603,
+    "ast_hash": "056695d07f70fdd17b6194cba906fa40",
+    "semantic_hash": "056695d07f70fdd17b6194cba906fa40"
   },
   "apps/backend/src/modules/auth/auth.session.ts": {
-    "mtime": 1791109160.1582296,
-    "seen": 1791819075.2105718,
-    "ast_hash": "55355919421fd180624ce0055c1d7c79",
-    "semantic_hash": "55355919421fd180624ce0055c1d7c79"
+    "mtime": 1792491380.323451,
+    "seen": 1793021828.9424615,
+    "ast_hash": "c4db239f07bf52ec5b39d0fda8316b8b",
+    "semantic_hash": "c4db239f07bf52ec5b39d0fda8316b8b"
   },
   "apps/backend/src/modules/auth/auth.state.ts": {
     "mtime": 1790709480.420981,
@@ -258,10 +258,10 @@
     "semantic_hash": "785a9dbe2970c09fec15ff963db7237d"
   },
   "apps/backend/src/modules/catalog/catalog.routes.ts": {
-    "mtime": 1791381227.4091825,
-    "seen": 1791819075.210578,
-    "ast_hash": "df350a7595f6601d4b9a86d017a1947a",
-    "semantic_hash": "df350a7595f6601d4b9a86d017a1947a"
+    "mtime": 1792682166.270703,
+    "seen": 1793021828.9424644,
+    "ast_hash": "d28959ed701eb7152ef60e89fead68f4",
+    "semantic_hash": "d28959ed701eb7152ef60e89fead68f4"
   },
   "apps/backend/src/modules/catalog/minecraftVersions.ts": {
     "mtime": 1791109160.1582296,
@@ -276,10 +276,10 @@
     "semantic_hash": "be77d10a3a6355a6002f1096c32d3e69"
   },
   "apps/backend/src/modules/cosmetics/paranoiaApi.ts": {
-    "mtime": 1790709480.421291,
-    "seen": 1791819075.21058,
-    "ast_hash": "57b9a6180a7c6132c247af8da2ecafab",
-    "semantic_hash": "57b9a6180a7c6132c247af8da2ecafab"
+    "mtime": 1792682166.2604067,
+    "seen": 1793021828.942469,
+    "ast_hash": "73ccf4791b35770590d8760779e5fda7",
+    "semantic_hash": "73ccf4791b35770590d8760779e5fda7"
   },
   "apps/backend/src/modules/discord/discord.service.ts": {
     "mtime": 1791381227.4091825,
@@ -294,10 +294,10 @@
     "semantic_hash": "aa8209b9c66a19abec7db6e90b93e89e"
   },
   "apps/backend/src/modules/launcher/clientMod.ts": {
-    "mtime": 1791381227.4091825,
-    "seen": 1791819075.2105823,
-    "ast_hash": "09e3382651ca65312607d8b22e775358",
-    "semantic_hash": "09e3382651ca65312607d8b22e775358"
+    "mtime": 1793015685.4223738,
+    "seen": 1793021828.9424746,
+    "ast_hash": "89629d5170f4dd6fadf7e2740ede979d",
+    "semantic_hash": "89629d5170f4dd6fadf7e2740ede979d"
   },
   "apps/backend/src/modules/launcher/fabricApi.ts": {
     "mtime": 1790709480.4214835,
@@ -348,16 +348,16 @@
     "semantic_hash": "536156f3b6fe8dd77e6c2634189a0953"
   },
   "apps/backend/src/modules/launcher/launcher.routes.ts": {
-    "mtime": 1791381227.4091825,
-    "seen": 1791819075.2105885,
-    "ast_hash": "2b0573bc246d121faa83feb895a15f84",
-    "semantic_hash": "2b0573bc246d121faa83feb895a15f84"
+    "mtime": 1793020322.236797,
+    "seen": 1793021828.9425025,
+    "ast_hash": "75c2884db0f5693ea1fcfe8cdf661be4",
+    "semantic_hash": "75c2884db0f5693ea1fcfe8cdf661be4"
   },
   "apps/backend/src/modules/launcher/launcher.service.ts": {
-    "mtime": 1791381227.4091825,
-    "seen": 1791819075.2105892,
-    "ast_hash": "c51b41c66542cb9cbc75427b3c646551",
-    "semantic_hash": "c51b41c66542cb9cbc75427b3c646551"
+    "mtime": 1793021138.4344952,
+    "seen": 1793021828.9425068,
+    "ast_hash": "722cc5448d656feeef742b049f63dd02",
+    "semantic_hash": "722cc5448d656feeef742b049f63dd02"
   },
   "apps/backend/src/modules/launcher/paths.ts": {
     "mtime": 1790709480.4214835,
@@ -396,10 +396,10 @@
     "semantic_hash": "986d1660fea1e073ad983a5c7c78b6ad"
   },
   "apps/backend/src/modules/mods/modrinth.service.ts": {
-    "mtime": 1791806440.8839648,
-    "seen": 1791819075.210594,
-    "ast_hash": "461dae95dd903edac3a107acb5c5d30c",
-    "semantic_hash": "461dae95dd903edac3a107acb5c5d30c"
+    "mtime": 1793020045.2076004,
+    "seen": 1793021828.9425187,
+    "ast_hash": "0161f2dbbb8a5bb863432424d7658d8a",
+    "semantic_hash": "0161f2dbbb8a5bb863432424d7658d8a"
   },
   "apps/backend/src/modules/news/news.routes.ts": {
     "mtime": 1790709480.4220617,
@@ -438,10 +438,10 @@
     "semantic_hash": "b9f63c488aa71b0954dbe6fde9b87b02"
   },
   "apps/backend/src/modules/profiles/profiles.routes.ts": {
-    "mtime": 1791807232.1464067,
-    "seen": 1791819075.210599,
-    "ast_hash": "4046ac1938eec06bea451981d702b345",
-    "semantic_hash": "4046ac1938eec06bea451981d702b345"
+    "mtime": 1793020322.2370937,
+    "seen": 1793021828.942529,
+    "ast_hash": "0d23e9e60736aff6893f6e3e09cadf80",
+    "semantic_hash": "0d23e9e60736aff6893f6e3e09cadf80"
   },
   "apps/backend/src/modules/profiles/profiles.store.ts": {
     "mtime": 1790709480.4229136,
@@ -456,10 +456,10 @@
     "semantic_hash": "62a1575d8ca1e6ec6fd5529364250a20"
   },
   "apps/backend/src/modules/reports/reports.routes.ts": {
-    "mtime": 1790709480.4229136,
-    "seen": 1791819075.2106013,
-    "ast_hash": "d6fb7b8482105a89e5e4c197a3321e37",
-    "semantic_hash": "d6fb7b8482105a89e5e4c197a3321e37"
+    "mtime": 1792498553.0585134,
+    "seen": 1793021828.942534,
+    "ast_hash": "d456a1a259cbe8af5b147318ab0cae1d",
+    "semantic_hash": "d456a1a259cbe8af5b147318ab0cae1d"
   },
   "apps/backend/src/modules/server-status/server-status.routes.ts": {
     "mtime": 1790709480.4229136,
@@ -774,10 +774,10 @@
     "semantic_hash": "c721b00efa68e862e5c48f3118753da2"
   },
   "apps/client-mod/src/main/java/gg/paranoia/client/menu/ModuleWindow.java": {
-    "mtime": 1790709480.4267778,
-    "seen": 1791819075.2106402,
-    "ast_hash": "95e6a252177456e679d8017e6c119600",
-    "semantic_hash": "95e6a252177456e679d8017e6c119600"
+    "mtime": 1793020045.2083213,
+    "seen": 1793021828.9426296,
+    "ast_hash": "c5d5c9686d223eac3ff48f64a67ae58c",
+    "semantic_hash": "c5d5c9686d223eac3ff48f64a67ae58c"
   },
   "apps/client-mod/src/main/java/gg/paranoia/client/menu/ParanoiaMenu.java": {
     "mtime": 1790709480.4267778,
@@ -1284,22 +1284,22 @@
     "semantic_hash": "bd8375246441a658956b9b44e033c839"
   },
   "apps/launcher/src-tauri/src/main.rs": {
-    "mtime": 1791803887.7283876,
-    "seen": 1791819075.2106993,
-    "ast_hash": "b2bbb1270bc5f5432e5c90ba217bda51",
-    "semantic_hash": "b2bbb1270bc5f5432e5c90ba217bda51"
+    "mtime": 1793015971.1353536,
+    "seen": 1793021828.9427307,
+    "ast_hash": "6545b32b1370fd7cd024d1ee95ca5f30",
+    "semantic_hash": "6545b32b1370fd7cd024d1ee95ca5f30"
   },
   "apps/launcher/src-tauri/tauri.conf.json": {
-    "mtime": 1791381163.507197,
-    "seen": 1791819075.2107,
-    "ast_hash": "418ae2462f60c752194dc7634900f106",
-    "semantic_hash": "418ae2462f60c752194dc7634900f106"
+    "mtime": 1792668495.862071,
+    "seen": 1793021828.9427328,
+    "ast_hash": "01a9d0753dbcb1e197a99416757e01e0",
+    "semantic_hash": "01a9d0753dbcb1e197a99416757e01e0"
   },
   "apps/launcher/src/app/App.tsx": {
-    "mtime": 1791806731.9111195,
-    "seen": 1791819075.2107008,
-    "ast_hash": "48d709eace359e19697e1480193f522b",
-    "semantic_hash": "48d709eace359e19697e1480193f522b"
+    "mtime": 1793015787.7182665,
+    "seen": 1793021828.9427335,
+    "ast_hash": "5a02541fdca1f32e77c30e52c0a787a3",
+    "semantic_hash": "5a02541fdca1f32e77c30e52c0a787a3"
   },
   "apps/launcher/src/app/components/AppOverlays.tsx": {
     "mtime": 1791806731.9113202,
@@ -1308,10 +1308,10 @@
     "semantic_hash": "228268a5b30d460fc4449809b3805f37"
   },
   "apps/launcher/src/app/components/BugReportModal.tsx": {
-    "mtime": 1790709480.462647,
-    "seen": 1791819075.2107022,
-    "ast_hash": "7a84592ebd9fe7464477ef433b19bae6",
-    "semantic_hash": "7a84592ebd9fe7464477ef433b19bae6"
+    "mtime": 1792498553.0637746,
+    "seen": 1793021828.942737,
+    "ast_hash": "b41e273aad6eb5d2e8afe8228c4cb15a",
+    "semantic_hash": "b41e273aad6eb5d2e8afe8228c4cb15a"
   },
   "apps/launcher/src/app/components/ExpandableNews.tsx": {
     "mtime": 1791381163.507654,
@@ -1350,10 +1350,10 @@
     "semantic_hash": "e220688a49c0b35bd80373c71ed5c28e"
   },
   "apps/launcher/src/app/components/UpdateModal.tsx": {
-    "mtime": 1791381227.4141827,
-    "seen": 1791819075.210707,
-    "ast_hash": "196e9fe2a932b7e9823cf68f691ddf2b",
-    "semantic_hash": "196e9fe2a932b7e9823cf68f691ddf2b"
+    "mtime": 1793015787.7180467,
+    "seen": 1793021828.942746,
+    "ast_hash": "38c1fed2b76dd234e5af078bf8962797",
+    "semantic_hash": "38c1fed2b76dd234e5af078bf8962797"
   },
   "apps/launcher/src/app/components/screens/AccountsScreen.tsx": {
     "mtime": 1790709480.462647,
@@ -1374,10 +1374,10 @@
     "semantic_hash": "1a62d6c91736637a2babbb9a625f56a6"
   },
   "apps/launcher/src/app/components/screens/ImportScreen.tsx": {
-    "mtime": 1791806712.1235173,
-    "seen": 1791819075.2107098,
-    "ast_hash": "6b3aefc0ff9b92505d05dabf742d4149",
-    "semantic_hash": "6b3aefc0ff9b92505d05dabf742d4149"
+    "mtime": 1792681965.8866265,
+    "seen": 1793021828.9427528,
+    "ast_hash": "6566de5e700981bfcf29b4a47b14a255",
+    "semantic_hash": "6566de5e700981bfcf29b4a47b14a255"
   },
   "apps/launcher/src/app/components/screens/LogsScreen.tsx": {
     "mtime": 1790709480.4629636,
@@ -1440,10 +1440,10 @@
     "semantic_hash": "658a6ddb10568b1b2481c81626b7ae38"
   },
   "apps/launcher/src/app/components/shell/TitleBar.tsx": {
-    "mtime": 1790709480.4633338,
-    "seen": 1791819075.2107174,
-    "ast_hash": "ec1f2e012d5c9014bf9689368169ea48",
-    "semantic_hash": "ec1f2e012d5c9014bf9689368169ea48"
+    "mtime": 1792695719.2359967,
+    "seen": 1793021828.9427667,
+    "ast_hash": "1a237ce58747e875129caf2d446959a5",
+    "semantic_hash": "1a237ce58747e875129caf2d446959a5"
   },
   "apps/launcher/src/app/components/tabs/LogsTab.tsx": {
     "mtime": 1791109160.1652298,
@@ -1458,10 +1458,10 @@
     "semantic_hash": "c088c182eeb8f3b97e1001604abf5c35"
   },
   "apps/launcher/src/app/components/tabs/ParametresTab.tsx": {
-    "mtime": 1791381227.4151661,
-    "seen": 1791819075.2107196,
-    "ast_hash": "dd4af8e382c472a026a5abf446e8bae9",
-    "semantic_hash": "dd4af8e382c472a026a5abf446e8bae9"
+    "mtime": 1793020045.2076004,
+    "seen": 1793021828.9427688,
+    "ast_hash": "ff3d070fb98999277acdbc611c436126",
+    "semantic_hash": "ff3d070fb98999277acdbc611c436126"
   },
   "apps/launcher/src/app/hooks/use-outside-click.ts": {
     "mtime": 1790709480.4634323,
@@ -1494,10 +1494,10 @@
     "semantic_hash": "e5e9837a7520c2746a5afdb9c72abe31"
   },
   "apps/launcher/src/app/hooks/useLaunch.ts": {
-    "mtime": 1790709480.4636133,
-    "seen": 1791819075.2107432,
-    "ast_hash": "f53dd1f2ca40ebc51af1f5e19c3c26cd",
-    "semantic_hash": "f53dd1f2ca40ebc51af1f5e19c3c26cd"
+    "mtime": 1793015971.1357844,
+    "seen": 1793021828.9427755,
+    "ast_hash": "57d18c15e170f59fcce8c1740d8d1bbd",
+    "semantic_hash": "57d18c15e170f59fcce8c1740d8d1bbd"
   },
   "apps/launcher/src/app/hooks/useLobbyCape.ts": {
     "mtime": 1790709480.4636133,
@@ -1536,10 +1536,10 @@
     "semantic_hash": "5f47d50d2e69bc3354419e8fbefffa30"
   },
   "apps/launcher/src/app/hooks/useUpdater.ts": {
-    "mtime": 1791381227.4151661,
-    "seen": 1791819075.2107508,
-    "ast_hash": "73a4751fc2bc54c054236f00890fc381",
-    "semantic_hash": "73a4751fc2bc54c054236f00890fc381"
+    "mtime": 1793015780.639671,
+    "seen": 1793021828.942782,
+    "ast_hash": "7108e619f7649a093f35c5413969a5e8",
+    "semantic_hash": "7108e619f7649a093f35c5413969a5e8"
   },
   "apps/launcher/src/app/lib/profileFormat.ts": {
     "mtime": 1791806510.0205212,
@@ -1584,10 +1584,10 @@
     "semantic_hash": "722b7a6e563f48905eddea0ad6eb41b7"
   },
   "apps/launcher/src/main.tsx": {
-    "mtime": 1790709480.4641597,
-    "seen": 1791819075.210757,
-    "ast_hash": "10a52391deb8a218e7f9fb1b51fc6a2a",
-    "semantic_hash": "10a52391deb8a218e7f9fb1b51fc6a2a"
+    "mtime": 1791888680.7747262,
+    "seen": 1793021828.9427898,
+    "ast_hash": "aa1315cc3c3926f8b98b06f7a6870735",
+    "semantic_hash": "aa1315cc3c3926f8b98b06f7a6870735"
   },
   "apps/launcher/src/shared/api/authClient.ts": {
     "mtime": 1791232190.5774424,
@@ -1596,10 +1596,10 @@
     "semantic_hash": "de9754f21e76a299e49147b15649bfd2"
   },
   "apps/launcher/src/shared/api/bugReportClient.ts": {
-    "mtime": 1790709480.4642463,
-    "seen": 1791819075.2107584,
-    "ast_hash": "9b5b78c8ebcfc76d79eb511f3cdde47a",
-    "semantic_hash": "9b5b78c8ebcfc76d79eb511f3cdde47a"
+    "mtime": 1792498553.0624168,
+    "seen": 1793021828.9427915,
+    "ast_hash": "2d8e7bdb5267109c1fd0c09d2c19ad72",
+    "semantic_hash": "2d8e7bdb5267109c1fd0c09d2c19ad72"
   },
   "apps/launcher/src/shared/api/catalogClient.ts": {
     "mtime": 1790709480.4642463,
@@ -1620,10 +1620,10 @@
     "semantic_hash": "3dece40d10587a1eba37834df286c764"
   },
   "apps/launcher/src/shared/api/launcherClient.ts": {
-    "mtime": 1791381227.4151661,
-    "seen": 1791819075.2107618,
-    "ast_hash": "d872b0bc37305855da183ef65d596214",
-    "semantic_hash": "d872b0bc37305855da183ef65d596214"
+    "mtime": 1793015971.1355968,
+    "seen": 1793021828.9427962,
+    "ast_hash": "2766dfbfde0f6d4f6f7191a4b1e7024e",
+    "semantic_hash": "2766dfbfde0f6d4f6f7191a4b1e7024e"
   },
   "apps/launcher/src/shared/api/launcherInfoClient.ts": {
     "mtime": 1790709480.4642463,
@@ -1638,10 +1638,10 @@
     "semantic_hash": "77a859ac861382229ba9e1823a549017"
   },
   "apps/launcher/src/shared/api/profilesClient.ts": {
-    "mtime": 1791806655.3293881,
-    "seen": 1791819075.210764,
-    "ast_hash": "b106349f01337f4c0b4c85a20ecceb52",
-    "semantic_hash": "b106349f01337f4c0b4c85a20ecceb52"
+    "mtime": 1792681953.8152623,
+    "seen": 1793021828.9428022,
+    "ast_hash": "4cdcdfa791987db5734a3024fbd2e665",
+    "semantic_hash": "4cdcdfa791987db5734a3024fbd2e665"
   },
   "apps/launcher/src/shared/api/settingsClient.ts": {
     "mtime": 1790709480.4642463,
@@ -1824,10 +1824,10 @@
     "semantic_hash": "877289f553d6584eebdc75f0e0963c6e"
   },
   "packages/contracts/src/index.ts": {
-    "mtime": 1791109160.17023,
-    "seen": 1791819075.2107868,
-    "ast_hash": "e6e50cc4b255216cc2becd73bd226acf",
-    "semantic_hash": "e6e50cc4b255216cc2becd73bd226acf"
+    "mtime": 1792682166.2684355,
+    "seen": 1793021828.9428499,
+    "ast_hash": "d920a2273f9580bff67265eff6f6c1bb",
+    "semantic_hash": "d920a2273f9580bff67265eff6f6c1bb"
   },
   "packages/contracts/tsconfig.json": {
     "mtime": 1790709480.4677396,
@@ -1882,12 +1882,6 @@
     "seen": 1791819075.2107933,
     "ast_hash": "8e22ef17f126c682fb6b6d9144bf25cf",
     "semantic_hash": "8e22ef17f126c682fb6b6d9144bf25cf"
-  },
-  "anti-slop/audit-001-2026-10-12.md": {
-    "mtime": 1791818883.2815392,
-    "seen": 1791819075.2107937,
-    "ast_hash": "aff7bbaf4c2fa67a479b6c1ba3cfcab8",
-    "semantic_hash": "aff7bbaf4c2fa67a479b6c1ba3cfcab8"
   },
   "apps/api/README.md": {
     "mtime": 1790709480.4190626,
@@ -2014,5 +2008,485 @@
     "seen": 1791819075.2108085,
     "ast_hash": "7c8c39ba30f015d49a0c429961c022bc",
     "semantic_hash": "7c8c39ba30f015d49a0c429961c022bc"
+  },
+  "apps/api/data/event/meta.json": {
+    "mtime": 1792696148.2864616,
+    "seen": 1793021828.942385,
+    "ast_hash": "e450ef867ef3e53f6590cf8f1a3d54b1",
+    "semantic_hash": "e450ef867ef3e53f6590cf8f1a3d54b1"
+  },
+  "apps/api/src/modules/event/event.routes.ts": {
+    "mtime": 1792682166.4165602,
+    "seen": 1793021828.942426,
+    "ast_hash": "cdfac1d49e22eb789742de9a81d71116",
+    "semantic_hash": "cdfac1d49e22eb789742de9a81d71116"
+  },
+  "apps/backend/scripts/test-ban-check.ts": {
+    "mtime": 1793017189.1184163,
+    "seen": 1793021828.94244,
+    "ast_hash": "594a8f0881ea30afbbb8d849a72c260d",
+    "semantic_hash": "594a8f0881ea30afbbb8d849a72c260d"
+  },
+  "apps/backend/scripts/test-client-mod-tamper.ts": {
+    "mtime": 1793015696.6349201,
+    "seen": 1793021828.942441,
+    "ast_hash": "8aaab6f79da92c7b8ae640d44e410211",
+    "semantic_hash": "8aaab6f79da92c7b8ae640d44e410211"
+  },
+  "apps/backend/src/modules/launcher/banCheck.ts": {
+    "mtime": 1793017165.289531,
+    "seen": 1793021828.9424732,
+    "ast_hash": "3b1918a854cb20abb9c44bbb2b78cd9e",
+    "semantic_hash": "3b1918a854cb20abb9c44bbb2b78cd9e"
+  },
+  "apps/backend/src/modules/launcher/launcher.fabric.ts": {
+    "mtime": 1793020322.236797,
+    "seen": 1793021828.9424903,
+    "ast_hash": "6386460453a6be682114310a2cbe96c2",
+    "semantic_hash": "6386460453a6be682114310a2cbe96c2"
+  },
+  "apps/backend/src/modules/launcher/launcher.instance.ts": {
+    "mtime": 1793020322.2370937,
+    "seen": 1793021828.942492,
+    "ast_hash": "643ce247946aad440877c7a2b08e74db",
+    "semantic_hash": "643ce247946aad440877c7a2b08e74db"
+  },
+  "apps/backend/src/modules/launcher/launcher.logs.ts": {
+    "mtime": 1793019545.8484094,
+    "seen": 1793021828.9425008,
+    "ast_hash": "b63959bbc41c5dd428f333bccceceece",
+    "semantic_hash": "b63959bbc41c5dd428f333bccceceece"
+  },
+  "apps/backend/src/modules/launcher/launcher.runtime.ts": {
+    "mtime": 1793020045.2076004,
+    "seen": 1793021828.942505,
+    "ast_hash": "960dbf5b7371ac286b0ac331280191eb",
+    "semantic_hash": "960dbf5b7371ac286b0ac331280191eb"
+  },
+  "apps/backend/src/modules/mods/modrinth.metadata.ts": {
+    "mtime": 1793020045.2076004,
+    "seen": 1793021828.942515,
+    "ast_hash": "e223329dcc26dbf8b338295f2342ca0d",
+    "semantic_hash": "e223329dcc26dbf8b338295f2342ca0d"
+  },
+  "apps/launcher/src/app/components/screens/EventScreen.tsx": {
+    "mtime": 1792695719.2373257,
+    "seen": 1793021828.9427497,
+    "ast_hash": "b5d7593c2b5a869770d7925a190189fa",
+    "semantic_hash": "b5d7593c2b5a869770d7925a190189fa"
+  },
+  "apps/launcher/src/app/components/tabs/ToggleSwitch.tsx": {
+    "mtime": 1793020045.2076004,
+    "seen": 1793021828.9427698,
+    "ast_hash": "f8ebc91a7dd9c22a34a4a628b306232b",
+    "semantic_hash": "f8ebc91a7dd9c22a34a4a628b306232b"
+  },
+  "apps/launcher/src/app/components/tabs/parametres.constants.ts": {
+    "mtime": 1793020045.2076004,
+    "seen": 1793021828.9427707,
+    "ast_hash": "d73f1db79d6ec47c0eab422abaed7ba7",
+    "semantic_hash": "d73f1db79d6ec47c0eab422abaed7ba7"
+  },
+  ".github/workflows/build-linux.yml": {
+    "mtime": 1791381227.4081824,
+    "seen": 1793021828.9428627,
+    "ast_hash": "84eee5fb6dba315d61aa028bbd4a1814",
+    "semantic_hash": "84eee5fb6dba315d61aa028bbd4a1814"
+  },
+  ".github/workflows/build-macos.yml": {
+    "mtime": 1790709480.4182148,
+    "seen": 1793021828.9428644,
+    "ast_hash": "e13b8c126b9f50a5a57244a6032e8fb1",
+    "semantic_hash": "e13b8c126b9f50a5a57244a6032e8fb1"
+  },
+  ".github/workflows/build-mod.yml": {
+    "mtime": 1791381227.4081824,
+    "seen": 1793021828.9428658,
+    "ast_hash": "64ebfdf5dcc785c811abf62f7a401d83",
+    "semantic_hash": "64ebfdf5dcc785c811abf62f7a401d83"
+  },
+  ".github/workflows/build-windows.yml": {
+    "mtime": 1791381236.754406,
+    "seen": 1793021828.9428673,
+    "ast_hash": "f28157a0501a0f5bee70a4fa401e289a",
+    "semantic_hash": "f28157a0501a0f5bee70a4fa401e289a"
+  },
+  ".github/workflows/deploy-download-page.yml": {
+    "mtime": 1790709480.4182148,
+    "seen": 1793021828.9428682,
+    "ast_hash": "0dbe27c1156a418be91fe9011e9750b5",
+    "semantic_hash": "0dbe27c1156a418be91fe9011e9750b5"
+  },
+  ".github/workflows/promote.yml": {
+    "mtime": 1791381227.4091825,
+    "seen": 1793021828.942869,
+    "ast_hash": "6532dfdf91683fde9eb28123df89fa48",
+    "semantic_hash": "6532dfdf91683fde9eb28123df89fa48"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/font/silkscreen-ofl.txt": {
+    "mtime": 1791381163.486747,
+    "seen": 1793021828.942874,
+    "ast_hash": "7cbbc700e264e05ac8cc38b2d7e851f1",
+    "semantic_hash": "7cbbc700e264e05ac8cc38b2d7e851f1"
+  },
+  "apps/launcher/index.html": {
+    "mtime": 1790709480.4303505,
+    "seen": 1793021828.9428751,
+    "ast_hash": "43d39b6cd08d8fcb377318fc0e9930d7",
+    "semantic_hash": "43d39b6cd08d8fcb377318fc0e9930d7"
+  },
+  "design_extract/index.html": {
+    "mtime": 1791367747.6309714,
+    "seen": 1793021828.942878,
+    "ast_hash": "081111d55f762322306515f60c41f197",
+    "semantic_hash": "081111d55f762322306515f60c41f197"
+  },
+  "docs-site/index.html": {
+    "mtime": 1790709480.4653823,
+    "seen": 1793021828.9428842,
+    "ast_hash": "f55397686466404f38881a98aecea5cd",
+    "semantic_hash": "f55397686466404f38881a98aecea5cd"
+  },
+  "docs/architecture/authentification-minecraft.md": {
+    "mtime": 1792521996.912889,
+    "seen": 1793021828.942889,
+    "ast_hash": "368b70eb0f41f3b2e056867dc88bfe4d",
+    "semantic_hash": "368b70eb0f41f3b2e056867dc88bfe4d"
+  },
+  "examples/server-plugin/src/main/resources/config.yml": {
+    "mtime": 1790709480.466798,
+    "seen": 1793021828.9429073,
+    "ast_hash": "faf7d7c4b2a8eb85ffc5f878831524fc",
+    "semantic_hash": "faf7d7c4b2a8eb85ffc5f878831524fc"
+  },
+  "examples/server-plugin/src/main/resources/plugin.yml": {
+    "mtime": 1790709480.4668765,
+    "seen": 1793021828.9429085,
+    "ast_hash": "62f3607ee768632a918095efc992d66c",
+    "semantic_hash": "62f3607ee768632a918095efc992d66c"
+  },
+  "figma-export/index.html": {
+    "mtime": 1791367747.6326191,
+    "seen": 1793021828.942911,
+    "ast_hash": "081111d55f762322306515f60c41f197",
+    "semantic_hash": "081111d55f762322306515f60c41f197"
+  },
+  "infra/docker/docker-compose.yml": {
+    "mtime": 1790709480.4676254,
+    "seen": 1793021828.9429123,
+    "ast_hash": "fb3642737f0e8e2b0ec985edc61232f7",
+    "semantic_hash": "fb3642737f0e8e2b0ec985edc61232f7"
+  },
+  "pnpm-workspace.yaml": {
+    "mtime": 1790709480.4677396,
+    "seen": 1793021828.9429135,
+    "ast_hash": "94959a14ffe26db859e218b25f9b1f52",
+    "semantic_hash": "94959a14ffe26db859e218b25f9b1f52"
+  },
+  "apps/api/data/templates/cape-gabarit-x8.png": {
+    "mtime": 1790709480.419136,
+    "seen": 1793021828.9429145,
+    "ast_hash": "8a9b5e6bc44bb706c0e697c1a15e08e2",
+    "semantic_hash": "8a9b5e6bc44bb706c0e697c1a15e08e2"
+  },
+  "apps/api/data/templates/cape-gabarit.png": {
+    "mtime": 1790709480.4192379,
+    "seen": 1793021828.9429157,
+    "ast_hash": "ec66f851ba55c4afefd7c5883ab9b401",
+    "semantic_hash": "ec66f851ba55c4afefd7c5883ab9b401"
+  },
+  "apps/api/data/templates/cape-vierge.png": {
+    "mtime": 1790709480.4192379,
+    "seen": 1793021828.9429166,
+    "ast_hash": "27f00923054abcb8958c551749a9903f",
+    "semantic_hash": "27f00923054abcb8958c551749a9903f"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/boutique.png": {
+    "mtime": 1791381227.4101825,
+    "seen": 1793021828.9429176,
+    "ast_hash": "143cc7d25b66e23c6c49db04138cfae2",
+    "semantic_hash": "143cc7d25b66e23c6c49db04138cfae2"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/multi.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429183,
+    "ast_hash": "8ce5de2375d8e05cf5e68782007ca9f4",
+    "semantic_hash": "8ce5de2375d8e05cf5e68782007ca9f4"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/options.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429195,
+    "ast_hash": "9d4322c08d90b8693d91f889de4ff9ec",
+    "semantic_hash": "9d4322c08d90b8693d91f889de4ff9ec"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/panorama.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429204,
+    "ast_hash": "25103a95a2d1b0accc0947af50e89160",
+    "semantic_hash": "25103a95a2d1b0accc0947af50e89160"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/paranoia.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429214,
+    "ast_hash": "81bc54ed279c56003e757f8b41b7cb22",
+    "semantic_hash": "81bc54ed279c56003e757f8b41b7cb22"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/quitter.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429224,
+    "ast_hash": "c32f223246d2a9cd270ff8aadb741348",
+    "semantic_hash": "c32f223246d2a9cd270ff8aadb741348"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/solo.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429235,
+    "ast_hash": "b461c4e54a0ca7e5d1e73cdcbf9a8875",
+    "semantic_hash": "b461c4e54a0ca7e5d1e73cdcbf9a8875"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/icone/teinte.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.9429245,
+    "ast_hash": "6a544f442472bbc6e97a9f6502dc1951",
+    "semantic_hash": "6a544f442472bbc6e97a9f6502dc1951"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/logo.png": {
+    "mtime": 1791381227.4108179,
+    "seen": 1793021828.942926,
+    "ast_hash": "de49cdcb7ceac6f12de6d11a134fd517",
+    "semantic_hash": "de49cdcb7ceac6f12de6d11a134fd517"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/nocturne/panorama_0.png": {
+    "mtime": 1791381163.4873312,
+    "seen": 1793021828.9429266,
+    "ast_hash": "64ff0e00e0cd2c355cff54957dd719eb",
+    "semantic_hash": "64ff0e00e0cd2c355cff54957dd719eb"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/nocturne/panorama_1.png": {
+    "mtime": 1791381163.4873953,
+    "seen": 1793021828.9429283,
+    "ast_hash": "da0a23447f9bdfd204039a789709c277",
+    "semantic_hash": "da0a23447f9bdfd204039a789709c277"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/nocturne/panorama_2.png": {
+    "mtime": 1791381163.4873953,
+    "seen": 1793021828.9429302,
+    "ast_hash": "98033f02f3d9bd7f78367fdfca205395",
+    "semantic_hash": "98033f02f3d9bd7f78367fdfca205395"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/nocturne/panorama_3.png": {
+    "mtime": 1791381163.4873953,
+    "seen": 1793021828.9429312,
+    "ast_hash": "d26e8721e1a3231920ab429f45eebfcf",
+    "semantic_hash": "d26e8721e1a3231920ab429f45eebfcf"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/nocturne/panorama_4.png": {
+    "mtime": 1791381163.4873953,
+    "seen": 1793021828.9429324,
+    "ast_hash": "16717c7e480c49a7a5333c12040e8c3c",
+    "semantic_hash": "16717c7e480c49a7a5333c12040e8c3c"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/nocturne/panorama_5.png": {
+    "mtime": 1791381163.4873953,
+    "seen": 1793021828.9429336,
+    "ast_hash": "778071fd81a7e2dd51cf43ffdb034fa1",
+    "semantic_hash": "778071fd81a7e2dd51cf43ffdb034fa1"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/spawn/panorama_0.png": {
+    "mtime": 1791381163.4896536,
+    "seen": 1793021828.9429345,
+    "ast_hash": "987fda7144cf9bb7925e162f8102f9dd",
+    "semantic_hash": "987fda7144cf9bb7925e162f8102f9dd"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/spawn/panorama_1.png": {
+    "mtime": 1791381163.4916537,
+    "seen": 1793021828.9429355,
+    "ast_hash": "357647ea8c0e4456903d44bf1a4f10a8",
+    "semantic_hash": "357647ea8c0e4456903d44bf1a4f10a8"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/spawn/panorama_2.png": {
+    "mtime": 1791381163.4926536,
+    "seen": 1793021828.942937,
+    "ast_hash": "4a18db8a8e250b8d2c853c5ef1bf0d83",
+    "semantic_hash": "4a18db8a8e250b8d2c853c5ef1bf0d83"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/spawn/panorama_3.png": {
+    "mtime": 1791381163.4946537,
+    "seen": 1793021828.942938,
+    "ast_hash": "4c5836a64bbed1805ac4c6a8b34b7098",
+    "semantic_hash": "4c5836a64bbed1805ac4c6a8b34b7098"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/spawn/panorama_4.png": {
+    "mtime": 1791381163.4946537,
+    "seen": 1793021828.9429388,
+    "ast_hash": "23a10eae6cce1f3603331cadde0115fc",
+    "semantic_hash": "23a10eae6cce1f3603331cadde0115fc"
+  },
+  "apps/client-mod/src/main/resources/assets/paranoia_client/textures/gui/title/spawn/panorama_5.png": {
+    "mtime": 1791381163.4957392,
+    "seen": 1793021828.9429402,
+    "ast_hash": "75b10fd14cfd841c9f3ce5c4af7cdd38",
+    "semantic_hash": "75b10fd14cfd841c9f3ce5c4af7cdd38"
+  },
+  "apps/launcher/public/assets/paranoia-emblem.png": {
+    "mtime": 1790709480.4304276,
+    "seen": 1793021828.9429414,
+    "ast_hash": "db7d01948accf2687517713abccc4966",
+    "semantic_hash": "db7d01948accf2687517713abccc4966"
+  },
+  "apps/launcher/public/assets/paranoia-wordmark.png": {
+    "mtime": 1790709480.4306443,
+    "seen": 1793021828.9429429,
+    "ast_hash": "f5fc1b16588cc6f68db995126828eba0",
+    "semantic_hash": "f5fc1b16588cc6f68db995126828eba0"
+  },
+  "apps/launcher/public/assets/plus-square.svg": {
+    "mtime": 1790709480.4306443,
+    "seen": 1793021828.9429448,
+    "ast_hash": "cc3cd5404cc44b4bb5f5027f0cd3340a",
+    "semantic_hash": "cc3cd5404cc44b4bb5f5027f0cd3340a"
+  },
+  "apps/launcher/public/assets/slide-indicators.svg": {
+    "mtime": 1790709480.4306443,
+    "seen": 1793021828.9429457,
+    "ast_hash": "6cd4ace8a160065832f23b145f46c2a5",
+    "semantic_hash": "6cd4ace8a160065832f23b145f46c2a5"
+  },
+  "apps/launcher/public/hero-bg.png": {
+    "mtime": 1790709480.4570625,
+    "seen": 1793021828.9429471,
+    "ast_hash": "1673b2d328b5635674214830cec1c820",
+    "semantic_hash": "1673b2d328b5635674214830cec1c820"
+  },
+  "apps/launcher/src-tauri/app-icon.png": {
+    "mtime": 1790709480.4600625,
+    "seen": 1793021828.9429483,
+    "ast_hash": "400601eaa469f148eaae44b614277606",
+    "semantic_hash": "400601eaa469f148eaae44b614277606"
+  },
+  "apps/launcher/src-tauri/icons/128x128.png": {
+    "mtime": 1792668502.638779,
+    "seen": 1793021828.9429502,
+    "ast_hash": "4e11cff616c74673adee020af7329266",
+    "semantic_hash": "4e11cff616c74673adee020af7329266"
+  },
+  "apps/launcher/src-tauri/icons/128x128@2x.png": {
+    "mtime": 1792668502.7087805,
+    "seen": 1793021828.9429512,
+    "ast_hash": "d4b4ce7a2b091dce04d410ab2f907f8d",
+    "semantic_hash": "d4b4ce7a2b091dce04d410ab2f907f8d"
+  },
+  "apps/launcher/src-tauri/icons/32x32.png": {
+    "mtime": 1792668502.5807774,
+    "seen": 1793021828.9429526,
+    "ast_hash": "ca2193ac05ce847992d170b6380454df",
+    "semantic_hash": "ca2193ac05ce847992d170b6380454df"
+  },
+  "apps/launcher/src-tauri/icons/64x64.png": {
+    "mtime": 1792668502.602778,
+    "seen": 1793021828.942954,
+    "ast_hash": "afbeb35c9ccdfb5f9a389de1231217ea",
+    "semantic_hash": "afbeb35c9ccdfb5f9a389de1231217ea"
+  },
+  "apps/launcher/src-tauri/icons/Square107x107Logo.png": {
+    "mtime": 1792668500.5487301,
+    "seen": 1793021828.9429553,
+    "ast_hash": "82e23aadc2bf751d00fd0d55fdb2a743",
+    "semantic_hash": "82e23aadc2bf751d00fd0d55fdb2a743"
+  },
+  "apps/launcher/src-tauri/icons/Square142x142Logo.png": {
+    "mtime": 1792668500.588731,
+    "seen": 1793021828.9429564,
+    "ast_hash": "cd0f0db0a66ab0c3ba7c062d3c533b74",
+    "semantic_hash": "cd0f0db0a66ab0c3ba7c062d3c533b74"
+  },
+  "apps/launcher/src-tauri/icons/Square150x150Logo.png": {
+    "mtime": 1792668500.628732,
+    "seen": 1793021828.9429579,
+    "ast_hash": "a2473c535356a12076c7270d056328ca",
+    "semantic_hash": "a2473c535356a12076c7270d056328ca"
+  },
+  "apps/launcher/src-tauri/icons/Square284x284Logo.png": {
+    "mtime": 1792669123.3016863,
+    "seen": 1793021828.9429593,
+    "ast_hash": "34576bae546dd2599f41e4bbf14ce7b8",
+    "semantic_hash": "34576bae546dd2599f41e4bbf14ce7b8"
+  },
+  "apps/launcher/src-tauri/icons/Square30x30Logo.png": {
+    "mtime": 1792668500.4437275,
+    "seen": 1793021828.94296,
+    "ast_hash": "3bfd455a9da1f7391520cd0ebb2a199b",
+    "semantic_hash": "3bfd455a9da1f7391520cd0ebb2a199b"
+  },
+  "apps/launcher/src-tauri/icons/Square310x310Logo.png": {
+    "mtime": 1792668500.805736,
+    "seen": 1793021828.9429615,
+    "ast_hash": "3d1a8090401dee4939d4facf6ae517a1",
+    "semantic_hash": "3d1a8090401dee4939d4facf6ae517a1"
+  },
+  "apps/launcher/src-tauri/icons/Square44x44Logo.png": {
+    "mtime": 1792668500.465728,
+    "seen": 1793021828.942963,
+    "ast_hash": "cd726ad0476aaecce6caa8f780be7155",
+    "semantic_hash": "cd726ad0476aaecce6caa8f780be7155"
+  },
+  "apps/launcher/src-tauri/icons/Square71x71Logo.png": {
+    "mtime": 1792668500.4897287,
+    "seen": 1793021828.9429643,
+    "ast_hash": "560897060a2ac80be485638e50e93c6c",
+    "semantic_hash": "560897060a2ac80be485638e50e93c6c"
+  },
+  "apps/launcher/src-tauri/icons/Square89x89Logo.png": {
+    "mtime": 1792668500.5177293,
+    "seen": 1793021828.9429653,
+    "ast_hash": "82c20228f272c3dca0aecb7f9a16f1c5",
+    "semantic_hash": "82c20228f272c3dca0aecb7f9a16f1c5"
+  },
+  "apps/launcher/src-tauri/icons/StoreLogo.png": {
+    "mtime": 1792668500.421727,
+    "seen": 1793021828.942967,
+    "ast_hash": "1ad31a6dce1f546cc49d57bb882e1dd4",
+    "semantic_hash": "1ad31a6dce1f546cc49d57bb882e1dd4"
+  },
+  "apps/launcher/src-tauri/icons/icon.png": {
+    "mtime": 1792668502.9417858,
+    "seen": 1793021828.9429684,
+    "ast_hash": "38c1a61cc7ca5684a8d400f64a8812fd",
+    "semantic_hash": "38c1a61cc7ca5684a8d400f64a8812fd"
+  },
+  "design_extract/public/assets/plus-square.svg": {
+    "mtime": 1791367747.631731,
+    "seen": 1793021828.9429693,
+    "ast_hash": "cc3cd5404cc44b4bb5f5027f0cd3340a",
+    "semantic_hash": "cc3cd5404cc44b4bb5f5027f0cd3340a"
+  },
+  "design_extract/public/assets/slide-indicators.svg": {
+    "mtime": 1791367747.6318076,
+    "seen": 1793021828.9429703,
+    "ast_hash": "6cd4ace8a160065832f23b145f46c2a5",
+    "semantic_hash": "6cd4ace8a160065832f23b145f46c2a5"
+  },
+  "design_extract/reference/figma-reference.png": {
+    "mtime": 1791367747.6318076,
+    "seen": 1793021828.9429717,
+    "ast_hash": "9a7ac27db3f704698b3434f8a0c17a20",
+    "semantic_hash": "9a7ac27db3f704698b3434f8a0c17a20"
+  },
+  "figma-export/public/assets/plus-square.svg": {
+    "mtime": 1791367747.6331713,
+    "seen": 1793021828.942973,
+    "ast_hash": "cc3cd5404cc44b4bb5f5027f0cd3340a",
+    "semantic_hash": "cc3cd5404cc44b4bb5f5027f0cd3340a"
+  },
+  "figma-export/public/assets/slide-indicators.svg": {
+    "mtime": 1791367747.6332335,
+    "seen": 1793021828.9429746,
+    "ast_hash": "6cd4ace8a160065832f23b145f46c2a5",
+    "semantic_hash": "6cd4ace8a160065832f23b145f46c2a5"
+  },
+  "figma-export/reference/figma-reference.png": {
+    "mtime": 1791367747.6332335,
+    "seen": 1793021828.9429758,
+    "ast_hash": "9a7ac27db3f704698b3434f8a0c17a20",
+    "semantic_hash": "9a7ac27db3f704698b3434f8a0c17a20"
   }
 }

@@ -2,7 +2,7 @@
  * Changement de skin : choix d'un fichier PNG, aperçu 3D et envoi à Mojang.
  */
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Shirt, Upload } from "lucide-react";
+import { CircleNotchIcon as Loader2, TShirtIcon as Shirt, UploadSimpleIcon as Upload } from "@phosphor-icons/react";
 
 import { apiRequest } from "../../shared/api/http";
 
@@ -184,14 +184,14 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
         ))}
       </div>
 
-      {error && <p className="text-[11px] text-red-400">{error}</p>}
+      {error && <p className="text-[11px] text-danger">{error}</p>}
 
       <div className="flex gap-1.5">
         <button
           type="button"
           disabled={!pending || busy}
           onClick={() => void apply()}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-ink hover:bg-accent-600 disabled:opacity-50"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-on-accent hover:bg-accent-600 disabled:opacity-50"
         >
           {busy && <Loader2 className="h-3 w-3 animate-spin" />}
           Appliquer
@@ -213,7 +213,7 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
         type="button"
         disabled={busy}
         onClick={() => void restoreDefault()}
-        className="w-full text-center text-[11px] text-neutral-500 hover:text-red-400 disabled:opacity-50"
+        className="w-full text-center text-[11px] text-neutral-500 hover:text-danger disabled:opacity-50"
       >
         Retirer mon skin personnalisé
       </button>
