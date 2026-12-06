@@ -2,7 +2,7 @@
  * Écran des paramètres : enveloppe de l'onglet Paramètres avec retour et rafraîchissement.
  */
 import { useState } from "react";
-import { LogOut } from "lucide-react";
+import { SignOutIcon as LogOut } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import type { LauncherProfile } from "@paranoia/contracts";
 

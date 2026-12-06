@@ -1,5 +1,5 @@
 /** Navigation latérale des paramètres : groupes de sections + « Tout afficher ». */
-import { Coffee, Cpu, FileJson, Globe, Layers, Monitor, Sliders, type LucideIcon } from "lucide-react";
+import { CoffeeIcon as Coffee, CpuIcon as Cpu, BracketsCurlyIcon as FileJson, GlobeIcon as Globe, StackIcon as Layers, MonitorIcon as Monitor, SlidersHorizontalIcon as Sliders, type Icon as LucideIcon } from "@phosphor-icons/react";
 import type { SettingsSection } from "../parametres.constants";
 import { FOCUS } from "./ui";
 

@@ -2,7 +2,7 @@
  * Écrans d'état plein cadre : erreur d'amorçage, chargement et connexion.
  */
 import { useEffect, useRef } from "react";
-import { AlertTriangle, LogIn, Pickaxe } from "lucide-react";
+import { WarningIcon as AlertTriangle, SignInIcon as LogIn, HammerIcon as Pickaxe } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 

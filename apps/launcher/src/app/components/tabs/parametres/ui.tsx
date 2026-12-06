@@ -3,7 +3,7 @@
  * carte de section, anneau de focus, styles de champs et de pastilles.
  */
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 
 export const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 export const FIELD = `w-full bg-well border border-divider rounded-lg px-3 py-2 text-xs text-ink font-mono placeholder:text-neutral-500 transition-colors ${FOCUS}`;

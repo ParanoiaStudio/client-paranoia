@@ -1,5 +1,5 @@
 /** Carte d'un cosmétique dans la grille du catalogue. */
-import { Loader2, Lock } from "lucide-react";
+import { CircleNotchIcon as Loader2, LockIcon as Lock } from "@phosphor-icons/react";
 import { CapePreview, Price, RARITY, type CosmeticItem } from "./shared";
 
 type Props = {
@@ -19,7 +19,7 @@ export function CosmeticCard({ item, selected, owned, worn, working, affordable,
       onClick={onSelect}
       aria-pressed={selected}
       disabled={working}
-      className={`group relative flex flex-col overflow-hidden rounded-[18px] border-2 bg-gradient-to-br from-[#282141] via-[#1d1d21] to-[#161619] p-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      className={`group relative flex flex-col overflow-hidden rounded-[18px] border-2 bg-surface p-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         worn ? "border-accent" : selected ? "border-accent-700" : "border-divider hover:border-neutral-700"
       } ${!affordable && !selected ? "opacity-60" : ""}`}
     >
@@ -55,7 +55,7 @@ export function CosmeticCard({ item, selected, owned, worn, working, affordable,
       </span>
 
       {worn && (
-        <span className="relative mt-2 rounded-[8px] bg-accent py-1 text-center text-[11px] font-bold text-ink">EQUIPE</span>
+        <span className="relative mt-2 rounded-[8px] bg-accent py-1 text-center text-[11px] font-bold text-on-accent">EQUIPE</span>
       )}
     </button>
   );

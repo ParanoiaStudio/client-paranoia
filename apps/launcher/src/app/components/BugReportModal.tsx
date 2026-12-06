@@ -3,7 +3,7 @@
  * collectées, envoi via le backend.
  */
 import { useEffect, useState } from "react";
-import { AlertTriangle, Bug, CheckCircle2, Loader2, Send, X } from "lucide-react";
+import { WarningIcon as AlertTriangle, BugBeetleIcon as Bug, CheckCircleIcon as CheckCircle2, CircleNotchIcon as Loader2, PaperPlaneTiltIcon as Send, XIcon as X } from "@phosphor-icons/react";
 import type { LauncherProfile, MicrosoftAccount } from "@paranoia/contracts";
 import { sendBugReport } from "../../shared/api/bugReportClient";
 import { getGameLogs, getLiteralLogFile, type LiteralLogFile } from "../../shared/api/launcherClient";
@@ -186,7 +186,7 @@ export function BugReportModal({
 
         {successMessage ? (
           <div className="py-8 flex flex-col items-center justify-center text-center gap-3">
-            <CheckCircle2 className="size-12 text-emerald-400 animate-in zoom-in-50 duration-200" />
+            <CheckCircle2 className="size-12 text-success animate-in zoom-in-50 duration-200" />
             <p className="text-sm font-semibold text-ink">{successMessage}</p>
           </div>
         ) : (

@@ -1,5 +1,5 @@
 /** Section « Langue » : bascule français / anglais (appliquée immédiatement). */
-import { Globe } from "lucide-react";
+import { GlobeIcon as Globe } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import type { Lang } from "./useSettingsForm";
 import { FOCUS, SectionCard } from "./ui";
@@ -27,7 +27,7 @@ export function LanguageSection({ lang, onChange }: { lang: Lang; onChange: (l: 
               onClick={() => onChange(l.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${FOCUS} ${
                 lang === l.id
-                  ? "bg-accent/20 text-accent-100 border border-accent/40 shadow-xs"
+                  ? "bg-accent/20 text-ink border border-accent/40 shadow-xs"
                   : "text-neutral-400 hover:text-ink border border-transparent"
               }`}
             >

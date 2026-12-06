@@ -41,7 +41,8 @@ export function useProfileCreation({
 
 	useEffect(() => {
 		if (!config) return;
-		const version = config.supportedMinecraftVersions[0];
+		const saved = localStorage.getItem("paranoia.versionPreferee");
+		const version = saved && config.supportedMinecraftVersions.includes(saved) ? saved : config.supportedMinecraftVersions[0];
 		if (version) setMinecraftVersion(version);
 		const type = config.profileTypes[0];
 		if (type) setProfileType(type.id);

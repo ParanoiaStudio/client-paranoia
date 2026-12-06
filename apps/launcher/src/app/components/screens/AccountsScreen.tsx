@@ -1,7 +1,7 @@
 /**
  * Écran des comptes Microsoft : liste, ajout, changement de compte, retrait.
  */
-import { Plus, Trash2 } from "lucide-react";
+import { PlusIcon as Plus, TrashIcon as Trash2 } from "@phosphor-icons/react";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 
 import { ScreenHeader } from "./ScreenHeader";

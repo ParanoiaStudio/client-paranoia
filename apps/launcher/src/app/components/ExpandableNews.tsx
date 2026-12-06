@@ -3,7 +3,7 @@
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Maximize2, Search, X, Calendar, Tag, ArrowRight } from "lucide-react";
+import { MagnifyingGlassIcon as Search, XIcon as X, CalendarBlankIcon as Calendar, TagIcon as Tag, ArrowRightIcon as ArrowRight } from "@phosphor-icons/react";
 import { useOutsideClick } from "../hooks/use-outside-click";
 import type { NewsItem } from "@paranoia/contracts";
 
@@ -11,21 +11,18 @@ type ExpandableNewsProps = {
   news: NewsItem[];
   isOpenInFull?: boolean;
   onCloseFull?: () => void;
-  onOpenFull?: () => void;
 };
 
 export function ExpandableNews({
   news,
   isOpenInFull = false,
   onCloseFull,
-  onOpenFull,
 }: ExpandableNewsProps) {
   const [active, setActive] = useState<NewsItem | null>(null);
-  const [internalFullView, setInternalFullView] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("all");
 
-  const isFullView = isOpenInFull || internalFullView;
+  const isFullView = isOpenInFull;
   const id = useId();
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -54,19 +51,10 @@ export function ExpandableNews({
     if (active) setActive(null);
   });
 
-  const handleOpenFull = () => {
-    if (onOpenFull) {
-      onOpenFull();
-    } else {
-      setInternalFullView(true);
-    }
-  };
-
   const handleCloseFull = () => {
     if (onCloseFull) {
       onCloseFull();
     } else {
-      setInternalFullView(false);
     }
     setActive(null);
   };
@@ -264,7 +252,7 @@ export function ExpandableNews({
                         onClick={() => setSelectedTag("all")}
                         className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                           selectedTag === "all"
-                            ? "bg-accent text-accent-100"
+                            ? "bg-accent text-on-accent"
                             : "bg-surface border border-divider text-neutral-400 hover:text-ink hover:bg-well"
                         }`}
                       >
@@ -277,7 +265,7 @@ export function ExpandableNews({
                           onClick={() => setSelectedTag(t)}
                           className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                             selectedTag === t
-                              ? "bg-accent text-accent-100"
+                              ? "bg-accent text-on-accent"
                               : "bg-surface border border-divider text-neutral-400 hover:text-ink hover:bg-well"
                           }`}
                         >
@@ -382,88 +370,6 @@ export function ExpandableNews({
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col gap-3">
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-4">
-          {news.slice(0, 3).map((item) => (
-            <motion.li
-              layoutId={`card-${item.id}-${id}`}
-              key={item.id}
-              onClick={() => setActive(item)}
-              className="flex flex-col cursor-pointer overflow-hidden rounded-xl bg-surface border border-divider transition-all hover:border-accent hover:shadow-[0_0_15px_-5px_var(--color-accent)]"
-            >
-              <motion.div
-                layoutId={`image-${item.id}-${id}`}
-                className="h-[120px] bg-gradient-to-br from-accent-900 to-neutral-900 relative"
-              >
-                {item.imageUrl ? (
-                  <img
-                    alt=""
-                    src={item.imageUrl}
-                    className="size-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="size-full flex items-center justify-center bg-gradient-to-br from-accent-900/60 to-ground">
-                    <span className="text-xl font-bold text-accent-300 opacity-40">
-                      Paranoia
-                    </span>
-                  </div>
-                )}
-              </motion.div>
-
-              <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3">
-                {item.tags?.[0] && (
-                  <motion.span
-                    layoutId={`tag-${item.id}-${item.tags[0]}-${id}`}
-                    className="self-start rounded-md bg-accent-900/50 border border-accent-700/40 px-2 py-0.5 text-[10.5px] text-accent-300 font-semibold"
-                  >
-                    {item.tags[0]}
-                  </motion.span>
-                )}
-
-                <motion.h3
-                  layoutId={`title-${item.id}-${id}`}
-                  className="m-0 text-[15px] font-semibold leading-tight text-ink"
-                >
-                  {item.title}
-                </motion.h3>
-
-                <motion.p
-                  initial={{ opacity: 1 }}
-                  className="m-0 flex-1 text-[13px] text-neutral-300 line-clamp-3 leading-relaxed"
-                >
-                  {item.excerpt}
-                </motion.p>
-
-                <div className="flex items-center justify-between mt-1 pt-2 border-t border-divider/40">
-                  <motion.span
-                    layoutId={`date-${item.id}-${id}`}
-                    className="text-[12px] text-neutral-400"
-                  >
-                    {formatDate(item.publishedAt)}
-                  </motion.span>
-                  <span className="text-xs text-accent font-semibold flex items-center gap-1">
-                    Lire <ArrowRight className="w-3 h-3" />
-                  </span>
-                </div>
-              </div>
-            </motion.li>
-          ))}
-        </ul>
-
-        {news.length > 3 && (
-          <div className="flex justify-end mt-1">
-            <button
-              type="button"
-              onClick={handleOpenFull}
-              className="flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-300 hover:underline transition-colors"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span>Afficher toutes les actualités ({news.length})</span>
-            </button>
-          </div>
-        )}
-      </div>
     </>
   );
 }

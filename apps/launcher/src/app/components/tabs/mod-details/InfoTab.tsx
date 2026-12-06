@@ -1,5 +1,5 @@
 /** Onglet « Liens & Détails » : métadonnées du projet et liens externes. */
-import { Code2, ExternalLink, Globe, Info, Layers, MessageSquare, type LucideIcon } from "lucide-react";
+import { CodeIcon as Code2, ArrowSquareOutIcon as ExternalLink, GlobeIcon as Globe, InfoIcon as Info, StackIcon as Layers, ChatCircleIcon as MessageSquare, type Icon as LucideIcon } from "@phosphor-icons/react";
 import type { ModProject, ModSearchHit } from "../../../../shared/api/modsClient";
 import { openLink } from "./ui";
 
@@ -57,9 +57,9 @@ export function InfoTab({ hit, project }: Props) {
         <div className="space-y-2">
           <LinkButton icon={Globe} iconClass="text-accent" label="Page officielle sur Modrinth" url={`https://modrinth.com/mod/${slug}`} />
           {project?.source_url && <LinkButton icon={Code2} iconClass="text-neutral-300" label="Dépôt du code source" url={project.source_url} />}
-          {project?.issues_url && <LinkButton icon={Info} iconClass="text-amber-400" label="Signaler un bug (Issue Tracker)" url={project.issues_url} />}
+          {project?.issues_url && <LinkButton icon={Info} iconClass="text-warning" label="Signaler un bug (Issue Tracker)" url={project.issues_url} />}
           {project?.discord_url && <LinkButton icon={MessageSquare} iconClass="text-[#5865F2]" label="Serveur Discord communautaire" url={project.discord_url} />}
-          {project?.wiki_url && <LinkButton icon={Layers} iconClass="text-emerald-400" label="Documentation & Wiki" url={project.wiki_url} />}
+          {project?.wiki_url && <LinkButton icon={Layers} iconClass="text-success" label="Documentation & Wiki" url={project.wiki_url} />}
         </div>
       </div>
     </div>

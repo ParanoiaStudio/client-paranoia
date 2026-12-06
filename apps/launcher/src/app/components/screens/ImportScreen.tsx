@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { AlertTriangle, ArrowLeft, Check, FileUp, Loader2, RefreshCw } from "lucide-react";
+import { WarningIcon as AlertTriangle, ArrowLeftIcon as ArrowLeft, CheckIcon as Check, FileArrowUpIcon as FileUp, CircleNotchIcon as Loader2, ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react";
 import type { LauncherProfile } from "@paranoia/contracts";
 
 import {
@@ -270,7 +270,7 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 									type="button"
 									onClick={importInstance}
 									disabled={busy !== null}
-									className="flex items-center justify-center gap-2 rounded-md bg-accent-700 px-4 py-2.5 text-[14px] font-medium text-accent-100 transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+									className="flex items-center justify-center gap-2 rounded-md bg-accent-700 px-4 py-2.5 text-[14px] font-medium text-on-accent transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 								>
 									{busy === "instance" && <Loader2 className="size-4 animate-spin" />}
 									{busy === "instance" ? "Copie en cours" : "Importer l'instance"}
@@ -347,7 +347,7 @@ function SourceRow({ source, selected, onSelect }: { source: Source; selected: b
 			<span
 				aria-hidden
 				className={`grid size-5 shrink-0 place-items-center rounded-full border ${
-					selected ? "border-accent bg-accent text-ground" : "border-neutral-600"
+					selected ? "border-accent bg-accent text-on-accent" : "border-neutral-600"
 				}`}
 			>
 				{selected && <Check className="size-3" strokeWidth={3} />}
@@ -401,7 +401,7 @@ function ResultPanel({ result, onOpen }: { result: Result; onOpen: (profile: Lau
 				<button
 					type="button"
 					onClick={() => onOpen(created)}
-					className="flex items-center justify-center gap-2 rounded-md bg-accent-700 px-4 py-2.5 text-[14px] font-medium text-accent-100 transition-colors hover:bg-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					className="flex items-center justify-center gap-2 rounded-md bg-accent-700 px-4 py-2.5 text-[14px] font-medium text-on-accent transition-colors hover:bg-accent-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					Ouvrir la fiche
 				</button>

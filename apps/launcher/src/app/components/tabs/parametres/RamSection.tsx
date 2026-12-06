@@ -1,5 +1,5 @@
 /** Section « Mémoire vive » : presets rapides et curseurs Xms / Xmx (en Go). */
-import { Cpu } from "lucide-react";
+import { CpuIcon as Cpu } from "@phosphor-icons/react";
 import { RAM_PRESETS } from "../parametres.constants";
 import { FOCUS, SectionCard, choice } from "./ui";
 

@@ -2,7 +2,7 @@
  * Écran des instances : instance active, liste, favoris et actions de création / import.
  */
 import { motion } from "motion/react";
-import { ArrowUpRight, Box, FolderInput, Loader2, Package, Play, Plus, Star } from "lucide-react";
+import { ArrowUpRightIcon as ArrowUpRight, CubeIcon as Box, FolderSimplePlusIcon as FolderInput, CircleNotchIcon as Loader2, PackageIcon as Package, PlayIcon as Play, PlusIcon as Plus, StarIcon as Star } from "@phosphor-icons/react";
 import type { LauncherProfile } from "@paranoia/contracts";
 
 import { useModCounts } from "../../hooks/useModCounts";
@@ -171,7 +171,7 @@ function ActiveProfile({
 						type="button"
 						onClick={onPlay}
 						disabled={running}
-						className="flex items-center gap-2 rounded-md bg-accent-700 px-5 py-2.5 text-[14px] font-medium text-accent-100 transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						className="flex items-center gap-2 rounded-md bg-accent-700 px-5 py-2.5 text-[14px] font-medium text-on-accent transition-[background-color,transform] hover:bg-accent-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					>
 						{running ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4 fill-current" />}
 						{running ? "En cours" : "Jouer"}
@@ -243,7 +243,7 @@ function ProfileRow({
 				aria-label={`Lancer ${profile.name}`}
 				onClick={onPlay}
 				disabled={disabled}
-				className="mr-2 grid size-9 shrink-0 place-items-center rounded-md text-neutral-400 transition-colors hover:bg-accent-700 hover:text-accent-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+				className="mr-2 grid size-9 shrink-0 place-items-center rounded-md text-neutral-400 transition-colors hover:bg-accent-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 			>
 				<Play className="size-4 fill-current" />
 			</button>

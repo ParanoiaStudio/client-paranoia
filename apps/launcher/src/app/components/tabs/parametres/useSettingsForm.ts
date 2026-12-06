@@ -25,7 +25,6 @@ export type SettingsForm = {
   keepOpen: boolean;
   autoConnect: boolean;
   lang: Lang;
-  // pas éditable ici, mais conservé pour ne pas écraser le thème choisi
   theme: ThemePreference;
 };
 

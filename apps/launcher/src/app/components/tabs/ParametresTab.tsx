@@ -59,6 +59,8 @@ export function ParametresTab({ importJson, setImportJson, handleImportProfile, 
         )}
         {show("window") && (
           <WindowSection
+            theme={v.theme}
+            onTheme={(theme) => patch({ theme })}
             fullscreen={v.fullscreen}
             width={v.width}
             height={v.height}
