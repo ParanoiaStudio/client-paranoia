@@ -10,6 +10,7 @@ import type { LauncherProfile } from "@paranoia/contracts";
 import { FirstRunSetup, setupDone } from "./components/screens/FirstRunSetup";
 import { UpdateModal } from "./components/UpdateModal";
 import { AppOverlays } from "./components/AppOverlays";
+import { ModConflictModal } from "./components/ModConflictModal";
 import { Mascotte } from "./components/shell/Mascotte";
 import { Sidebar } from "./components/shell/Sidebar";
 import { TitleBar } from "./components/shell/TitleBar";
@@ -113,7 +114,7 @@ export function App() {
 	const mainProfile =
 		profiles.find((p) => p.id === selectedProfileId) ?? profiles[0] ?? null;
 
-	const { installState, status, launch, cancel } = useLaunch({
+	const { installState, status, launch, cancel, conflict, closeConflict } = useLaunch({
 		profile: mainProfile,
 		account,
 		setError,
@@ -344,6 +345,12 @@ export function App() {
 			<UpdateModal
 				state={updateState}
 				onDismiss={dismissUpdate}
+			/>
+
+			<ModConflictModal
+				state={conflict}
+				onClose={closeConflict}
+				onResolved={(c) => void launch(c.profile, true)}
 			/>
 
 			<AppOverlays
