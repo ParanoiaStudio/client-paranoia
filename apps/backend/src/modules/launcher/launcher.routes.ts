@@ -24,6 +24,7 @@ import { prepareInstanceOptions } from "./launcher.instance.js";
 import { exportProfile } from "../profiles/profiles.store.js";
 import { readSettings } from "../settings/settings.store.js";
 import { getManifest } from "../catalog/catalog.routes.js";
+import { paranoiaModArtifact, pruneOldJars } from "../paranoiaMod/paranoiaMod.service.js";
 import { minecraftVersionType } from "../catalog/minecraftVersions.js";
 import { setIdlePresence, setPlayingPresence } from "../discord/discord.service.js";
 
@@ -127,6 +128,10 @@ launcherRouter.post("/plan", async (req, res, next) => {
 
 		markProfilePlayed(body.profileId);
 		const manifest = getManifest(profile.minecraftVersion, profile.profileTypeId, profile.graphicsModeId);
+		// ParanoiaMod remplace l'ancien mod client là où il couvre la version ; ailleurs, l'ancien reste.
+		const paranoiaMod = await paranoiaModArtifact(profile.minecraftVersion);
+		if (paranoiaMod) pruneOldJars(paranoiaMod.fileName);
+		const clientMod = paranoiaMod ?? manifest.clientMod ?? null;
 		const settings = readSettings();
 		const gameDir = instanceDir(body.profileId);
 		await prepareInstanceOptions(gameDir, profile, settings, addLog);
@@ -142,13 +147,14 @@ launcherRouter.post("/plan", async (req, res, next) => {
 			javaMajorHint: manifest.requiredJavaMajor || 0,
 			fabricLoaderVersion: manifest.fabricLoaderVersion ?? null,
 			artifacts: manifest.artifacts,
-			clientMod: manifest.clientMod ?? null,
+			clientMod,
 			ramMaxMb: body.ramMb || settings.ramMaxMb,
 			ramMinMb: Math.min(settings.ramMinMb, body.ramMb || settings.ramMaxMb),
 			width: settings.width,
 			height: settings.height,
 			fullscreen: settings.fullscreen,
-			tuningFlags: tuningFlags(8),
+			// le launcher installe et met à jour ParanoiaMod : son auto-update reste coupé
+			tuningFlags: paranoiaMod ? [...tuningFlags(8), "-Daurora.managed=true"] : tuningFlags(8),
 			userJvmArgs: settings.jvmArgs.split(/\s+/).filter(Boolean),
 			banCheck: Boolean(env.BAN_API_URL),
 		});

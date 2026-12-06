@@ -1,47 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ground: #ffffff;
-  --color-surface: #f5f4f6;
-  --color-well: #eeedf0;
-  --color-ink: #141216;
-  --color-divider: #dedbe2;
+  /* DA du menu principal de ParanoiaMod (gg.aurora.ui.Theme) : noir, paliers de
+     gris neutres sans teinte, un seul accent violet plein pour l'actif. */
+  --color-ground: #000000;
+  --color-panel: #111111;
+  --color-surface: #171717;
+  --color-well: #1c1c1c;
+  --color-well-hover: #272727;
+  --color-ink: #ffffff;
+  --color-divider: #2a2a2a;
 
-  --color-neutral-100: #18161b;
-  --color-neutral-200: #28252c;
-  --color-neutral-300: #45414b;
-  --color-neutral-400: #5c5763;
-  --color-neutral-500: #696472;
-  --color-neutral-600: #aaa4b1;
-  --color-neutral-700: #d3ced8;
-  --color-neutral-800: #e7e4ea;
-  --color-neutral-900: #f2f0f4;
+  --color-neutral-100: #ffffff;
+  --color-neutral-200: #f2f2f2;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a6a6a6;
+  --color-neutral-500: #8c8c8c;
+  --color-neutral-600: #6e6e6e;
+  --color-neutral-700: #4a4a4a;
+  --color-neutral-800: #333333;
+  --color-neutral-900: #1f1f1f;
 
-  --color-accent: #7824dc;
+  --color-accent: #7b2fde;
   --color-accent-100: #ffffff;
-  --color-accent-200: #481184;
-  --color-accent-300: #6020aa;
-  --color-accent-400: #6a20c2;
-  --color-accent-500: #7824dc;
-  --color-accent-600: #6419c0;
-  --color-accent-700: #53139e;
-  --color-accent-800: #431178;
-  --color-accent-900: #f1e7fc;
+  --color-accent-200: #e2d1fa;
+  --color-accent-300: #c9a8f5;
+  --color-accent-400: #b18bea;
+  --color-accent-500: #7b2fde;
+  --color-accent-600: #6a24c4;
+  --color-accent-700: #561d9f;
+  --color-accent-800: #43177b;
+  --color-accent-900: #241140;
   --color-on-accent: #ffffff;
-  --color-inverse: #141216;
-  --color-on-inverse: #ffffff;
-  --color-inverse-muted: #c4bdcc;
-  --color-success: #16643e;
-  --color-warning: #855100;
-  --color-danger: #ad2539;
-  --color-danger-dim: #f9dbe0;
+  --color-inverse: #ffffff;
+  --color-on-inverse: #000000;
+  --color-inverse-muted: #4a4a4a;
+  --color-success: #5ee6a8;
+  --color-warning: #f5b54a;
+  --color-danger: #e5484d;
+  --color-danger-dim: #3d1416;
 
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 14px;
 
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-display: "Clash Display", "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
 }
 
 @font-face {
@@ -52,7 +56,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
@@ -112,7 +116,7 @@ h6 {
 }
 
 /* Surfaces et texte communs aux deux thèmes sombres. */
-:root:is([data-theme="nocturne"], [data-theme="halloween"]) {
+:root[data-theme="halloween"] {
   color-scheme: dark;
   --color-ground: #000000;
   --color-surface: #1a1a1a;

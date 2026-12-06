@@ -22,6 +22,7 @@ import {
   minecraftReleasesOrFallback,
 } from "./minecraftVersions.js";
 import stableConfig from "../../../../../examples/remote-config/stable-config.json" with { type: "json" };
+import { paranoiaModVersions } from "../paranoiaMod/paranoiaMod.service.js";
 import installCatalog from "../../../../../examples/remote-config/install-catalog.json" with { type: "json" };
 
 export const catalogRouter = Router();
@@ -97,11 +98,12 @@ catalogRouter.get("/remote-config", async (_req, res, next) => {
     const event = await currentEvent();
 
     const clientModVersions = [
-      ...new Set(
-        validatedCatalog.entries
+      ...new Set([
+        ...(await paranoiaModVersions()),
+        ...validatedCatalog.entries
           .filter((entry) => entry.clientMod)
           .map((entry) => entry.minecraftVersion),
-      ),
+      ]),
     ];
 
     return res.json({
