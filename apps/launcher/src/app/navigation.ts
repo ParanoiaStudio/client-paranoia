@@ -6,7 +6,6 @@ import {
 	HomeIcon,
 	LogsIcon,
 	ModsIcon,
-	ModulesIcon,
 	ProfilesIcon,
 	SettingsIcon,
 	ShirtIcon,
@@ -20,7 +19,6 @@ export type Screen =
 	| "profile"
 	| "import"
 	| "mods"
-	| "modules"
 	| "cosmetics"
 	| "shop"
 	| "accounts"
@@ -44,7 +42,6 @@ export type NavItem = {
 export const PRIMARY_NAV: NavItem[] = [
 	{ screen: "home", icon: HomeIcon, label: "Accueil" },
 	{ screen: "versions", icon: ProfilesIcon, label: "Profils" },
-	{ screen: "modules", icon: ModulesIcon, label: "Modules" },
 	{ screen: "mods", icon: ModsIcon, label: "Mods" },
 	{ screen: "cosmetics", icon: ShirtIcon, label: "Cosmétiques", upcoming: true },
 	{ screen: "shop", icon: ShopIcon, label: "Boutique", upcoming: true },

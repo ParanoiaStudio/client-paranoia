@@ -59,7 +59,7 @@ export function Sidebar({
 		<nav
 			ref={navRef}
 			aria-label="Navigation principale"
-			className="relative z-10 flex shrink-0 flex-col justify-between gap-4 bg-ground px-3 py-5"
+			className="relative z-10 flex shrink-0 flex-col justify-between gap-4 border-r border-divider bg-ground px-3 py-5"
 		>
 			{/* Accrochée au coin, et dimensionnée pour tenir dans les 252 pixels de
 			    la colonne: pas d'`overflow-hidden` sur la barre, qui rognerait le
@@ -67,10 +67,10 @@ export function Sidebar({
 			{!collapsed && <ToileDAraignee className="left-0 top-0 size-[140px] text-neutral-300" />}
 			<div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
 				<div className="mb-4 flex shrink-0 items-center gap-2 overflow-hidden">
-					<span className="grid h-8 w-12 shrink-0 place-items-center rounded-full bg-white">
-						<img alt="" src="/assets/paranoia-emblem.png" className="h-5 w-auto brightness-0" />
+					<span className="grid h-8 w-12 shrink-0 place-items-center rounded-full bg-accent">
+						<img alt="" src="/assets/paranoia-emblem.png" className="h-5 w-auto brightness-0 invert" />
 					</span>
-					{!collapsed && <span className="font-display text-base font-bold tracking-tight">PARANOIA</span>}
+					{!collapsed && <span className="font-display text-sm font-bold tracking-tight">PARANOIA</span>}
 				</div>
 				<button
 					type="button"
@@ -78,7 +78,7 @@ export function Sidebar({
 					aria-expanded={!collapsed}
 					aria-label={collapsed ? "Déplier le menu" : "Replier le menu"}
 					title={collapsed ? "Déplier le menu" : "Replier le menu"}
-					className="mb-2 grid h-8 w-12 shrink-0 place-items-center self-end rounded-full text-neutral-500 transition-colors hover:bg-well hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+					className="mb-2 grid h-8 w-12 shrink-0 place-items-center self-end rounded-md text-neutral-400 transition-colors hover:bg-well hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
 				>
 					<ChevronLeftIcon className={`size-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`} />
 				</button>
@@ -109,7 +109,7 @@ export function Sidebar({
 
 				<div ref={menuRef} className="relative">
 					{menuOpen && (
-						<div className="absolute bottom-full left-0 w-56 mb-2 flex flex-col gap-1 rounded-[14px] bg-surface p-1.5 shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
+						<div className="elev-md absolute bottom-full left-0 w-56 mb-2 flex flex-col gap-1 rounded-md border border-divider bg-surface p-1.5 shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-2 duration-150">
 							<div className="flex items-center justify-between px-2 py-1 text-xs text-neutral-400 font-semibold">
 								<span>Comptes</span>
 								{accounts.length > 1 && (
@@ -133,7 +133,7 @@ export function Sidebar({
 											}}
 											className={`flex items-center gap-2 rounded-md p-1.5 text-left transition-colors ${
 												isCurrent
-													? "bg-well-hover text-ink border border-transparent"
+													? "bg-accent/15 text-accent-200 border border-accent/30"
 													: "hover:bg-neutral-800 text-neutral-200 border border-transparent"
 											}`}
 										>
@@ -185,9 +185,9 @@ export function Sidebar({
 					<button
 						type="button"
 						onClick={() => setMenuOpen((prev) => !prev)}
-						className="flex w-full items-center gap-2 rounded-[14px] bg-surface p-[7px] text-left transition-colors hover:bg-well-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+						className="elev-sm flex w-full items-center gap-2 rounded-md bg-well p-[7px] text-left transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					>
-						<span className="size-[34px] shrink-0 overflow-hidden rounded-[8px] bg-well">
+						<span className="size-[34px] shrink-0 overflow-hidden rounded-sm bg-gradient-to-br from-accent-700 to-accent-500">
 							{account?.minecraftUsername && (
 								<img
 									alt=""
@@ -233,21 +233,24 @@ function NavButton({
 			onClick={onClick}
 			title={collapsed ? item.label : undefined}
 			aria-current={active ? "page" : undefined}
-			className={`relative flex shrink-0 items-center gap-3 overflow-hidden rounded-full px-3.5 py-2.5 text-left text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-				active ? "bg-white text-black" : "text-neutral-300 hover:bg-well hover:text-ink"
+			className={`relative flex shrink-0 items-center gap-3 overflow-hidden rounded-md px-3.5 py-2.5 text-left text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+				active ? "text-ink" : "text-neutral-200 hover:bg-well"
 			}`}
 		>
+			{active && (
+				<span aria-hidden className="nav-active pointer-events-none absolute inset-0 rounded-md" />
+			)}
 			<Icon
-				className="relative size-5 shrink-0"
+				className={`relative size-5 shrink-0 ${active ? "text-accent-300" : ""}`}
 			/>
 			<span className={collapsed ? "sr-only" : "relative flex-1 truncate"}>{item.label}</span>
 			{item.upcoming && !collapsed && (
-				<span className="relative shrink-0 rounded-full bg-accent/20 px-2 py-px text-[10px] font-medium text-accent-300" title="À venir">
+				<span className="relative shrink-0 rounded-sm border border-neutral-700 bg-neutral-800/30 px-1.5 py-px text-[10px] font-medium text-neutral-400" title="À venir">
 					bientôt
 				</span>
 			)}
 			{count !== undefined && !collapsed && (
-				<span className={`relative shrink-0 text-[12.5px] tabular-nums ${active ? "text-neutral-600" : "text-neutral-500"}`}>
+				<span className="relative shrink-0 text-[12.5px] text-neutral-300">
 					{count}
 				</span>
 			)}

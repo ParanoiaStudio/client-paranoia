@@ -21,7 +21,6 @@ import { HomeScreen } from "./components/screens/HomeScreen";
 import { LogsScreen } from "./components/screens/LogsScreen";
 import { ImportScreen } from "./components/screens/ImportScreen";
 import { ModsScreen } from "./components/screens/ModsScreen";
-import { ModulesScreen } from "./components/screens/ModulesScreen";
 import { ProfileScreen } from "./components/screens/ProfileScreen";
 import { ProfilesScreen } from "./components/screens/ProfilesScreen";
 import { SettingsScreen } from "./components/screens/SettingsScreen";
@@ -229,7 +228,6 @@ export function App() {
 							onStop={() => void cancel()}
 							onGoVersions={() => setScreen("versions")}
 							onGoCosmetics={() => setScreen("cosmetics")}
-							onNavigate={setScreen}
 							onReportBug={(initialData) => {
 								setBugReportData(initialData);
 								setOverlay("report_bug");
@@ -296,16 +294,6 @@ export function App() {
 								setSelectedProfileId(profile.id);
 								setScreen("profile");
 							}}
-						/>
-					)}
-
-					{!eventOn && screen === "modules" && (
-						<ModulesScreen
-							profiles={profiles}
-							selectedProfileId={mainProfile?.id ?? null}
-							setSelectedProfileId={setSelectedProfileId}
-							running={running}
-							onPlay={play}
 						/>
 					)}
 
