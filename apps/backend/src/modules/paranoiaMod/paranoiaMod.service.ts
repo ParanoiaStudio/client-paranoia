@@ -35,9 +35,9 @@ async function getJson(url: string): Promise<unknown> {
  * Manifeste du jar ParanoiaMod d'une version de Minecraft (un jar par version : « 1.9.23+26.3 »).
  * null : version non couverte ; "offline" : serveur injoignable et rien en cache.
  */
-export async function modManifest(mc: string): Promise<UpdateManifest | null | "offline"> {
+export async function modManifest(mc: string, fresh = false): Promise<UpdateManifest | null | "offline"> {
 	const hit = manifests.get(mc);
-	if (hit && Date.now() - hit.at < TTL) return hit.manifest;
+	if (!fresh && hit && Date.now() - hit.at < TTL) return hit.manifest;
 	let manifest: UpdateManifest | null = null;
 	try {
 		const raw = (await getJson(`${API}/v1/update?mc=${encodeURIComponent(mc)}`)) as Partial<UpdateManifest> | null;
@@ -83,8 +83,8 @@ export function localParanoiaMod(minecraftVersion: string): ClientModArtifact | 
 }
 
 /** Le jar ParanoiaMod pour cette version de Minecraft, ou null si elle n'est pas couverte. */
-export async function paranoiaModArtifact(minecraftVersion: string): Promise<ClientModArtifact | null> {
-	const m = await modManifest(minecraftVersion);
+export async function paranoiaModArtifact(minecraftVersion: string, fresh = false): Promise<ClientModArtifact | null> {
+	const m = await modManifest(minecraftVersion, fresh);
 	if (m === "offline") return localParanoiaMod(minecraftVersion);
 	if (!m) return null;
 	const version = m.version.includes("+") ? m.version : `${m.version}+${minecraftVersion}`;

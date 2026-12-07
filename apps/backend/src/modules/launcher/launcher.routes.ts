@@ -129,7 +129,8 @@ launcherRouter.post("/plan", async (req, res, next) => {
 		markProfilePlayed(body.profileId);
 		const manifest = getManifest(profile.minecraftVersion, profile.profileTypeId, profile.graphicsModeId);
 		// ParanoiaMod remplace l'ancien mod client là où il couvre la version ; ailleurs, l'ancien reste.
-		const paranoiaMod = await paranoiaModArtifact(profile.minecraftVersion);
+		// toujours redemandé au lancement : une version publiée il y a une minute doit être prise
+		const paranoiaMod = await paranoiaModArtifact(profile.minecraftVersion, true);
 		if (paranoiaMod) pruneOldJars(paranoiaMod.fileName, profile.minecraftVersion);
 		const clientMod = paranoiaMod ?? manifest.clientMod ?? null;
 		const settings = readSettings();
