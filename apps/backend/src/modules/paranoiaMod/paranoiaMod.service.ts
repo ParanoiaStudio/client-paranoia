@@ -133,9 +133,15 @@ export function disableInstanceCopies(gameDir: string, log: (line: string) => vo
 	const dir = path.join(gameDir, "mods");
 	try {
 		for (const name of fs.readdirSync(dir)) {
-			if (!/^paranoiamod-.*\.jar$/i.test(name)) continue;
+			// Krypton et l'e4mc embarqué dans ParanoiaMod détournent le même chiffrement de connexion : monde et serveurs déconnectent.
+			const reason = /^paranoiamod-.*\.jar$/i.test(name)
+				? "ParanoiaMod est fourni par le launcher"
+				: /^krypton[-_].*\.jar$/i.test(name)
+					? "incompatible avec e4mc, embarque dans ParanoiaMod"
+					: null;
+			if (!reason) continue;
 			fs.renameSync(path.join(dir, name), path.join(dir, `${name}.disabled`));
-			log(`[Launcher] ${name} desactive dans l'instance : ParanoiaMod est fourni par le launcher`);
+			log(`[Launcher] ${name} desactive dans l'instance : ${reason}`);
 		}
 	} catch {
 		// pas de dossier mods : rien à faire

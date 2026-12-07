@@ -46,12 +46,6 @@ const PERFORMANCE_MODS: readonly PerformanceMod[] = [
     role: "dessin du HUD et des interfaces",
     fileName: /^immediatelyfast[-_]/i,
   },
-  {
-    projectId: "krypton",
-    label: "Krypton",
-    role: "pile reseau",
-    fileName: /^krypton[-_]/i,
-  },
 ];
 
 const MARKER_FILE = ".paranoia-performance-mods.json";
