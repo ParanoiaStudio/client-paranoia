@@ -88,8 +88,12 @@ export async function paranoiaModArtifact(minecraftVersion: string, fresh = fals
 	if (m === "offline") return localParanoiaMod(minecraftVersion);
 	if (!m) return null;
 	const version = m.version.includes("+") ? m.version : `${m.version}+${minecraftVersion}`;
+	const fileName = `ParanoiaMod-${version.replace(/[^0-9A-Za-z.+-]/g, "")}.jar`;
+	// Un jar plus récent posé à la main dans runtime/ (build de test) passe avant la version publiée.
+	const local = localParanoiaMod(minecraftVersion);
+	if (local && newer(local.fileName, fileName) > 0) return local;
 	return {
-		fileName: `ParanoiaMod-${version.replace(/[^0-9A-Za-z.+-]/g, "")}.jar`,
+		fileName,
 		downloadUrl: `${API}/v1/update/jar?mc=${encodeURIComponent(minecraftVersion)}`,
 		sha256: m.sha256,
 		size: m.size,
