@@ -237,6 +237,38 @@ fn spawn_backend(app: &tauri::AppHandle) -> Result<CommandChild, String> {
     Ok(child)
 }
 
+/// Copie les jars ParanoiaMod embarqués dans runtime/, pour les versions de Minecraft qui n'y ont
+/// encore aucun jar : premier lancement possible hors ligne. Un jar plus récent déjà téléchargé est gardé.
+fn seed_bundled_mods(app: &tauri::AppHandle) {
+    let (Ok(res), Some(data)) = (app.path().resource_dir(), paranoia_data_dir()) else { return };
+    let Ok(entries) = fs::read_dir(res.join("paranoia-mod")) else { return };
+    let dst = data.join("runtime");
+    let _ = fs::create_dir_all(&dst);
+    let present: Vec<String> = fs::read_dir(&dst)
+        .map(|r| r.flatten().map(|e| e.file_name().to_string_lossy().to_lowercase()).collect())
+        .unwrap_or_default();
+    for e in entries.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let lower = name.to_lowercase();
+        let Some(mc) = lower
+            .strip_prefix("paranoiamod-")
+            .and_then(|r| r.strip_suffix(".jar"))
+            .and_then(|r| r.split_once('+'))
+            .map(|(_, mc)| mc.to_string())
+        else {
+            continue;
+        };
+        let suffix = format!("+{mc}.jar");
+        if present.iter().any(|n| n.starts_with("paranoiamod-") && n.ends_with(&suffix)) {
+            continue;
+        }
+        let part = dst.join(format!("{name}.part"));
+        if fs::copy(e.path(), &part).is_ok() {
+            let _ = fs::rename(&part, dst.join(&name));
+        }
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -246,6 +278,8 @@ fn main() {
         .manage(BackendProcess(Mutex::new(None)))
         .manage(std::sync::Arc::new(launch::LaunchState::default()))
         .setup(|app| {
+            let seed = app.handle().clone();
+            std::thread::spawn(move || seed_bundled_mods(&seed));
             let handle = app.handle();
             match spawn_backend(handle) {
                 Ok(child) => {

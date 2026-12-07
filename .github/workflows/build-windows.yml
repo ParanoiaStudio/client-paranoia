@@ -267,6 +267,9 @@ jobs:
             Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
           }
 
+      - name: Fetch ParanoiaMod jars to bundle
+        run: node scripts/fetch-paranoia-mod.mjs
+
       - name: Build Windows bundle
         working-directory: apps/launcher
         env:

@@ -185,6 +185,9 @@ jobs:
 
           kill -9 $PID 2>/dev/null || true
 
+      - name: Fetch ParanoiaMod jars to bundle
+        run: node scripts/fetch-paranoia-mod.mjs
+
       - name: Build macOS bundle
         working-directory: apps/launcher
         env:
