@@ -7,7 +7,7 @@ import {
 	applyPreset,
 	deletePreset,
 	listPresets,
-	modManifest,
+	paranoiaModVersions,
 	readInstanceModules,
 	savePresetFrom,
 	setModulesEnabled,
@@ -17,8 +17,8 @@ export const paranoiaModRouter = Router();
 
 paranoiaModRouter.get("/", async (_req, res, next) => {
 	try {
-		const m = await modManifest();
-		res.json(m ? { version: m.version, minecraftVersions: m.minecraft } : { version: null, minecraftVersions: [] });
+		const minecraftVersions = await paranoiaModVersions();
+		res.json({ version: null, minecraftVersions });
 	} catch (e) {
 		next(e);
 	}

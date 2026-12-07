@@ -24,7 +24,7 @@ import { prepareInstanceOptions } from "./launcher.instance.js";
 import { exportProfile } from "../profiles/profiles.store.js";
 import { readSettings } from "../settings/settings.store.js";
 import { getManifest } from "../catalog/catalog.routes.js";
-import { paranoiaModArtifact, pruneOldJars } from "../paranoiaMod/paranoiaMod.service.js";
+import { disableInstanceCopies, paranoiaModArtifact, pruneOldJars } from "../paranoiaMod/paranoiaMod.service.js";
 import { minecraftVersionType } from "../catalog/minecraftVersions.js";
 import { setIdlePresence, setPlayingPresence } from "../discord/discord.service.js";
 
@@ -130,10 +130,11 @@ launcherRouter.post("/plan", async (req, res, next) => {
 		const manifest = getManifest(profile.minecraftVersion, profile.profileTypeId, profile.graphicsModeId);
 		// ParanoiaMod remplace l'ancien mod client là où il couvre la version ; ailleurs, l'ancien reste.
 		const paranoiaMod = await paranoiaModArtifact(profile.minecraftVersion);
-		if (paranoiaMod) pruneOldJars(paranoiaMod.fileName);
+		if (paranoiaMod) pruneOldJars(paranoiaMod.fileName, profile.minecraftVersion);
 		const clientMod = paranoiaMod ?? manifest.clientMod ?? null;
 		const settings = readSettings();
 		const gameDir = instanceDir(body.profileId);
+		if (paranoiaMod) disableInstanceCopies(gameDir, addLog);
 		await prepareInstanceOptions(gameDir, profile, settings, addLog);
 
 		return res.json({

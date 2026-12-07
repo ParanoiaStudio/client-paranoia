@@ -15,62 +15,99 @@ import type { ClientModArtifact } from "@paranoia/contracts";
 import { instanceDir, paranoiaDataDir } from "../launcher/paths.js";
 
 const API = (process.env.PARANOIA_MOD_API ?? "https://paranoia-nametags.paranoiaclient-fr.workers.dev").replace(/\/+$/, "");
-/** Manifestes publiés avant le champ « minecraft » : le jar était compilé pour 1.21.11. */
-const DEFAULT_MINECRAFT = ["1.21.11"];
+/** Avant les jars par version, le serveur n'avait qu'un jar, compilé pour 1.21.11. */
+const LEGACY_MINECRAFT = "1.21.11";
+const TTL = 5 * 60_000;
 
-type UpdateManifest = { version: string; sha256: string; size: number; minecraft: string[] };
+type UpdateManifest = { version: string; sha256: string; size: number };
 
-let cache: { at: number; manifest: UpdateManifest | null } | null = null;
+const manifests = new Map<string, { at: number; manifest: UpdateManifest | null }>();
+let versionsCache: { at: number; list: string[] } | null = null;
 
-export async function modManifest(): Promise<UpdateManifest | null> {
-	if (cache && Date.now() - cache.at < 5 * 60_000) return cache.manifest;
+async function getJson(url: string): Promise<unknown> {
+	const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+	if (res.status === 404) return null;
+	if (!res.ok) throw new Error(`HTTP ${res.status}`);
+	return res.json();
+}
+
+/** Manifeste du jar ParanoiaMod d'une version de Minecraft (un jar par version : « 1.9.23+26.3 »). */
+export async function modManifest(mc: string): Promise<UpdateManifest | null> {
+	const hit = manifests.get(mc);
+	if (hit && Date.now() - hit.at < TTL) return hit.manifest;
 	let manifest: UpdateManifest | null = null;
 	try {
-		const res = await fetch(`${API}/v1/update`, { signal: AbortSignal.timeout(8000) });
-		if (res.ok) {
-			const raw = (await res.json()) as Partial<UpdateManifest>;
-			if (typeof raw.version === "string" && /^[0-9a-f]{64}$/i.test(raw.sha256 ?? "") && typeof raw.size === "number") {
-				manifest = {
-					version: raw.version,
-					sha256: raw.sha256!.toLowerCase(),
-					size: raw.size,
-					minecraft: Array.isArray(raw.minecraft) && raw.minecraft.length ? raw.minecraft : DEFAULT_MINECRAFT,
-				};
-			}
+		const raw = (await getJson(`${API}/v1/update?mc=${encodeURIComponent(mc)}`)) as Partial<UpdateManifest> | null;
+		const v = raw?.version;
+		// jamais le jar d'une autre version : il planterait au démarrage. Sans « + », c'est l'ancien serveur (1.21.11).
+		const forMc = typeof v === "string" && (v.endsWith(`+${mc}`) || (!v.includes("+") && mc === LEGACY_MINECRAFT));
+		if (forMc && /^[0-9a-f]{64}$/i.test(raw!.sha256 ?? "") && typeof raw!.size === "number") {
+			manifest = { version: v!, sha256: raw!.sha256!.toLowerCase(), size: raw!.size };
 		}
 	} catch {
 		// hors ligne : on garde le dernier manifeste connu, sinon pas de ParanoiaMod
-		if (cache) return cache.manifest;
+		if (hit) return hit.manifest;
 	}
-	cache = { at: Date.now(), manifest };
+	manifests.set(mc, { at: Date.now(), manifest });
 	return manifest;
 }
 
 /** Le jar ParanoiaMod pour cette version de Minecraft, ou null si elle n'est pas couverte. */
 export async function paranoiaModArtifact(minecraftVersion: string): Promise<ClientModArtifact | null> {
-	const m = await modManifest();
-	if (!m || !m.minecraft.includes(minecraftVersion)) return null;
+	const m = await modManifest(minecraftVersion);
+	if (!m) return null;
+	const version = m.version.includes("+") ? m.version : `${m.version}+${minecraftVersion}`;
 	return {
-		fileName: `ParanoiaMod-${m.version.replace(/[^0-9A-Za-z.+-]/g, "")}.jar`,
-		downloadUrl: `${API}/v1/update/jar`,
+		fileName: `ParanoiaMod-${version.replace(/[^0-9A-Za-z.+-]/g, "")}.jar`,
+		downloadUrl: `${API}/v1/update/jar?mc=${encodeURIComponent(minecraftVersion)}`,
 		sha256: m.sha256,
 		size: m.size,
 	};
 }
 
+/** Versions de Minecraft qui ont un jar ParanoiaMod publié. */
 export async function paranoiaModVersions(): Promise<string[]> {
-	return (await modManifest())?.minecraft ?? [];
+	if (versionsCache && Date.now() - versionsCache.at < TTL) return versionsCache.list;
+	try {
+		const raw = (await getJson(`${API}/v1/update/versions`)) as { minecraft?: unknown } | null;
+		const list = Array.isArray(raw?.minecraft) ? raw!.minecraft.filter((x): x is string => typeof x === "string") : [];
+		versionsCache = { at: Date.now(), list: list.length ? list : (await modManifest(LEGACY_MINECRAFT)) ? [LEGACY_MINECRAFT] : [] };
+	} catch {
+		if (versionsCache) return versionsCache.list;
+		return [];
+	}
+	return versionsCache.list;
 }
 
-/** Supprime du dossier runtime les jars ParanoiaMod d'autres versions. */
-export function pruneOldJars(keep: string): void {
+/** Supprime du dossier runtime les anciens jars ParanoiaMod de la même version de Minecraft (les autres versions restent). */
+export function pruneOldJars(keep: string, minecraftVersion: string): void {
 	const dir = path.join(paranoiaDataDir(), "runtime");
+	const suffix = `+${minecraftVersion}.jar`.toLowerCase();
 	try {
 		for (const name of fs.readdirSync(dir)) {
-			if (name !== keep && /^ParanoiaMod-.*\.jar$/i.test(name)) fs.rmSync(path.join(dir, name), { force: true });
+			const n = name.toLowerCase();
+			if (name === keep || !/^paranoiamod-.*\.jar$/.test(n)) continue;
+			if (n.endsWith(suffix) || !n.includes("+")) fs.rmSync(path.join(dir, name), { force: true });
 		}
 	} catch {
 		// dossier absent : rien à nettoyer
+	}
+}
+
+/**
+ * Le launcher charge ParanoiaMod lui-même : une copie posée à la main dans mods/ ferait
+ * planter Fabric (mod en double). Elle est renommée en .disabled, pas supprimée.
+ */
+export function disableInstanceCopies(gameDir: string, log: (line: string) => void): void {
+	const dir = path.join(gameDir, "mods");
+	try {
+		for (const name of fs.readdirSync(dir)) {
+			if (!/^paranoiamod-.*\.jar$/i.test(name)) continue;
+			fs.renameSync(path.join(dir, name), path.join(dir, `${name}.disabled`));
+			log(`[Launcher] ${name} desactive dans l'instance : ParanoiaMod est fourni par le launcher`);
+		}
+	} catch {
+		// pas de dossier mods : rien à faire
 	}
 }
 
