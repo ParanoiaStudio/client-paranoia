@@ -66,7 +66,11 @@ export function importKeybinds(gameDir: string, sourceOptionsPath: string): Keyb
 	}
 
 	const targetPath = path.join(gameDir, "options.txt");
-	const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, "utf-8") : "";
+	// Sans ligne `version:`, Minecraft relit le fichier avec l'ancien convertisseur de touches et plante.
+	const sourceVersion = fs.readFileSync(sourceOptionsPath, "utf-8").match(/^version:.*$/m)?.[0];
+	const existing = fs.existsSync(targetPath)
+		? fs.readFileSync(targetPath, "utf-8")
+		: sourceVersion ? sourceVersion + "\n" : "";
 
 	const sourceStyle = styleOf(source);
 	const targetStyle = existing
