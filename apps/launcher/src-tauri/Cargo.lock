@@ -2910,7 +2910,7 @@ dependencies = [
 
 [[package]]
 name = "paranoia-launcher"
-version = "0.7.45"
+version = "0.7.46"
 dependencies = [
  "base64 0.22.1",
  "chrono",

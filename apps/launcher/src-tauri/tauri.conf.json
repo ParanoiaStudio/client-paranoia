@@ -1,11 +1,18 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Paranoia Client",
-  "version": "0.7.45",
+  "version": "0.7.46",
   "identifier": "gg.paranoia.launcher",
   "build": {
-    "beforeDevCommand": { "script": "trunk serve", "cwd": "../ui", "wait": false },
-    "beforeBuildCommand": { "script": "trunk build --release", "cwd": "../ui" },
+    "beforeDevCommand": {
+      "script": "trunk serve",
+      "cwd": "../ui",
+      "wait": false
+    },
+    "beforeBuildCommand": {
+      "script": "trunk build --release",
+      "cwd": "../ui"
+    },
     "devUrl": "http://127.0.0.1:1421",
     "frontendDist": "../ui/dist"
   },

@@ -1,7 +1,7 @@
 {
   "name": "paranoia-client",
   "private": true,
-  "version": "0.7.45",
+  "version": "0.7.46",
   "description": "Launcher for Paranoia SMP",
   "packageManager": "pnpm@9.9.0",
   "workspaces": [
