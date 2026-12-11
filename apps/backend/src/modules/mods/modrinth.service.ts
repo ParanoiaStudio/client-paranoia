@@ -75,7 +75,7 @@ export class ModrinthUnavailableError extends Error {
   }
 }
 
-export async function modrinthGet<T>(
+async function modrinthGet<T>(
   pathname: string,
   params: Record<string, string>,
 ): Promise<T> {
@@ -106,49 +106,6 @@ export async function modrinthGet<T>(
   }
 
   return (await response.json()) as T;
-}
-
-export async function modrinthPost<T>(pathname: string, body: unknown): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${MODRINTH_API}${pathname}`, {
-      method: "POST",
-      headers: { "User-Agent": USER_AGENT, Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15_000),
-    });
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
-    throw new ModrinthUnavailableError(`Modrinth est injoignable. Verifie ta connexion internet. (${reason})`);
-  }
-  if (!response.ok) {
-    throw new ModrinthUnavailableError(`Modrinth a repondu ${response.status}.`);
-  }
-  return (await response.json()) as T;
-}
-
-/** Version Modrinth brute → ModVersion (fichier principal) ; null sans fichier vérifiable. */
-export function toModVersion(raw: any): ModVersion | null {
-  const files = raw?.files ?? [];
-  const file = files.find((f: any) => f.primary) ?? files[0];
-  if (!raw?.id || !file?.hashes?.sha512) return null;
-  return {
-    versionId: raw.id,
-    name: raw.name,
-    versionNumber: raw.version_number,
-    gameVersions: raw.game_versions ?? [],
-    loaders: raw.loaders ?? [],
-    fileName: file.filename,
-    downloadUrl: file.url,
-    size: file.size ?? 0,
-    sha512: file.hashes.sha512,
-    datePublished: raw.date_published,
-    dependencies: (raw.dependencies ?? []).map((dep: any) => ({
-      projectId: dep.project_id ?? null,
-      versionId: dep.version_id ?? null,
-      required: dep.dependency_type === "required",
-    })),
-  };
 }
 
 export type ModContentType = "mod" | "shader" | "resourcepack" | "datapack";
@@ -262,7 +219,7 @@ function contentDir(profileId: string, type: ModContentType = "mod"): string {
   }
 }
 
-export async function downloadVersion(
+async function downloadVersion(
   profileId: string,
   version: ModVersion,
   type: ModContentType = "mod",
