@@ -621,8 +621,11 @@ mod tests {
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(w.finish().unwrap().into_inner())).unwrap();
         let dest = std::env::temp_dir().join(format!("paranoia-zip-{}", uuid::Uuid::new_v4()));
         let mut warnings = Vec::new();
-        assert_eq!(extract_prefix(&mut zip, "overrides/", &dest, &mut warnings), 1);
-        assert_eq!(warnings.len(), 2);
+        // « C:evil.txt » ne désigne un lecteur que sous Windows : ailleurs c'est un nom de fichier sans danger.
+        let skipped = if cfg!(windows) { 2 } else { 1 };
+        assert_eq!(extract_prefix(&mut zip, "overrides/", &dest, &mut warnings), 3 - skipped);
+        assert_eq!(warnings.len(), skipped, "{warnings:?}");
+        assert!(!dest.parent().unwrap().join("evil.txt").exists());
         assert!(dest.join("config/a.txt").exists());
         let _ = fs::remove_dir_all(&dest);
     }
