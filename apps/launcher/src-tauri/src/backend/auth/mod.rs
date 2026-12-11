@@ -147,4 +147,53 @@ mod tests {
         let url = authorize_url(Some(ALLOWED_REDIRECT)).unwrap();
         assert!(url["authorizeUrl"].as_str().unwrap().contains("client_id=00000000402b5328"));
     }
+
+    fn isolated() -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("paranoia-test-{}", uuid::Uuid::new_v4()));
+        crate::backend::paths::TEST_DATA_DIR.with(|d| *d.borrow_mut() = Some(dir.clone()));
+        dir
+    }
+
+    /// Compte tel qu'il est sur disque après migration : jetons au trousseau, absents du fichier.
+    fn saved(id: &str, name: &str) -> Value {
+        json!({ "id": id, "minecraftUuid": format!("uuid-{id}"), "minecraftUsername": name, "skinUrl": "", "expiresAt": "2099-01-01T00:00:00Z" })
+    }
+
+    fn test_id() -> String {
+        format!("test-{}", uuid::Uuid::new_v4())
+    }
+
+    #[test]
+    fn saved_accounts_are_restored_at_startup() {
+        let dir = isolated();
+        let (file, active) = (dir.join("accounts.json"), dir.join("active-account.json"));
+        let (one, two) = (test_id(), test_id());
+        crate::backend::store::write(&file, &json!([saved(&one, "Joueur"), saved(&two, "Amie")])).unwrap();
+        crate::backend::store::write(&active, &json!({ "id": two })).unwrap();
+        let on_disk = std::fs::read(&file).unwrap();
+
+        let list = summary();
+        assert_eq!(list.as_array().unwrap().len(), 2, "{list}");
+        assert_eq!((list[0]["active"].clone(), list[1]["active"].clone()), (json!(false), json!(true)));
+        assert_eq!(std::fs::read(&file).unwrap(), on_disk, "relire les comptes ne doit pas réécrire le fichier");
+
+        std::fs::write(&file, b"[{ tronque").unwrap();
+        assert!(accounts::list().is_empty());
+        assert_eq!(std::fs::read(&file).unwrap(), b"[{ tronque", "un fichier illisible ne doit pas être écrasé");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn missing_vault_tokens_ask_to_sign_in_again() {
+        let dir = isolated();
+        let id = test_id();
+        crate::backend::store::write(&dir.join("accounts.json"), &json!([saved(&id, "Joueur")])).unwrap();
+        crate::backend::store::write(&dir.join("active-account.json"), &json!({ "id": id })).unwrap();
+
+        let err = usable_session(&id).await.unwrap_err();
+        assert!(err.definitive, "{}", err.message);
+        assert!(accounts::list().is_empty());
+        assert_eq!(accounts::active_id(), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

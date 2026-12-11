@@ -11,7 +11,17 @@ fn home() -> PathBuf {
         .unwrap_or_default()
 }
 
+#[cfg(test)]
+thread_local! {
+    // Les tests qui écrivent pointent ici : jamais vers les vraies données du joueur.
+    pub static TEST_DATA_DIR: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
+
 pub fn data_dir() -> PathBuf {
+    #[cfg(test)]
+    if let Some(dir) = TEST_DATA_DIR.with(|d| d.borrow().clone()) {
+        return dir;
+    }
     if cfg!(target_os = "windows") {
         env::var_os("APPDATA")
             .map(PathBuf::from)

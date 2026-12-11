@@ -13,7 +13,7 @@ Monorepo pnpm : `apps/api`, `apps/backend`, `apps/launcher` (+ `src-tauri`), `ap
 | Types launcher / backend / API | `pnpm exec tsc --noEmit` dans chaque app |
 | Rust | `cargo check` dans `apps/launcher/src-tauri` |
 | Tests API (34) | `cd apps/api && pnpm test` |
-| Tests backend | `pnpm test:preset`, `test:skins`, `test:jvm`, `test:sodium`, `test:versions`, `test:auth`, `test:restore`, `test:java`, `test:ban` dans `apps/backend` |
+| Tests backend | `pnpm test:preset`, `test:skins`, `test:jvm`, `test:sodium`, `test:versions`, `test:auth`, `test:java`, `test:ban` dans `apps/backend` |
 
 `node --test` seul ne lance pas les tests API : il faut `pnpm test` (qui ajoute `--import tsx`).
 

@@ -15,7 +15,6 @@
     "test:sodium": "tsx scripts/test-sodium-preset.ts",
     "test:versions": "tsx scripts/test-minecraft-versions.ts",
     "test:auth": "tsx scripts/test-auth-session.ts",
-    "test:restore": "tsx scripts/test-auth-restore.ts",
     "test:java": "tsx scripts/test-java-detect.ts",
     "test:ban": "tsx scripts/test-ban-check.ts",
     "test:tamper": "tsx scripts/test-client-mod-tamper.ts",
