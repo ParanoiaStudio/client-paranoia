@@ -1,9 +1,8 @@
 /**
- * Hook de lancement du jeu : état d'installation, suivi du statut, annulation,
- * vérification des conflits de mods (avant le lancement, et après un échec de
- * Fabric) et auto-destruction si le compte est banni définitivement.
+ * Hook de lancement du jeu : état d'installation, suivi du statut, annulation
+ * et auto-destruction si le compte est banni définitivement.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { LauncherProfile, MicrosoftAccount } from "@paranoia/contracts";
 
 import { invoke } from "@tauri-apps/api/core";
@@ -14,7 +13,6 @@ import {
 	launchMinecraftGame,
 	type LaunchStatusResponse,
 } from "../../shared/api/launcherClient";
-import { getModConflicts, type ModConflictReport } from "../../shared/api/modsClient";
 
 const SELF_DESTRUCT_DELAY_MS = 10_000;
 
@@ -29,28 +27,6 @@ export type InstallState = "idle" | "running" | "done";
 
 const IDLE: LaunchStatusResponse = { state: "idle", progress: 0, text: "" };
 
-const ignoredKey = (profileId: string) => `paranoia.ignoredModIssues.${profileId}`;
-
-/** Problèmes non bloquants que le joueur a choisi d'ignorer pour cette instance. */
-export function ignoreModIssues(profileId: string, report: ModConflictReport) {
-	localStorage.setItem(ignoredKey(profileId), JSON.stringify(report.issues.map((i) => i.id)));
-}
-
-function needsAttention(profileId: string, report: ModConflictReport): boolean {
-	let ignored: string[] = [];
-	try {
-		ignored = JSON.parse(localStorage.getItem(ignoredKey(profileId)) ?? "[]");
-	} catch {}
-	return report.issues.some((i) => i.blocking || !ignored.includes(i.id));
-}
-
-/** Page des conflits : instance concernée, rapport, et si le jeu a déjà échoué. */
-export type ModConflictState = {
-	profile: LauncherProfile;
-	report: ModConflictReport | null;
-	afterCrash: boolean;
-};
-
 type UseLaunchOptions = {
 	profile: LauncherProfile | null;
 	account: MicrosoftAccount | null;
@@ -60,18 +36,8 @@ type UseLaunchOptions = {
 export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 	const [installState, setInstallState] = useState<InstallState>("idle");
 	const [status, setStatus] = useState<LaunchStatusResponse>(IDLE);
-	const [conflict, setConflict] = useState<ModConflictState | null>(null);
-	const profileRef = useRef(profile);
-	profileRef.current = profile;
 
 	const profileId = profile?.id;
-
-	const openConflictAfterCrash = useCallback(async () => {
-		const target = profileRef.current;
-		if (!target) return;
-		const report = await getModConflicts(target.id).catch(() => null);
-		setConflict({ profile: target, report, afterCrash: true });
-	}, []);
 
 	useEffect(() => {
 		if (!profileId) return;
@@ -84,10 +50,6 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 				setStatus(next);
 
 				setInstallState((prev) => {
-					if (next.state === "mod_conflict" && prev === "running") {
-						void openConflictAfterCrash();
-						return "idle";
-					}
 					if (next.state === "error" && prev === "running") {
 						setError(next.text);
 						void selfDestructIfPermaBanned(setError);
@@ -114,20 +76,11 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 		intervalId = setInterval(checkStatus, 1000);
 
 		return () => clearInterval(intervalId);
-	}, [profileId, setError, openConflictAfterCrash]);
+	}, [profileId, setError]);
 
-	async function launch(target: LauncherProfile, skipConflictCheck = false) {
+	async function launch(target: LauncherProfile) {
 		if (!account) return;
-		if (!skipConflictCheck) {
-			// Un backend qui ne répond pas ne doit pas empêcher de jouer : Fabric tranchera.
-			const report = await getModConflicts(target.id).catch(() => null);
-			if (report && needsAttention(target.id, report)) {
-				setConflict({ profile: target, report, afterCrash: false });
-				return;
-			}
-		}
 		try {
-			setConflict(null);
 			setInstallState("running");
 			setStatus({ state: "idle", progress: 0, text: "Initialisation..." });
 			await launchMinecraftGame(
@@ -154,13 +107,5 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 		}
 	}
 
-	return {
-		installState,
-		setInstallState,
-		status,
-		launch,
-		cancel,
-		conflict,
-		closeConflict: () => setConflict(null),
-	};
+	return { installState, setInstallState, status, launch, cancel };
 }
