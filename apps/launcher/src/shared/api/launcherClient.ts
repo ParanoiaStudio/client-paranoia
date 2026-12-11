@@ -18,28 +18,19 @@ export type LaunchStatusResponse = {
 	text: string;
 };
 
-// Le lancement est fait en Rust (Tauri) ; le backend ne fournit que le plan (session, profil, manifeste, réglages).
+// Rust construit le plan à partir de l'identifiant du compte : le jeton Minecraft ne passe pas par l'interface.
 export async function launchMinecraftGame(
 	profileId: string,
 	minecraftVersion: string,
 	ramMb: number,
 	account: MicrosoftAccount,
 ): Promise<void> {
-	const plan = await apiRequest<unknown>("/v1/launcher/plan", {
-		method: "POST",
-		body: JSON.stringify({
-			profileId,
-			minecraftVersion,
-			ramMb,
-			account: {
-				id: account.id,
-				minecraftUuid: account.minecraftUuid,
-				minecraftUsername: account.minecraftUsername,
-				accessToken: account.accessToken,
-			},
-		}),
-	});
-	await invoke("launch_game", { plan });
+	try {
+		await invoke("launch_profile", { profileId, minecraftVersion, ramMb, accountId: account.id });
+	} catch (err) {
+		const message = (err as { message?: string })?.message;
+		throw new Error(message ?? String(err));
+	}
 }
 
 export async function getLaunchStatus(

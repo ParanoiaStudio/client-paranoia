@@ -106,7 +106,7 @@ jobs:
 
       # Le controle qui manquait, et son absence a coute la 0.7.33.
       #
-      # Le catalogue embarque dans le sidecar pointe vers
+      # Le catalogue embarque dans le launcher pointe vers
       # `releases/download/<tag>/<jar>`. Si les jars ne sont pas attaches a la
       # release, chacune de ces URL repond 404 et le mod ne s'installe chez
       # personne -- sans que rien n'echoue nulle part, puisque le launcher est

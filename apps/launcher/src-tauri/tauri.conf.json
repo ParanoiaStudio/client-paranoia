@@ -4,12 +4,13 @@
   "version": "0.7.45",
   "identifier": "gg.paranoia.launcher",
   "build": {
-    "beforeDevCommand": "pnpm dev",
-    "beforeBuildCommand": "pnpm build",
-    "devUrl": "http://localhost:1420",
-    "frontendDist": "../dist"
+    "beforeDevCommand": { "script": "trunk serve", "cwd": "../ui", "wait": false },
+    "beforeBuildCommand": { "script": "trunk build --release", "cwd": "../ui" },
+    "devUrl": "http://127.0.0.1:1421",
+    "frontendDist": "../ui/dist"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "Paranoia Client",
@@ -51,9 +52,6 @@
     "resources": {
       "resources/paranoia-mod/": "paranoia-mod/"
     },
-    "externalBin": [
-      "binaries/paranoia-server"
-    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

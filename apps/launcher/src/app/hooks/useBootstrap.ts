@@ -7,7 +7,6 @@ import type { NewsItem, RemoteConfiguration } from "@paranoia/contracts";
 
 import { fetchRemoteConfiguration } from "../../shared/api/catalogClient";
 import { fetchNews } from "../../shared/api/launcherInfoClient";
-import { waitForApi } from "../../shared/api/http";
 
 type UseBootstrapOptions = {
 	refreshProfiles: () => Promise<unknown>;
@@ -34,7 +33,6 @@ export function useBootstrap({
 			setError(null);
 			setFailed(false);
 			try {
-				await waitForApi();
 				const [remoteConfig, latestNews] = await Promise.all([
 					fetchRemoteConfiguration(),
 					fetchNews().catch(() => [] as NewsItem[]),

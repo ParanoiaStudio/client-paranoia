@@ -11,7 +11,6 @@ import type { MicrosoftAccount } from "@paranoia/contracts";
 import {
   getMicrosoftAuthorizeUrl,
   completeMicrosoftCallback,
-  comptesEnregistres,
   listSavedAccounts,
   refreshAccount,
   forgetAccount,
@@ -63,7 +62,7 @@ export function useAuth(setError: (err: string | null) => void) {
 
     async function restore() {
       try {
-        const saved = await comptesEnregistres();
+        const saved = await listSavedAccounts();
         if (cancelled) {
           return;
         }

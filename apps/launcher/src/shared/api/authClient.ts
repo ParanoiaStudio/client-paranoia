@@ -6,7 +6,7 @@ import {
   MicrosoftAuthCallbackRequest,
   MicrosoftAccount,
 } from "@paranoia/contracts";
-import { apiRequest, ErreurApi, waitForApi } from "./http";
+import { apiRequest, ErreurApi } from "./http";
 
 export async function getMicrosoftAuthorizeUrl(
   redirectUri: string,
@@ -30,18 +30,6 @@ export async function listSavedAccounts(): Promise<MicrosoftAccount[]> {
   return apiRequest<MicrosoftAccount[]>("/v1/auth/accounts");
 }
 
-export async function comptesEnregistres(
-  attenteMaxMs?: number,
-): Promise<MicrosoftAccount[]> {
-  await waitForApi(attenteMaxMs);
-
-  try {
-    return await listSavedAccounts();
-  } catch {
-    await new Promise((resoudre) => setTimeout(resoudre, 500));
-    return listSavedAccounts();
-  }
-}
 
 export type Renouvellement =
   | { etat: "ok"; compte: MicrosoftAccount }

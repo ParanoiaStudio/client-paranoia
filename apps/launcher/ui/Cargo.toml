@@ -1,0 +1,30 @@
+[package]
+name = "paranoia-ui"
+version = "0.7.45"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+description = "Interface du launcher Paranoia (Leptos, WebAssembly)"
+
+[dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlInputElement", "HtmlSelectElement", "HtmlTextAreaElement", "Storage", "Event", "KeyboardEvent", "MouseEvent", "DragEvent", "Navigator", "Clipboard", "Screen", "MediaQueryList", "HtmlCanvasElement", "DomRect", "ScrollIntoViewOptions", "ScrollBehavior", "ScrollLogicalPosition", "Url", "UrlSearchParams", "File", "FileList", "FileReader", "Blob", "CssStyleDeclaration", "IntersectionObserver", "IntersectionObserverEntry", "IntersectionObserverInit", "HtmlImageElement", "Location", "DomParser", "SupportedType", "HtmlCollection", "NamedNodeMap", "Attr", "HtmlAnchorElement"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-wasm-bindgen = "0.6"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+console_error_panic_hook = "0.1"
+futures = { version = "0.3", default-features = false, features = ["std", "async-await"] }
+
+# Dépendances optimisées en dev : Leptos en debug rend l'interface lente.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

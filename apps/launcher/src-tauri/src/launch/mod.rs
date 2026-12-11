@@ -2,19 +2,18 @@
 //! commandes Tauri `launch_game`, `launch_status`, `cancel_launch`, `stop_all_games`,
 //! et enchaînement installation → arguments → processus Minecraft.
 
-mod java;
+pub(crate) mod java;
 mod mods;
-mod net;
+pub(crate) mod net;
 mod version;
 
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::sync::{mpsc, Notify};
+use tokio::sync::Notify;
 
 #[derive(Clone, Serialize)]
 pub struct Status {
@@ -72,25 +71,8 @@ pub struct LaunchState {
     running: Mutex<HashMap<String, Running>>,
 }
 
-fn log_sender() -> &'static mpsc::UnboundedSender<String> {
-    static TX: OnceLock<mpsc::UnboundedSender<String>> = OnceLock::new();
-    TX.get_or_init(|| {
-        let (tx, mut rx) = mpsc::unbounded_channel::<String>();
-        // Les lignes du jeu sont envoyées par paquets au backend (onglet Logs).
-        tauri::async_runtime::spawn(async move {
-            let mut buf = Vec::new();
-            while rx.recv_many(&mut buf, 500).await > 0 {
-                let _ = net::backend_post("/logs/append", &json!({ "lines": buf })).await;
-                buf.clear();
-                tokio::time::sleep(std::time::Duration::from_millis(250)).await;
-            }
-        });
-        tx
-    })
-}
-
 fn log(line: impl Into<String>) {
-    let _ = log_sender().send(line.into());
+    crate::backend::logs::push(&line.into());
 }
 
 #[derive(Clone)]
@@ -147,8 +129,7 @@ pub fn stop_all_games(state: tauri::State<'_, Arc<LaunchState>>) {
     stop_all(&state);
 }
 
-#[tauri::command]
-pub fn launch_game(state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Result<(), String> {
+pub fn start(state: Arc<LaunchState>, plan: Plan) -> Result<(), String> {
     let running = Running { cancel: Arc::new(Notify::new()), canceled: Arc::new(AtomicBool::new(false)) };
     {
         let mut map = state.running.lock().unwrap();
@@ -157,7 +138,6 @@ pub fn launch_game(state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Res
         }
         map.insert(plan.profile_id.clone(), Running { cancel: running.cancel.clone(), canceled: running.canceled.clone() });
     }
-    let state: Arc<LaunchState> = state.inner().clone();
     let ctx = Ctx { state: state.clone(), profile: plan.profile_id.clone(), last: Arc::default() };
     tauri::async_runtime::spawn(async move {
         let profile = plan.profile_id.clone();
@@ -175,15 +155,11 @@ pub fn launch_game(state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Res
 }
 
 async fn presence(playing: Option<(&str, &str)>) {
-    let body = match playing {
-        Some((version, username)) => json!({ "state": "playing", "version": version, "username": username }),
-        None => json!({ "state": "idle" }),
-    };
-    let _ = net::backend_post("/presence", &body).await;
+    crate::backend::presence::update(playing.map(|(v, u)| (v.to_string(), u.to_string())));
 }
 
 async fn ban_reason(token: &str) -> Option<String> {
-    net::backend_post("/ban/check", &json!({ "accessToken": token })).await.ok()?["reason"].as_str().map(String::from)
+    crate::backend::ban::check(token).await
 }
 
 fn check_cancel(r: &Running) -> Result<(), String> {

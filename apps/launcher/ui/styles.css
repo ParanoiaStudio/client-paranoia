@@ -1,0 +1,293 @@
+@import "tailwindcss";
+@source "./src/**/*.rs";
+
+@theme {
+  --color-ground: #ffffff;
+  --color-surface: #f5f4f6;
+  --color-well: #eeedf0;
+  --color-ink: #141216;
+  --color-divider: #dedbe2;
+
+  --color-neutral-100: #18161b;
+  --color-neutral-200: #28252c;
+  --color-neutral-300: #45414b;
+  --color-neutral-400: #5c5763;
+  --color-neutral-500: #696472;
+  --color-neutral-600: #aaa4b1;
+  --color-neutral-700: #d3ced8;
+  --color-neutral-800: #e7e4ea;
+  --color-neutral-900: #f2f0f4;
+
+  --color-accent: #7824dc;
+  --color-accent-100: #ffffff;
+  --color-accent-200: #481184;
+  --color-accent-300: #6020aa;
+  --color-accent-400: #6a20c2;
+  --color-accent-500: #7824dc;
+  --color-accent-600: #6419c0;
+  --color-accent-700: #53139e;
+  --color-accent-800: #431178;
+  --color-accent-900: #f1e7fc;
+  --color-on-accent: #ffffff;
+  --color-inverse: #141216;
+  --color-on-inverse: #ffffff;
+  --color-inverse-muted: #c4bdcc;
+  --color-success: #16643e;
+  --color-warning: #855100;
+  --color-danger: #ad2539;
+  --color-danger-dim: #f9dbe0;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: "Clash Display", "Space Grotesk", system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Clash Display";
+  src: url("/assets/ClashDisplay-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply m-0 min-h-screen bg-ground font-body text-ink antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  @apply font-display font-bold tracking-tight;
+}
+
+.elev-sm {
+  box-shadow: 0 0 0 1px var(--color-divider);
+}
+
+.elev-md {
+  box-shadow: 0 0 0 1px var(--color-divider), 0 6px 18px rgb(20 18 22 / 9%);
+}
+
+.elev-lg {
+  box-shadow: 0 0 0 1px var(--color-divider), 0 16px 40px rgb(20 18 22 / 16%);
+}
+
+.nav-active {
+  background: var(--color-accent-900);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-neutral-800);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-neutral-700);
+}
+
+/* Surfaces et texte communs aux deux thèmes sombres. */
+:root:is([data-theme="nocturne"], [data-theme="halloween"]) {
+  color-scheme: dark;
+  --color-ground: #000000;
+  --color-surface: #1a1a1a;
+  --color-well: #292929;
+  --color-ink: #ffffff;
+  --color-divider: #4a4a4a;
+  --color-neutral-100: #ffffff;
+  --color-neutral-200: #f2f2f2;
+  --color-neutral-300: #e3e3e3;
+  --color-neutral-400: #cfcfcf;
+  --color-neutral-500: #b5b5b5;
+  --color-neutral-600: #8a8a8a;
+  --color-neutral-700: #666666;
+  --color-neutral-800: #363636;
+  --color-neutral-900: #1f1f1f;
+  --color-accent: #bb8bff;
+  --color-accent-200: #e7d4ff;
+  --color-accent-300: #d7b8ff;
+  --color-accent-400: #c99eff;
+  --color-accent-500: #8041cc;
+  --color-accent-600: #7836c0;
+  --color-accent-700: #6529a7;
+  --color-accent-800: #512184;
+  --color-accent-900: #352746;
+  --color-on-accent: #1d102c;
+  --color-inverse: #2c2c2c;
+  --color-success: #76db9f;
+  --color-warning: #ffbf64;
+  --color-danger: #ff8c9b;
+  --color-danger-dim: #5e2934;
+}
+
+:root[data-theme="halloween"] {
+  --color-on-accent: #1d1008;
+  --color-ground: #221610;
+  --color-surface: #2f231c;
+  --color-well: #342821;
+
+  --color-accent: #ed8725;
+
+  --color-accent-100: #fff3ea;
+  --color-accent-200: #fee2ce;
+  --color-accent-300: #fcc8a2;
+  --color-accent-400: #f8a057;
+  --color-accent-500: #db7d23;
+  --color-accent-600: #b56100;
+  --color-accent-700: #8c4a00;
+  --color-accent-800: #653400;
+  --color-accent-900: #40230b;
+
+  /* Le rouge d'arrêt vire au rose plutôt que de rester orangé: à teinte voisine
+     de l'accent, « ARRÊTER » et « JOUER » se seraient ressemblés de loin, et ces
+     deux boutons occupent la même place à l'écran. Même clarté, donc même
+     contraste qu'avant — 4,41:1 dans les deux thèmes. */
+  --color-success: #76db9f;
+  --color-warning: #ffbf64;
+  --color-danger: #df6076;
+  --color-danger-dim: #792f3c;
+}
+
+/*
+ * Les décorations de saison.
+ *
+ * Elles restent dans le DOM et c'est l'attribut de thème qui les montre: aucun
+ * composant n'a besoin de connaître le thème, donc aucune prop à faire
+ * descendre dans trois niveaux de coquille pour une toile d'araignée. Elles
+ * sont inertes — `aria-hidden` et sans événements — parce qu'un lecteur d'écran
+ * n'a rien à dire d'une citrouille.
+ */
+.decor-saison {
+  display: none;
+}
+
+:root[data-theme="halloween"] .decor-saison {
+  display: block;
+}
+
+/*
+ * La dérive des chauves-souris.
+ *
+ * Uniquement `translate` et `rotate`, jamais une position: l'animation reste
+ * sur le fil de composition et ne redéclenche aucune mise en page. Vingt
+ * secondes pour une amplitude de quelques pixels — il s'agit de donner vie à
+ * un décor, pas d'attirer l'oeil pendant qu'on lit l'état d'un lancement.
+ */
+@keyframes derive-chauve-souris {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -1.5deg;
+  }
+  50% {
+    translate: -6px 4px;
+    rotate: 1.5deg;
+  }
+}
+
+.chauve-souris {
+  animation: derive-chauve-souris 20s ease-in-out infinite;
+}
+
+/* Décor immobile plutôt qu'animation accélérée ou supprimée au forceps: le
+   dessin garde tout son sens sans le mouvement, qui n'y portait rien. */
+@media (prefers-reduced-motion: reduce) {
+  .chauve-souris {
+    animation: none;
+  }
+}
+
+@keyframes enter-rise {
+  from { opacity: 0; translate: 0 12px; }
+}
+.enter-rise { animation: enter-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes splash-logo {
+  from { opacity: 0; translate: 0 -16px; letter-spacing: 0.3em; }
+  to { opacity: 1; translate: 0 0; letter-spacing: 0; }
+}
+@keyframes splash-curtain {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+.splash { animation: splash-curtain 2.4s ease-in forwards; pointer-events: none; }
+.splash-logo { animation: splash-logo 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-rise, .splash-logo { animation: none; }
+  .splash { animation-duration: 0.01s; }
+}
+
+/* Mascotte (remplace l'animation GSAP) : entrée, flottement, clignement, regard. */
+@keyframes mascotte-entree {
+  from { translate: 40% 40%; }
+  70% { translate: -3% -3%; }
+  to { translate: 0 0; }
+}
+@keyframes mascotte-corps {
+  from { translate: 0 0; }
+  to { translate: -2px -3px; }
+}
+@keyframes mascotte-oeil {
+  0%, 96.5%, 100% { scale: 1 1; }
+  98% { scale: 1 0.1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mascotte svg { animation: mascotte-entree 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both; }
+  .mascotte .corps { animation: mascotte-corps 1.7s ease-in-out infinite alternate; }
+  .mascotte .oeil { transform-box: fill-box; transform-origin: 50% 50%; animation: mascotte-oeil 2.96s linear 2s infinite; }
+  .mascotte .yeux { transition: transform 0.4s cubic-bezier(0.215, 0.61, 0.355, 1); }
+}
+
+/* Entrées de l'accueil (remplacent les animations GSAP). */
+@keyframes home-rise {
+  from { opacity: 0; translate: 0 28px; }
+}
+@keyframes home-title {
+  from { opacity: 0; translate: 0 40%; }
+  70% { translate: 0 -4%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-rise { animation: home-rise 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) both; }
+  .home-title { animation: home-title 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both; }
+}
+
+/* Fenêtres modales (remplacent motion/react). */
+@keyframes modal-fade { from { opacity: 0; } }
+@keyframes modal-pop { from { opacity: 0; scale: 0.96; translate: 0 8px; } }
+.modal-fade { animation: modal-fade 0.2s ease-out both; }
+.modal-pop { animation: modal-pop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes list-in { from { opacity: 0; translate: 0 6px; } }
+.list-in { animation: list-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade, .modal-pop, .list-in { animation: none; }
+}
+@keyframes drawer-in { from { translate: 100% 0; } }
+.drawer-in { animation: drawer-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .drawer-in { animation: none; } }

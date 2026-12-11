@@ -1,5 +1,5 @@
 //! Réseau et fichiers : client HTTP partagé, téléchargement avec empreinte
-//! (SHA-1/SHA-256), lecture JSON, appels au backend local et jointure de chemin
+//! (SHA-1/SHA-256), lecture JSON et jointure de chemin
 //! qui refuse toute sortie du dossier racine.
 
 use futures_util::StreamExt;
@@ -9,8 +9,6 @@ use sha2::{Digest, Sha256, Sha512};
 use std::path::Path;
 use std::sync::OnceLock;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
-pub const BACKEND: &str = "http://127.0.0.1:47820/v1/launcher";
 
 pub fn http() -> &'static reqwest::Client {
     static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
@@ -151,37 +149,14 @@ pub async fn get_json(url: &str) -> Result<Value, String> {
         .map_err(|e| format!("{url}: {e}"))
 }
 
-pub async fn backend_post(path: &str, body: &Value) -> Result<Value, String> {
-    let resp = http()
-        .post(format!("{BACKEND}{path}"))
-        .json(body)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    if !resp.status().is_success() {
-        return Err(format!("backend {path}: {}", resp.status()));
-    }
-    resp.json().await.map_err(|e| e.to_string())
-}
 
 /// Refuse les chemins qui sortent du dossier racine.
 pub fn safe_join(root: &Path, rel: &str) -> Result<std::path::PathBuf, String> {
     let p = Path::new(rel);
-    if p.is_absolute() || p.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
+    // seuls des noms simples : ni `..`, ni racine, ni préfixe Windows (`C:x` remplacerait la racine dans join)
+    if rel.is_empty() || p.components().any(|c| !matches!(c, std::path::Component::Normal(_) | std::path::Component::CurDir)) {
         return Err(format!("Chemin refuse (sort du dossier d'installation): {rel}"));
     }
     Ok(root.join(p))
 }
 
-pub async fn backend_get(path: &str) -> Result<Value, String> {
-    http()
-        .get(format!("{BACKEND}{path}"))
-        .send()
-        .await
-        .map_err(|e| e.to_string())?
-        .error_for_status()
-        .map_err(|e| e.to_string())?
-        .json()
-        .await
-        .map_err(|e| e.to_string())
-}

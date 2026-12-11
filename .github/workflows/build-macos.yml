@@ -102,7 +102,12 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
+          targets: aarch64-apple-darwin,wasm32-unknown-unknown
+
+      - name: Install trunk (interface Leptos)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: trunk@0.22.2
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
@@ -121,6 +126,10 @@ jobs:
         working-directory: apps/launcher
         run: pnpm build
 
+      - name: Rust tests
+        working-directory: apps/launcher/src-tauri
+        run: cargo test
+
       - name: Download mod jars
         uses: actions/download-artifact@v4
         with:
@@ -131,60 +140,6 @@ jobs:
         if: steps.release.outputs.tag != ''
         run: node apps/backend/scripts/inject-client-mod.mjs mod-jars ${{ steps.release.outputs.tag }} ${{ github.repository }}
 
-      - name: Build backend sidecar
-        run: |
-          pnpm --filter @paranoia/backend build:sidecar
-          cd apps/launcher/src-tauri/binaries
-          SRC=$(ls paranoia-server-* 2>/dev/null | head -n 1)
-          if [ -n "$SRC" ]; then
-            echo "Binaire source trouvé : $SRC"
-            [ -f paranoia-server-aarch64-apple-darwin ] || cp "$SRC" paranoia-server-aarch64-apple-darwin
-            chmod +x paranoia-server-*
-          else
-            echo "Aucun sidecar trouvé dans binaries/"
-            exit 1
-          fi
-          ls -la
-
-      - name: Smoke test sidecar
-        shell: bash
-        run: |
-          exe="apps/launcher/src-tauri/binaries/paranoia-server-aarch64-apple-darwin"
-          if [ ! -f "$exe" ]; then
-            echo "sidecar introuvable: $exe"
-            exit 1
-          fi
-          echo "sidecar testé : $exe"
-          chmod +x "$exe"
-
-          PORT=47820 "$exe" &
-          PID=$!
-
-          ready=0
-          for i in $(seq 1 30); do
-            sleep 1
-            if curl -s -f http://127.0.0.1:47820/health > /dev/null; then
-              ready=1
-              break
-            fi
-          done
-
-          if [ $ready -ne 1 ]; then
-            kill -9 $PID 2>/dev/null || true
-            echo "le sidecar n'a pas repondu sur /health en 30s"
-            exit 1
-          fi
-          echo "health: OK"
-
-          curl -s -f http://127.0.0.1:47820/v1/catalog/remote-config > /dev/null || {
-            kill -9 $PID 2>/dev/null || true
-            echo "catalogue vide ou absent"
-            exit 1
-          }
-          echo "catalogue: OK"
-
-          kill -9 $PID 2>/dev/null || true
-
       - name: Fetch ParanoiaMod jars to bundle
         run: node scripts/fetch-paranoia-mod.mjs
 
@@ -194,28 +149,6 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: pnpm exec tauri build --target aarch64-apple-darwin --bundles dmg,app
-
-      - name: Verify sidecar is bundled
-        shell: bash
-        run: |
-          app=$(find apps/launcher/src-tauri/target -name "*.app" -type d | grep -E "bundle/(macos|osx)" | head -n 1)
-          if [ -z "$app" ]; then
-            echo "Bundle .app introuvable"
-            exit 1
-          fi
-          echo "App bundle: $app"
-          if ! ls "$app/Contents/MacOS/paranoia-server"* 1> /dev/null 2>&1; then
-            echo "sidecar introuvable dans $app/Contents/MacOS"
-            exit 1
-          fi
-          echo "Sidecar bien present dans le bundle macOS"
-
-          dmg=$(find apps/launcher/src-tauri/target -name "*.dmg" | grep -E "bundle/dmg" | head -n 1)
-          if [ -z "$dmg" ]; then
-            echo "DMG introuvable"
-            exit 1
-          fi
-          echo "DMG genere: $dmg"
 
       - name: Verify signature
         if: steps.release.outputs.tag != ''

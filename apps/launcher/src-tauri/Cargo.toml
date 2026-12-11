@@ -16,7 +16,7 @@ tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream", "multipart"] }
 sha2 = "0.10"
 hex = "0.4"
 tauri-plugin-dialog = "2"
@@ -26,6 +26,19 @@ sha1 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 flate2 = "1"
 tar = "0.4"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+base64 = "0.22"
+url = "2"
+percent-encoding = "2"
+unicode-normalization = "0.1"
+uuid = { version = "1", features = ["v4"] }
+gethostname = "1"
+discord-rich-presence = "1"
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+
+# Dépendances optimisées en dev : hachage et réseau 10 à 50 fois plus lents sinon.
+[profile.dev.package."*"]
+opt-level = 3
 
 [profile.release]
 panic = "abort" # Retire le stack trace pour reduire la taille
@@ -33,3 +46,16 @@ codegen-units = 1 # Meilleure optimisation, compilation plus longue
 lto = true # Link-time optimization (reduit drastiquement la taille)
 strip = true # Retire les symboles de debug
 opt-level = "s" # Optimise pour la taille ("z" ou "s")
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock"] }
+
+[target.'cfg(not(windows))'.dependencies]
+mac_address = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust", "vendored"] }
