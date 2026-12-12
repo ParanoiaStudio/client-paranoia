@@ -273,8 +273,6 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
         extra.extend(plan.tuning_flags.clone());
     }
     extra.extend(plan.user_jvm_args.clone());
-    // Pas de fenêtre d'erreur Fabric : le launcher ouvre sa propre page de résolution des conflits.
-    extra.push("-Dfabric.noGui=true".to_string());
     if let Some(p) = &client_mod {
         extra.push(format!("-Dfabric.addMods={}", p.display()));
     }
@@ -306,19 +304,13 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     let mut child = cmd.spawn().map_err(|e| format!("Impossible de demarrer Java ({}): {e}", java.display()))?;
 
-    let mod_conflict = Arc::new(AtomicBool::new(false));
-    let mut readers = Vec::new();
     for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Unpin + Send>), child.stderr.take().map(|s| Box::new(s) as _)].into_iter().flatten() {
-        let mod_conflict = mod_conflict.clone();
-        readers.push(tokio::spawn(async move {
+        tokio::spawn(async move {
             let mut lines = BufReader::new(stream).lines();
             while let Ok(Some(line)) = lines.next_line().await {
-                if is_mod_conflict_line(&line) {
-                    mod_conflict.store(true, Ordering::SeqCst);
-                }
                 log(format!("[📝 Log Jeu] {line}"));
             }
-        }));
+        });
     }
 
     ctx.set("running", 100, "Jeu en cours d'execution");
@@ -347,14 +339,6 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     if let Some(reason) = ban_text {
         return Err(format!("Vous avez été banni en cours de jeu. Raison: {reason}"));
     }
-    for reader in readers {
-        let _ = tokio::time::timeout(std::time::Duration::from_secs(2), reader).await;
-    }
-    if !exit.success() && !r.canceled.load(Ordering::SeqCst) && mod_conflict.load(Ordering::SeqCst) {
-        // Fabric n'a pas pu résoudre les mods : l'interface propose de corriger l'instance.
-        ctx.set("mod_conflict", 0, "Des mods de cette instance ne sont pas compatibles entre eux.");
-        return Ok(());
-    }
     if !exit.success() && !r.canceled.load(Ordering::SeqCst) {
         let code = exit.code().map_or("?".into(), |c| c.to_string());
         return Err(format!("Le jeu a planté (code de sortie {code})"));
@@ -363,27 +347,9 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     Ok(())
 }
 
-/// Rapport d'échec de résolution des mods de Fabric Loader.
-fn is_mod_conflict_line(line: &str) -> bool {
-    const MARKERS: [&str; 4] = [
-        "Some of your mods are incompatible",
-        "Incompatible mods found",
-        "Incompatible mod set",
-        "Duplicate mod",
-    ];
-    MARKERS.iter().any(|m| line.contains(m)) || (line.contains("FormattedException") && line.contains("mod"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn detects_fabric_resolution_failure() {
-        assert!(is_mod_conflict_line("net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!"));
-        assert!(is_mod_conflict_line("[main/ERROR]: Incompatible mods found!"));
-        assert!(!is_mod_conflict_line("[Render thread/INFO]: Loading 42 mods"));
-    }
 
     // Réseau requis : vérifie la résolution Fabric + bibliothèques + arguments sans rien télécharger d'autre.
     #[tokio::test]
