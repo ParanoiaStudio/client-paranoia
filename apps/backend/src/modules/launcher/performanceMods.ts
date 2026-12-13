@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { installMod, listProjectVersions } from "../mods/modrinth.service.js";
 import { logger } from "../../logger.js";
+import { safeUnlink } from "./verifiedDownload.js";
 
 
 interface PerformanceMod {
@@ -60,20 +61,27 @@ function markerPath(gameDir: string): string {
   return path.join(gameDir, MARKER_FILE);
 }
 
-function readMarker(gameDir: string): Set<string> {
+function readMarker(gameDir: string): { installed: Set<string>; minecraftVersion?: string | undefined } {
   try {
     const raw = JSON.parse(fs.readFileSync(markerPath(gameDir), "utf-8"));
-    return new Set(Array.isArray(raw?.installed) ? raw.installed : []);
+    return {
+      installed: new Set(Array.isArray(raw?.installed) ? raw.installed : []),
+      minecraftVersion: raw?.minecraftVersion,
+    };
   } catch {
-    return new Set();
+    return { installed: new Set() };
   }
 }
 
-async function writeMarker(gameDir: string, installed: Set<string>): Promise<void> {
+async function writeMarker(
+  gameDir: string,
+  installed: Set<string>,
+  minecraftVersion: string | undefined,
+): Promise<void> {
   try {
     await fs.promises.writeFile(
       markerPath(gameDir),
-      JSON.stringify({ installed: [...installed] }, null, 2),
+      JSON.stringify({ installed: [...installed], minecraftVersion }, null, 2),
       "utf-8",
     );
   } catch (err) {
@@ -89,7 +97,11 @@ export async function ensurePerformanceMods(
   const modsDir = path.join(gameDir, "mods");
   await fs.promises.mkdir(modsDir, { recursive: true });
 
-  const installed = readMarker(gameDir);
+  const marker = readMarker(gameDir);
+  const { installed } = marker;
+  // Un ancien marqueur sans version est revérifié lui aussi.
+  const versionChanged = marker.minecraftVersion !== minecraftVersion;
+  let retryLater = false;
 
   let present: string[];
   try {
@@ -98,17 +110,15 @@ export async function ensurePerformanceMods(
     present = [];
   }
 
-  let posed = 0;
-
   for (const mod of PERFORMANCE_MODS) {
-    if (installed.has(mod.projectId)) {
-      continue;
-    }
+    const jars = present.filter((name) => name.endsWith(".jar") && mod.fileName.test(name));
 
-    if (present.some((name) => name.endsWith(".jar") && mod.fileName.test(name))) {
+    if (installed.has(mod.projectId)) {
+      // Sans jar, le joueur l'a retiré ou désactivé : on ne le remet pas.
+      if (!versionChanged || jars.length === 0) continue;
+    } else if (jars.length > 0) {
       logger.info(`[Perf] ${mod.label} deja present, laisse tel quel`);
       installed.add(mod.projectId);
-      posed += 1;
       continue;
     }
 
@@ -118,8 +128,16 @@ export async function ensurePerformanceMods(
         loader: "fabric",
       });
 
+      if (versions.some((version) => jars.includes(version.fileName))) continue;
+
       const latest = versions[0];
       if (!latest) {
+        // L'ancien jar ferait planter cette version : désactivé, puis réessayé plus tard.
+        for (const name of jars) {
+          const jar = path.join(modsDir, name);
+          await fs.promises.rename(jar, `${jar}.disabled`);
+        }
+        installed.delete(mod.projectId);
         console.warn(
           `[Perf] ${mod.label} n'a pas encore de version pour Minecraft ${minecraftVersion}`,
         );
@@ -134,10 +152,12 @@ export async function ensurePerformanceMods(
         loader: "fabric",
       });
 
+      for (const name of jars) await safeUnlink(path.join(modsDir, name));
+
       installed.add(mod.projectId);
-      posed += 1;
       logger.info(`[Perf] ${mod.label} installe (${mod.role})`);
     } catch (err) {
+      if (jars.length > 0) retryLater = true;
       console.warn(
         `[Perf] ${mod.label} non installe:`,
         err instanceof Error ? err.message : err,
@@ -145,7 +165,5 @@ export async function ensurePerformanceMods(
     }
   }
 
-  if (posed > 0) {
-    await writeMarker(gameDir, installed);
-  }
+  await writeMarker(gameDir, installed, retryLater ? marker.minecraftVersion : minecraftVersion);
 }

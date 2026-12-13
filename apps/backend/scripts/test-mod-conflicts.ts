@@ -3,6 +3,10 @@
  * conflits d'une instance. À lancer sur une copie : APPDATA=<copie> PROFILE=<id>.
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import AdmZip from "adm-zip";
 import { compareVersions, satisfies } from "../src/modules/mods/fabricVersion.js";
 
 const ok: [string, string | string[]][] = [
@@ -31,6 +35,25 @@ for (const [v, p] of ko) assert.ok(!satisfies(v, p), `${v} ne devrait pas satisf
 assert.ok(compareVersions("1.12.2", "1.9.4") > 0);
 assert.ok(compareVersions("1.0.0", "1.0.0-rc.1") > 0);
 console.log("intervalles de version: ok");
+
+// Loader inconnu (premier lancement) : ce qu'il fournit lui-meme ne doit pas etre declare absent.
+{
+	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "conflits-"));
+	const env = { APPDATA: process.env.APPDATA, XDG_DATA_HOME: process.env.XDG_DATA_HOME, HOME: process.env.HOME };
+	Object.assign(process.env, { APPDATA: tmp, XDG_DATA_HOME: tmp, HOME: tmp });
+	const { analyzeInstance } = await import("../src/modules/mods/modConflicts.js");
+	const { instanceDir } = await import("../src/modules/launcher/paths.js");
+	const mods = path.join(instanceDir("t"), "mods");
+	assert.ok(mods.startsWith(tmp), "le test ne doit pas ecrire dans la vraie instance");
+	fs.mkdirSync(mods, { recursive: true });
+	const jar = new AdmZip();
+	jar.addFile("fabric.mod.json", Buffer.from(JSON.stringify({ id: "a", version: "1", depends: { fabricloader: ">=0.14.21", mixinextras: "*" } })));
+	jar.writeZip(path.join(mods, "a.jar"));
+	assert.deepEqual((await analyzeInstance("t", "1.21.11", null, false)).issues, []);
+	fs.rmSync(tmp, { recursive: true, force: true });
+	for (const [k, v] of Object.entries(env)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+	console.log("loader inconnu: ok");
+}
 
 const profile = process.env.PROFILE;
 if (profile) {

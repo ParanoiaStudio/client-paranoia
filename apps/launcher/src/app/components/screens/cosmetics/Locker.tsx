@@ -19,7 +19,7 @@ type Props = {
 
 export function Locker({ username, skinUrl, capeUrl, previewingName, equippedByType, busy, onPreviewSkin, onSkinApplied, onClearSlot, children }: Props) {
   return (
-    <aside className="flex w-[264px] shrink-0 flex-col gap-4 overflow-y-auto rounded-[18px] border border-well bg-surface p-5">
+    <aside className="flex w-[220px] lg:w-[264px] shrink-0 flex-col gap-4 overflow-y-auto rounded-[18px] border border-well bg-surface p-5">
       <div className="flex items-baseline justify-between">
         <h3 className="text-sm font-bold tracking-tight text-ink">Casier</h3>
         {username && <span className="truncate text-xs text-neutral-500">{username}</span>}
@@ -63,7 +63,7 @@ export function Locker({ username, skinUrl, capeUrl, previewingName, equippedByT
                   <span className="w-full truncate text-center text-[10px] font-medium text-ink">{worn.name}</span>
                   <button
                     onClick={() => onClearSlot(slot.type)}
-                    disabled={working}
+                    disabled={busy !== null}
                     aria-label={`Retirer ${worn.name}`}
                     className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/60 text-neutral-300 transition-colors hover:bg-black/80 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
                   >

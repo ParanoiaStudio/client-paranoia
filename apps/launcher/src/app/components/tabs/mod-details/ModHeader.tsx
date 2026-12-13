@@ -108,6 +108,7 @@ export function ModHeader({ hit, project, versionCount, galleryCount, activeTab,
             key={id}
             type="button"
             onClick={() => onTab(id)}
+            aria-pressed={activeTab === id}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
               activeTab === id
                 ? "bg-accent/20 border border-accent text-ink"

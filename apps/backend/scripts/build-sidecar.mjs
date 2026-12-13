@@ -52,6 +52,10 @@ async function main() {
     format: "cjs",
     outfile: bundlePath,
     logLevel: "info",
+    // Le depot est public : le webhook vient d'un secret CI et n'est ecrit que dans le binaire.
+    define: process.env.DISCORD_BUG_WEBHOOK_URL
+      ? { "process.env.DISCORD_BUG_WEBHOOK_URL": JSON.stringify(process.env.DISCORD_BUG_WEBHOOK_URL) }
+      : {},
   });
 
   const seaConfigPath = join(workDir, "sea-config.json");

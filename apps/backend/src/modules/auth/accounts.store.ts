@@ -12,6 +12,7 @@ import {
 import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { paranoiaDataDir } from "../launcher/paths.js";
+import { readList, writeList } from "../launcher/jsonList.js";
 import type { MinecraftAccountTokens } from "./auth.microsoft.js";
 
 export interface StoredAccount {
@@ -62,25 +63,17 @@ function deduplicate(accounts: StoredAccount[]): StoredAccount[] {
 
 function readAll(): StoredAccount[] {
   ensureStore();
-  try {
-    const parsed = JSON.parse(readFileSync(DB_PATH(), "utf-8"));
-    if (!Array.isArray(parsed)) return [];
-    const deduped = deduplicate(parsed as StoredAccount[]);
-    if (deduped.length !== parsed.length) {
-      writeAll(deduped);
-    }
-    return deduped;
-  } catch {
-    return [];
+  const stored = readList<StoredAccount>(DB_PATH());
+  const deduped = deduplicate(stored);
+  if (deduped.length !== stored.length) {
+    writeAll(deduped);
   }
+  return deduped;
 }
 
 function writeAll(accounts: StoredAccount[]) {
   ensureStore();
-  writeFileSync(DB_PATH(), JSON.stringify(accounts, null, 2), {
-    encoding: "utf-8",
-    mode: 0o600,
-  });
+  writeList(DB_PATH(), accounts, 0o600);
 }
 
 export function listAccounts(): StoredAccount[] {

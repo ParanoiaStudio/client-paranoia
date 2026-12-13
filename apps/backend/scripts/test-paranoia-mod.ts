@@ -35,20 +35,7 @@ const logs: string[] = [];
 svc.disableInstanceCopies(game, (l) => logs.push(l));
 assert.deepEqual(fs.readdirSync(path.join(game, "mods")).sort(), ["ParanoiaMod-1.9.22+1.21.11.jar.disabled", "sodium.jar"]);
 assert.equal(logs.length, 1);
-const data = fs.mkdtempSync(path.join(os.tmpdir(), "pd-"));
-process.env.APPDATA = data;
-const rt = path.join(data, ".paranoia-client", "runtime");
-fs.mkdirSync(rt, { recursive: true });
-for (const f of ["ParanoiaMod-1.9.21.jar", "ParanoiaMod-1.9.22+1.21.11.jar", "ParanoiaMod-1.9.23+1.21.11.jar", "ParanoiaMod-1.9.23+26.3.jar", "paranoia-client-0.5.0+1.21.11.jar"])
-	fs.writeFileSync(path.join(rt, f), "");
-svc.pruneOldJars("ParanoiaMod-1.9.23+1.21.11.jar", "1.21.11");
-assert.deepEqual(fs.readdirSync(rt).sort(), ["ParanoiaMod-1.9.23+1.21.11.jar", "ParanoiaMod-1.9.23+26.3.jar", "paranoia-client-0.5.0+1.21.11.jar"]);
-// hors ligne : jar le plus récent de la version déjà dans runtime/ (26.4 jamais demandée : pas de cache)
-fs.writeFileSync(path.join(rt, "ParanoiaMod-1.9.9+26.4.jar"), "old");
-fs.writeFileSync(path.join(rt, "ParanoiaMod-1.9.24+26.4.jar"), "new");
+// hors ligne : aucun jar gardé sur le PC, donc pas de mod pour une version jamais demandée
 offline = true;
-const off = await svc.paranoiaModArtifact("26.4");
-assert.equal(off?.fileName, "ParanoiaMod-1.9.24+26.4.jar");
-assert.equal(off?.size, 3);
-assert.equal(await svc.paranoiaModArtifact("1.20.1"), null);
+assert.equal(await svc.paranoiaModArtifact("26.4"), null);
 console.log("test-paranoia-mod ok");

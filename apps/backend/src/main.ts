@@ -11,6 +11,7 @@ import { logger } from "./logger.js";
 import { ZodError } from "zod";
 import { fetchMinecraftReleases} from "./modules/catalog/minecraftVersions.js";
 import { env } from "./config/env.js";
+import { localGuard, TOKEN_HEADER } from "./config/localGuard.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { cosmeticsRouter } from "./modules/cosmetics/cosmetics.routes.js";
@@ -25,30 +26,38 @@ import { modsRouter } from "./modules/mods/modrinth.routes.js";
 import { paranoiaModRouter } from "./modules/paranoiaMod/paranoiaMod.routes.js";
 import { settingsRouter } from "./modules/settings/settings.routes.js";
 import { reportsRouter } from "./modules/reports/reports.routes.js";
+import { EchecRenouvellement } from "./modules/auth/auth.microsoft.js";
 import { ModrinthUnavailableError } from "./modules/mods/modrinth.service.js";
 
 
 
 const app = express();
 
+// Refuse un nom de domaine qui pointerait sur 127.0.0.1 (DNS rebinding) pour lire les jetons.
+app.use((req, res, next) => {
+  if (["127.0.0.1", "localhost"].includes(req.hostname)) return next();
+  return res.status(403).json({ message: "host not allowed" });
+});
 app.use(
   cors({
     origin(origin, callback) {
       callback(
         null,
         !origin ||
-          origin === "null" ||
           origin.startsWith("tauri://") ||
           env.allowedOrigins.includes(origin),
       );
     },
   }),
 );
+const localToken = process.env.PARANOIA_LOCAL_TOKEN;
+app.use(localGuard(localToken));
 app.use(express.json({ limit: "1mb" }));
 app.use(pinoHttp({ logger }));
 
-app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "paranoia-backend" });
+app.get("/health", (req, res) => {
+  const trusted = !localToken || req.get(TOKEN_HEADER) === localToken;
+  res.json({ ok: true, service: "paranoia-backend", trusted });
 });
 
 app.use("/v1/auth", authRouter);
@@ -79,6 +88,11 @@ app.use(
       });
     }
 
+    if (err instanceof EchecRenouvellement) {
+      // "Xbox Live a repondu 401" vaut mieux que "internal server error".
+      return res.status(502).json({ message: err.message });
+    }
+
     if (err instanceof ModrinthUnavailableError) {
       logger.warn({ err }, "modrinth unavailable");
       return res.status(502).json({ message: err.message });
@@ -91,9 +105,14 @@ app.use(
 
 initDiscordRPC();
 
-app.listen(Number(env.PORT), () => {
-  logger.info(`Paranoia API listening on :${env.PORT}`);
-});
+app
+  .listen(Number(env.PORT), "127.0.0.1", () => {
+    logger.info(`Paranoia API listening on :${env.PORT}`);
+  })
+  .on("error", (err) => {
+    logger.error({ err }, `port ${env.PORT} indisponible`);
+    process.exit(1);
+  });
 
 if (process.env.TAURI_SIDECAR === "true") {
   process.stdin.resume();

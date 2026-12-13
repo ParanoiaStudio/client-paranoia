@@ -42,6 +42,7 @@ export function VersionsTab({ versions, gameVersion }: { versions: ModVersion[];
                   type="button"
                   onClick={() => openLink(ver.downloadUrl)}
                   title="Télécharger le fichier .jar"
+                  aria-label={`Télécharger ${ver.name}`}
                   className="p-2 rounded-lg border border-divider hover:border-accent text-neutral-300 hover:text-ink transition-colors"
                 >
                   <Download className="w-4 h-4" />

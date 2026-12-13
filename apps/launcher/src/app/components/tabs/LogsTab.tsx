@@ -10,6 +10,8 @@ export function LogsTab() {
 	const [autoScroll, setAutoScroll] = useState(true);
 	const [copied, setCopied] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
+	const [confirmClear, setConfirmClear] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const fetchLogs = async (showSpinner = false) => {
@@ -17,8 +19,10 @@ export function LogsTab() {
 		try {
 			const data = await getGameLogs();
 			setLogs(data.logs);
+			setError((current) => (current?.startsWith("Journaux") ? null : current));
 		} catch (err) {
 			console.error("Failed to fetch logs", err);
+			setError("Journaux illisibles : le service local ne répond pas.");
 		} finally {
 			if (showSpinner) setRefreshing(false);
 		}
@@ -44,15 +48,25 @@ export function LogsTab() {
 			setTimeout(() => setCopied(false), 2000);
 		} catch (err) {
 			console.error("Failed to copy logs", err);
+			setError("Copie impossible. Sélectionne le texte puis Ctrl+C.");
 		}
 	};
 
+	useEffect(() => {
+		if (!confirmClear) return;
+		const timer = setTimeout(() => setConfirmClear(false), 4000);
+		return () => clearTimeout(timer);
+	}, [confirmClear]);
+
 	const handleClear = async () => {
+		if (!confirmClear) return setConfirmClear(true);
+		setConfirmClear(false);
 		try {
 			await clearGameLogs();
 			setLogs([]);
 		} catch (err) {
 			console.error("Failed to clear logs", err);
+			setError("Impossible d'effacer les journaux.");
 		}
 	};
 
@@ -90,6 +104,7 @@ export function LogsTab() {
 						onClick={() => fetchLogs(true)}
 						className="flex items-center gap-1 text-xs text-zinc-400 hover:text-ink transition-colors"
 						title="Actualiser"
+						aria-label="Actualiser"
 					>
 						<RefreshCw className={`size-3.5 ${refreshing ? "animate-spin text-purple-400" : ""}`} />
 					</button>
@@ -119,10 +134,12 @@ export function LogsTab() {
 						className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-divider/60 bg-danger/10 hover:bg-danger/20 text-danger hover:text-danger disabled:opacity-40 disabled:cursor-not-allowed transition-all"
 					>
 						<Trash2 className="size-3.5" />
-						<span>Effacer</span>
+						<span>{confirmClear ? "Confirmer" : "Effacer"}</span>
 					</button>
 				</div>
 			</div>
+
+			{error && <p role="alert" className="mb-2 text-xs text-danger">{error}</p>}
 
 			<div
 				ref={containerRef}

@@ -49,6 +49,7 @@ export function SettingsNav({ active, onSelect }: Props) {
                 key={id}
                 type="button"
                 onClick={() => onSelect(id)}
+                aria-current={active === id ? "true" : undefined}
                 className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer ${FOCUS} ${
                   active === id
                     ? "bg-accent/15 text-accent-200 border-l-2 border-accent font-semibold"

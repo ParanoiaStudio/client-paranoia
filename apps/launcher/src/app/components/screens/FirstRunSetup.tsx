@@ -34,15 +34,17 @@ export function FirstRunSetup({
 	const { t, i18n } = useTranslation();
 	const [step, setStep] = useState(0);
 	const [lang, setLang] = useState<"fr" | "en">(settings?.language ?? "fr");
-	const [version, setVersion] = useState(config?.supportedMinecraftVersions[0] ?? "");
+	const [version, setVersion] = useState(
+		() => config?.supportedMinecraftVersions.find((v) => config.clientModVersions?.includes(v)) ?? config?.supportedMinecraftVersions[0] ?? "",
+	);
 	const [theme, setTheme] = useState<ThemePreference>(settings?.theme ?? "auto");
 
-	async function finish() {
+	async function finish(chosen = version) {
 		try {
 			if (settings) await saveSettings({ ...settings, language: lang, theme });
 		} catch {
 		}
-		if (version) localStorage.setItem(VERSION_KEY, version);
+		if (chosen) localStorage.setItem(VERSION_KEY, chosen);
 		localStorage.setItem(SETUP_KEY, "1");
 		onDone();
 	}
@@ -53,7 +55,7 @@ export function FirstRunSetup({
 				key={step}
 				className="enter-rise relative flex min-h-80 w-full max-w-lg flex-col items-start gap-4 overflow-hidden rounded-2xl bg-[#7a2bd9] p-8 pb-10 text-left text-white"
 			>
-				<Mascotte className="bottom-0 -right-16 translate-y-[36%] aspect-square h-72" />
+				{step < 3 && <Mascotte className="bottom-0 -right-16 translate-y-[36%] aspect-square h-72" />}
 				<span className="relative text-xs font-black uppercase opacity-70">{step + 1} / 4</span>
 				<h1 className="relative m-0 text-3xl font-black uppercase">{t(`setup.title${step}`)}</h1>
 				<p className="relative m-0 max-w-[16rem] text-sm">{t(`setup.desc${step}`)}</p>
@@ -65,6 +67,7 @@ export function FirstRunSetup({
 								key={l}
 								type="button"
 								className={choice(lang === l)}
+								aria-pressed={lang === l}
 								onClick={() => {
 									setLang(l);
 									void i18n.changeLanguage(l);
@@ -79,7 +82,7 @@ export function FirstRunSetup({
 				{step === 2 && (
 					<div className="relative flex flex-wrap gap-2">
 						{THEME_PREFERENCES.map((p) => (
-							<button key={p} type="button" className={choice(theme === p)} onClick={() => setTheme(p)}>
+							<button key={p} type="button" className={choice(theme === p)} aria-pressed={theme === p} onClick={() => setTheme(p)}>
 								{t(`setup.theme_${p}`)}
 							</button>
 						))}
@@ -87,8 +90,15 @@ export function FirstRunSetup({
 				)}
 
 				{step === 3 && config && (
-					<div className="relative max-h-48 w-full overflow-y-auto pr-1">
-						<VersionPicker config={config} value={version} onChange={setVersion} />
+					<div className="relative w-full">
+						<VersionPicker
+							config={config}
+							value={version}
+							onChange={(v) => {
+								setVersion(v);
+								void finish(v); // choisir une version = « C'est parti »
+							}}
+						/>
 					</div>
 				)}
 

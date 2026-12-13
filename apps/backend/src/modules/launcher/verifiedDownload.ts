@@ -95,7 +95,9 @@ export async function downloadVerified(
   const hash = createHash(digest.algorithm);
   let downloaded = 0;
 
+  const idle = setTimeout(() => response.data.destroy(new Error("telechargement bloque")), 60_000);
   response.data.on("data", (chunk: Buffer) => {
+    idle.refresh();
     hash.update(chunk);
     downloaded += chunk.length;
     if (totalLength > 0 && onProgress) {
@@ -118,5 +120,7 @@ export async function downloadVerified(
   } catch (err) {
     await safeUnlink(partPath);
     throw err;
+  } finally {
+    clearTimeout(idle);
   }
 }

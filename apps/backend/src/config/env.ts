@@ -11,7 +11,6 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "tauri://localhost",
   "http://tauri.localhost",
   "https://tauri.localhost",
-  "null",
 ];
 
 const envSchema = z.object({
@@ -36,8 +35,6 @@ const envSchema = z.object({
 
   SHOP_API_URL: z.string().url().optional(),
 
-  BUG_REPORT_API_URL: z.string().url().optional(),
-
   BUG_REPORT_WEBHOOK_URL: z.string().url().optional(),
 
   CRASH_REPORT_WEBHOOK_URL: z.string().url().optional(),
@@ -52,8 +49,6 @@ export const env = {
   BAN_API_URL: parsed.BAN_API_URL || "https://api.paranoiastudio.fr/v1/launcher/verify",
   NEWS_API_URL: parsed.NEWS_API_URL || `${parsed.SITE_API_URL}/news`,
   SHOP_API_URL: parsed.SHOP_API_URL || `${parsed.SITE_API_URL}/shop`,
-  BUG_REPORT_API_URL:
-    parsed.BUG_REPORT_API_URL || `${parsed.SITE_API_URL}/reports/bug`,
   BUG_REPORT_WEBHOOK_URL:
     parsed.BUG_REPORT_WEBHOOK_URL || process.env.DISCORD_BUG_WEBHOOK_URL,
   CRASH_REPORT_WEBHOOK_URL:

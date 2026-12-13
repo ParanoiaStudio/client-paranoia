@@ -13,9 +13,9 @@ fn java_bin(home: &Path) -> PathBuf {
     base.join("bin").join(exe())
 }
 
-fn adoptium(major: u32, kind: &str) -> String {
+fn adoptium(major: u32, x64: bool, kind: &str) -> String {
     let os = if cfg!(windows) { "windows" } else if cfg!(target_os = "macos") { "mac" } else { "linux" };
-    let arch = if cfg!(target_arch = "aarch64") { "aarch64" } else { "x64" };
+    let arch = if cfg!(target_arch = "aarch64") && !x64 { "aarch64" } else { "x64" };
     format!("https://api.adoptium.net/v3/binary/latest/{major}/ga/{os}/{arch}/{kind}/hotspot/normal/eclipse")
 }
 
@@ -28,13 +28,19 @@ fn extract(archive: &Path, dest: &Path) -> Result<(), String> {
     }
 }
 
-async fn download_jre(major: u32, root: &Path) -> Result<PathBuf, String> {
-    let home = root.join(format!("jre-{major}"));
-    let archive = root.join(format!("jre-{major}.{}", if cfg!(windows) { "zip" } else { "tar.gz" }));
-    let tmp = root.join(format!(".jre-{major}-tmp"));
+/// Dossier à part pour le Java x64 d'un Mac Apple Silicon : `jre-N` y est arm64.
+fn jre_name(major: u32, x64: bool) -> String {
+    format!("jre-{major}{}", if x64 { "-x64" } else { "" })
+}
 
-    if download(&adoptium(major, "jre"), &archive, None).await.is_err() {
-        download(&adoptium(major, "jdk"), &archive, None).await?;
+async fn download_jre(major: u32, x64: bool, root: &Path) -> Result<PathBuf, String> {
+    let name = jre_name(major, x64);
+    let home = root.join(&name);
+    let archive = root.join(format!("{name}.{}", if cfg!(windows) { "zip" } else { "tar.gz" }));
+    let tmp = root.join(format!(".{name}-tmp"));
+
+    if download(&adoptium(major, x64, "jre"), &archive, None).await.is_err() {
+        download(&adoptium(major, x64, "jdk"), &archive, None).await?;
     }
 
     let _ = tokio::fs::remove_dir_all(&tmp).await;
@@ -69,22 +75,22 @@ async fn download_jre(major: u32, root: &Path) -> Result<PathBuf, String> {
 }
 
 /// Java choisi dans les paramètres > Java déjà téléchargé > téléchargement Adoptium > Java trouvé sur la machine.
-pub async fn ensure(major: u32, root: &Path, custom: &str, log: &(dyn Fn(String) + Send + Sync)) -> Result<PathBuf, String> {
+pub async fn ensure(major: u32, x64: bool, root: &Path, custom: &str, log: &(dyn Fn(String) + Send + Sync)) -> Result<PathBuf, String> {
     if !custom.is_empty() {
         return Ok(PathBuf::from(custom));
     }
-    let existing = java_bin(&root.join(format!("jre-{major}")));
+    let existing = java_bin(&root.join(jre_name(major, x64)));
     if existing.exists() {
         return Ok(existing);
     }
-    match download_jre(major, root).await {
+    match download_jre(major, x64, root).await {
         Ok(bin) => Ok(bin),
         Err(err) => {
             let found = backend_get("/java")
                 .await
                 .ok()
                 .and_then(|list| list.as_array().cloned())
-                .and_then(|list| list.into_iter().find(|j| j["major"].as_u64() == Some(major as u64)));
+                .and_then(|list| list.into_iter().find(|j| j["major"].as_u64() == Some(major as u64) && (!x64 || j["arch"] == "x86_64")));
             match found.and_then(|j| j["chemin"].as_str().map(PathBuf::from)) {
                 Some(path) => {
                     log(format!("[Launcher] Java {major} trouve sur la machine: {}", path.display()));

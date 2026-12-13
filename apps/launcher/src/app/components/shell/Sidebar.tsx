@@ -6,7 +6,7 @@ import gsap from "gsap";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 
 import { NAV_PARENT, PRIMARY_NAV, SECONDARY_NAV } from "../../navigation";
-import { AccountIcon, CheckIcon, ChevronLeftIcon, PlusIcon, SwitchIcon } from "../Icons";
+import { AccountIcon, AlertIcon, CheckIcon, ChevronLeftIcon, PlusIcon, SwitchIcon } from "../Icons";
 import { ToileDAraignee } from "./SeasonDecor";
 import type { NavItem, Screen } from "../../navigation";
 
@@ -18,7 +18,10 @@ type SidebarProps = {
 	accounts?: MicrosoftAccount[];
 	onSwitchAccount?: (account: MicrosoftAccount) => void;
 	onAddAccount?: () => void;
+	onReportBug?: () => void;
 };
+
+const BUG_ITEM: NavItem = { screen: "home", icon: AlertIcon, label: "Signaler un bug" };
 
 export function Sidebar({
 	current,
@@ -28,6 +31,7 @@ export function Sidebar({
 	accounts = [],
 	onSwitchAccount,
 	onAddAccount,
+	onReportBug,
 }: SidebarProps) {
 	const lit = NAV_PARENT[current] ?? current;
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -51,8 +55,15 @@ export function Sidebar({
 				setMenuOpen(false);
 			}
 		}
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setMenuOpen(false);
+		};
 		document.addEventListener("mousedown", handleClickOutside);
-		return () => document.removeEventListener("mousedown", handleClickOutside);
+		document.addEventListener("keydown", onKey);
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+			document.removeEventListener("keydown", onKey);
+		};
 	}, [menuOpen]);
 
 	return (
@@ -106,6 +117,10 @@ export function Sidebar({
 						onClick={() => onNavigate(item.screen)}
 					/>
 				))}
+
+				{onReportBug && (
+					<NavButton item={BUG_ITEM} active={false} collapsed={collapsed} onClick={onReportBug} />
+				)}
 
 				<div ref={menuRef} className="relative">
 					{menuOpen && (
@@ -185,6 +200,7 @@ export function Sidebar({
 					<button
 						type="button"
 						onClick={() => setMenuOpen((prev) => !prev)}
+						aria-expanded={menuOpen}
 						className="elev-sm flex w-full items-center gap-2 rounded-md bg-well p-[7px] text-left transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 					>
 						<span className="size-[34px] shrink-0 overflow-hidden rounded-sm bg-gradient-to-br from-accent-700 to-accent-500">

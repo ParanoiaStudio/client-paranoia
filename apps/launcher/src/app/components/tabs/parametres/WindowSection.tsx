@@ -64,6 +64,7 @@ export function WindowSection({ theme, onTheme, fullscreen, width, height, onFul
                   key={res.label}
                   type="button"
                   onClick={() => onSize(res.width, res.height)}
+                  aria-pressed={width === res.width && height === res.height}
                   className={`p-2 text-center ${choice(width === res.width && height === res.height)}`}
                 >
                   <span className="block text-xs font-semibold">{res.label}</span>

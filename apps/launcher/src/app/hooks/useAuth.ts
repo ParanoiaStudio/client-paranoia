@@ -19,6 +19,7 @@ import {
 } from "../../shared/api/authClient";
 import { choisitCompteActif, compteActif } from "../../shared/api/compteActif";
 import { ErreurApi } from "../../shared/api/http";
+import { fetchSettings } from "../../shared/api/settingsClient";
 
 const REDIRECT_URI = "https://login.live.com/oauth20_desktop.srf";
 
@@ -56,6 +57,7 @@ export function useAuth(setError: (err: string | null) => void) {
   const [deconnexionVolontaire, setDeconnexionVolontaire] = useState(false);
   const fenetreConnexion = useRef<string | null>(null);
   const codeRecu = useRef(false);
+  const dernierChoix = useRef("");
 
 
   useEffect(() => {
@@ -74,6 +76,12 @@ export function useAuth(setError: (err: string | null) => void) {
         }
 
         setAccounts(saved);
+
+        // Réglage illisible : on garde le défaut, la connexion automatique.
+        const settings = await fetchSettings().catch(() => null);
+        if (cancelled || settings?.autoConnect === false) {
+          return;
+        }
 
         const savedActiveId = await compteActif();
         const activeTarget = saved.find((a) => a.id === savedActiveId) ?? saved[0];
@@ -100,6 +108,7 @@ export function useAuth(setError: (err: string | null) => void) {
         } else if (resultat.etat === "reconnexion") {
           setAccounts((prev) => prev.filter((a) => a.id !== activeTarget.id));
           choisitCompteActif(null);
+          setError(t("topbar.session_expired", { name: activeTarget.minecraftUsername }));
         } else {
           setAccount(activeTarget);
           setConnected(true);
@@ -124,6 +133,32 @@ export function useAuth(setError: (err: string | null) => void) {
   }, []);
 
 
+  /** Le compte qui vient de se connecter devient le compte actif. */
+  async function adopte(authAccount: MicrosoftAccount) {
+    setAccount(authAccount);
+    choisitCompteActif(authAccount.id);
+    setAccounts((prev) => {
+      const normUuid = authAccount.minecraftUuid.replace(/-/g, "").toLowerCase();
+      const normUser = authAccount.minecraftUsername.toLowerCase();
+      const filtered = prev.filter(
+        (a) =>
+          a.id !== authAccount.id &&
+          a.minecraftUuid.replace(/-/g, "").toLowerCase() !== normUuid &&
+          a.minecraftUsername.toLowerCase() !== normUser,
+      );
+      return [...filtered, authAccount];
+    });
+    setConnected(true);
+    setDeconnexionVolontaire(false);
+
+    const tous = await listSavedAccounts().catch(() => null);
+    if (tous && tous.length > 0) {
+      setAccounts(tous);
+      setMagasinLu(true);
+    }
+  }
+
+
   useEffect(() => {
     const unlisten = listen<string>("microsoft-oauth-code", async (event) => {
       const url = new URL(event.payload);
@@ -142,27 +177,7 @@ export function useAuth(setError: (err: string | null) => void) {
             state,
             redirectUri: REDIRECT_URI,
           });
-          setAccount(authAccount);
-          choisitCompteActif(authAccount.id);
-          setAccounts((prev) => {
-            const normUuid = authAccount.minecraftUuid.replace(/-/g, "").toLowerCase();
-            const normUser = authAccount.minecraftUsername.toLowerCase();
-            const filtered = prev.filter(
-              (a) =>
-                a.id !== authAccount.id &&
-                a.minecraftUuid.replace(/-/g, "").toLowerCase() !== normUuid &&
-                a.minecraftUsername.toLowerCase() !== normUser,
-            );
-            return [...filtered, authAccount];
-          });
-          setConnected(true);
-          setDeconnexionVolontaire(false);
-
-          const tous = await listSavedAccounts().catch(() => null);
-          if (tous && tous.length > 0) {
-            setAccounts(tous);
-            setMagasinLu(true);
-          }
+          await adopte(authAccount);
         } catch (e) {
           setError(e instanceof Error ? e.message : t("topbar.auth_error"));
           if (e instanceof ErreurApi && e.status === 403) void selfDestructIfPermaBanned(setError);
@@ -232,8 +247,11 @@ export function useAuth(setError: (err: string | null) => void) {
     setAccount(target);
     setConnected(true);
     choisitCompteActif(target.id);
+    dernierChoix.current = target.id;
 
     const resultat = await refreshAccount(target.id);
+    // Un autre compte a été choisi entre-temps : cette réponse ne doit plus rien changer.
+    if (dernierChoix.current !== target.id) return;
     if (resultat.etat === "ok") {
       const usable = resultat.compte;
       setAccount(usable);
@@ -256,7 +274,7 @@ export function useAuth(setError: (err: string | null) => void) {
       void selfDestructIfPermaBanned(setError);
       return;
     }
-    setError(t("topbar.auth_error"));
+    setError(t("topbar.session_expired", { name: target.minecraftUsername }));
   }
 
   async function handleLogout() {
@@ -313,6 +331,7 @@ export function useAuth(setError: (err: string | null) => void) {
       surWindows(),
     devModeAvailable: import.meta.env.DEV,
     handleMicrosoftConnect,
+    adopte,
     handleLocalDevContinue,
     handleSwitchAccount,
     handleLogout,

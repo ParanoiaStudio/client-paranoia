@@ -9,11 +9,13 @@ type Props = {
   balance: number;
   unlimited: boolean;
   busy: boolean;
+  /** Une autre action est en cours. */
+  locked: boolean;
   onAct: () => void;
   onClose: () => void;
 };
 
-export function DetailPanel({ item, owned, worn, balance, unlimited, busy, onAct, onClose }: Props) {
+export function DetailPanel({ item, owned, worn, balance, unlimited, busy, locked, onAct, onClose }: Props) {
   const rarity = RARITY[item.rarity];
   const missing = !owned && !unlimited && balance < item.price;
   const label = owned
@@ -63,7 +65,7 @@ export function DetailPanel({ item, owned, worn, balance, unlimited, busy, onAct
       <button
         type="button"
         onClick={onAct}
-        disabled={busy || missing}
+        disabled={locked || missing}
         className={`flex items-center justify-center gap-2 rounded-md px-3 py-2 text-[13px] font-medium transition-[background-color,transform] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
           owned && worn ? "border border-divider hover:bg-well" : "bg-accent-700 text-white hover:bg-accent-600"
         }`}

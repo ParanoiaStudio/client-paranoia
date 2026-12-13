@@ -2,7 +2,7 @@
  * Fenêtre de réglages d'une instance : nom et options, dossier, import
  * des touches et zone de suppression.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { invoke } from "@tauri-apps/api/core";
 import { CopyIcon as Copy, FolderOpenIcon as FolderOpen, CircleNotchIcon as Loader2, TrashIcon as Trash2, XIcon as X } from "@phosphor-icons/react";
@@ -10,6 +10,7 @@ import type { LauncherProfile, RemoteConfiguration } from "@paranoia/contracts";
 
 import { duplicateProfile, updateProfile } from "../../shared/api/profilesClient";
 import { KeybindsImport } from "./KeybindsImport";
+import { useDialog } from "./Modal";
 
 type InstanceSettingsProps = {
 	open: boolean;
@@ -24,18 +25,7 @@ const SPRING = { type: "spring", stiffness: 260, damping: 30 } as const;
 
 export function InstanceSettings({ open, profile, config, onClose, onRefresh, onDelete }: InstanceSettingsProps) {
 	const titleId = useId();
-	const closeRef = useRef<HTMLButtonElement>(null);
-
-	useEffect(() => {
-		if (!open) return;
-		closeRef.current?.focus();
-
-		function onKey(e: KeyboardEvent) {
-			if (e.key === "Escape") onClose();
-		}
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [open, onClose]);
+	const dialogRef = useDialog(open, onClose);
 
 	return (
 		<AnimatePresence>
@@ -50,6 +40,8 @@ export function InstanceSettings({ open, profile, config, onClose, onRefresh, on
 						onClick={onClose}
 					/>
 					<motion.aside
+						ref={dialogRef}
+						tabIndex={-1}
 						role="dialog"
 						aria-modal="true"
 						aria-labelledby={titleId}
@@ -67,7 +59,6 @@ export function InstanceSettings({ open, profile, config, onClose, onRefresh, on
 								<p className="m-0 truncate text-[12.5px] text-neutral-400">{profile.name}</p>
 							</div>
 							<button
-								ref={closeRef}
 								type="button"
 								aria-label="Fermer les réglages"
 								onClick={onClose}
@@ -104,8 +95,8 @@ function GeneralForm({
 }) {
 	const [name, setName] = useState(profile.name);
 	const [version, setVersion] = useState(profile.minecraftVersion);
-	const [ramMb, setRamMb] = useState(profile.ramMb || 4096);
-	const [resolution, setResolution] = useState(profile.resolution || "1920x1080");
+	const [ramMb, setRamMb] = useState(profile.ramMb);
+	const [resolution, setResolution] = useState(profile.resolution);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const ids = { name: useId(), version: useId(), ram: useId(), res: useId() };
@@ -113,8 +104,8 @@ function GeneralForm({
 	useEffect(() => {
 		setName(profile.name);
 		setVersion(profile.minecraftVersion);
-		setRamMb(profile.ramMb || 4096);
-		setResolution(profile.resolution || "1920x1080");
+		setRamMb(profile.ramMb);
+		setResolution(profile.resolution);
 	}, [profile]);
 
 	const versions = Array.from(new Set([profile.minecraftVersion, ...(config?.supportedMinecraftVersions ?? [])]));
@@ -133,7 +124,7 @@ function GeneralForm({
 				name: name.trim() || profile.name,
 				minecraftVersion: version,
 				ramMb,
-				resolution: resolution.trim() || profile.resolution,
+				resolution: resolution.trim(),
 			});
 			await onRefresh();
 			onSaved();
@@ -173,28 +164,29 @@ function GeneralForm({
 			<div className="flex flex-col gap-2">
 				<div className="flex items-baseline justify-between">
 					<label htmlFor={ids.ram} className="text-[13px] font-medium">Mémoire allouée</label>
-					<span className="font-mono text-[13px] tabular-nums text-ink">{Math.round(ramMb / 1024)} Go</span>
+					<span className="font-mono text-[13px] tabular-nums text-ink">{ramMb ? `${Math.round(ramMb / 1024)} Go` : "Réglage global"}</span>
 				</div>
 				<input
 					id={ids.ram}
 					type="range"
-					min={1024}
+					min={0}
 					max={16384}
 					step={1024}
 					value={ramMb}
+					aria-valuetext={ramMb ? `${Math.round(ramMb / 1024)} Go` : "Réglage global"}
 					onChange={(e) => setRamMb(Number(e.target.value))}
 					className="w-full cursor-pointer accent-accent"
 				/>
 				<div className="flex justify-between font-mono text-[11px] text-neutral-500">
-					<span>1 Go</span>
+					<span>Global</span>
 					<span>16 Go</span>
 				</div>
 			</div>
 
 			<div className="flex flex-col gap-2">
 				<label htmlFor={ids.res} className="text-[13px] font-medium">Résolution</label>
-				<input id={ids.res} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="1920x1080" className={`${field} font-mono`} />
-				<p className="m-0 text-[12px] text-neutral-400">Largeur et hauteur, par exemple 1920x1080.</p>
+				<input id={ids.res} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Réglage global" pattern="\s*\d{3,4}\s*[xX×]\s*\d{3,4}\s*" title="Format attendu : 1600x900, ou vide pour le réglage global." className={`${field} font-mono`} />
+				<p className="m-0 text-[12px] text-neutral-400">Largeur et hauteur, par exemple 1920x1080. Vide : réglage global.</p>
 			</div>
 
 			{error && <p role="alert" className="m-0 text-[13px] text-danger">{error}</p>}
@@ -253,6 +245,7 @@ function DangerZone({
 }) {
 	const [duplicating, setDuplicating] = useState(false);
 	const [confirming, setConfirming] = useState(false);
+	const [deleting, setDeleting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
@@ -275,6 +268,18 @@ function DangerZone({
 		}
 	}
 
+	async function remove() {
+		setDeleting(true);
+		try {
+			await onDelete();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Suppression impossible");
+		} finally {
+			setDeleting(false);
+			setConfirming(false);
+		}
+	}
+
 	return (
 		<footer className="flex flex-col gap-2 border-t border-divider px-5 py-4">
 			{error && <p role="alert" className="m-0 text-[12.5px] text-danger">{error}</p>}
@@ -282,7 +287,7 @@ function DangerZone({
 				<button
 					type="button"
 					onClick={duplicate}
-					disabled={duplicating}
+					disabled={duplicating || deleting}
 					className="flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] text-neutral-300 transition-colors hover:bg-well hover:text-ink disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 				>
 					{duplicating ? <Loader2 className="size-4 animate-spin" /> : <Copy className="size-4" />}
@@ -290,13 +295,14 @@ function DangerZone({
 				</button>
 				<button
 					type="button"
-					onClick={() => (confirming ? void onDelete() : setConfirming(true))}
+					onClick={() => (confirming ? void remove() : setConfirming(true))}
+					disabled={deleting || duplicating}
 					className={`ml-auto flex items-center gap-2 rounded-md px-3 py-2 text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger ${
 						confirming ? "bg-danger-dim text-ink" : "text-danger hover:bg-danger-dim/40"
 					}`}
 				>
-					<Trash2 className="size-4" />
-					{confirming ? "Confirmer la suppression" : "Supprimer"}
+					{deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+					{deleting ? "Suppression…" : confirming ? "Confirmer la suppression" : "Supprimer"}
 				</button>
 			</div>
 		</footer>

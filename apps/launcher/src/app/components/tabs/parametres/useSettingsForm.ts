@@ -27,6 +27,7 @@ export type SettingsForm = {
   lang: Lang;
   theme: ThemePreference;
 };
+import { waitForApi } from "../../../../shared/api/http";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -67,13 +68,17 @@ export function useSettingsForm(onSaved?: () => void) {
   const [values, setValues] = useState<SettingsForm>(DEFAULTS);
   const [initial, setInitial] = useState<SettingsForm | null>(null);
   const [showAdvancedJvm, setShowAdvancedJvm] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
-    fetchSettings()
+    setSaveState("idle");
+    setSaveError(null);
+    waitForApi()
+      .then(fetchSettings)
       .then((s) => {
         if (cancelled) return;
         const form = fromSettings(s);
@@ -81,14 +86,16 @@ export function useSettingsForm(onSaved?: () => void) {
         setValues(form);
         if (s.jvmArgs.trim().length > 0) setShowAdvancedJvm(true);
       })
-      .catch(() => undefined)
-      .finally(() => {
-        if (!cancelled) setLoaded(true);
+      // Sans les réglages réels, "Enregistrer" les écraserait avec les valeurs par défaut.
+      .catch((e) => {
+        if (cancelled) return;
+        setSaveState("error");
+        setSaveError(e instanceof Error ? e.message : "Réglages illisibles");
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   const patch = (changes: Partial<SettingsForm>) =>
     setValues((v) => ({ ...v, ...changes }));
@@ -119,6 +126,8 @@ export function useSettingsForm(onSaved?: () => void) {
   }
 
   async function save() {
+    // Chargement raté : « réessayer » relit les réglages au lieu de les écraser.
+    if (!initial) return setAttempt((n) => n + 1);
     setSaveState("saving");
     setSaveError(null);
     const payload: LauncherSettings = {
@@ -155,7 +164,7 @@ export function useSettingsForm(onSaved?: () => void) {
     setLang,
     showAdvancedJvm,
     setShowAdvancedJvm,
-    loaded,
+    loaded: initial !== null,
     hasChanges,
     reset,
     save,

@@ -5,12 +5,15 @@ import { PlusIcon as Plus, TrashIcon as Trash2 } from "@phosphor-icons/react";
 import type { MicrosoftAccount } from "@paranoia/contracts";
 
 import { ScreenHeader } from "./ScreenHeader";
+import { useConfirm } from "./useConfirm";
+import { ConnexionParCode } from "../ConnexionParCode";
 
 type AccountsScreenProps = {
 	account: MicrosoftAccount | null;
 	accounts: MicrosoftAccount[];
 	connecting: boolean;
 	onConnect: () => void;
+	onConnected: (account: MicrosoftAccount) => void;
 	onSwitch: (account: MicrosoftAccount) => void;
 	onDeleteAccount?: (id: string) => void;
 };
@@ -20,9 +23,12 @@ export function AccountsScreen({
 	accounts,
 	connecting,
 	onConnect,
+	onConnected,
 	onSwitch,
 	onDeleteAccount,
 }: AccountsScreenProps) {
+	const [confirming, setConfirming] = useConfirm<string>();
+
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-6">
 			<ScreenHeader
@@ -51,7 +57,7 @@ export function AccountsScreen({
 									type="button"
 									disabled={active}
 									onClick={() => onSwitch(entry)}
-									className="flex flex-1 items-center gap-3 text-left focus-visible:outline-none disabled:cursor-default"
+									className="flex flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default"
 								>
 									<span className="size-12 shrink-0 overflow-hidden rounded-sm bg-gradient-to-br from-accent-700 to-accent-500">
 										<img
@@ -83,12 +89,17 @@ export function AccountsScreen({
 										type="button"
 										onClick={(e) => {
 											e.stopPropagation();
+											if (confirming !== entry.id) return setConfirming(entry.id);
+											setConfirming(null);
 											onDeleteAccount(entry.id);
 										}}
-										className="shrink-0 p-1.5 text-neutral-500 hover:text-danger hover:bg-danger/10 rounded transition-colors"
+										aria-label={confirming === entry.id ? `Confirmer la suppression du compte ${entry.minecraftUsername}` : `Supprimer le compte ${entry.minecraftUsername}`}
+										className={`shrink-0 p-1.5 rounded transition-colors focus-visible:outline-2 focus-visible:outline-danger ${
+											confirming === entry.id ? "bg-danger-dim text-[12.5px] text-ink" : "text-neutral-500 hover:text-danger hover:bg-danger/10"
+										}`}
 										title="Supprimer ce compte"
 									>
-										<Trash2 className="size-4" />
+										{confirming === entry.id ? "Supprimer ?" : <Trash2 className="size-4" />}
 									</button>
 								)}
 							</div>
@@ -106,6 +117,10 @@ export function AccountsScreen({
 				<Plus className="size-3.5" />
 				{connecting ? "Connexion…" : "Ajouter un compte"}
 			</button>
+
+			<div className="self-start">
+				<ConnexionParCode onConnected={onConnected} />
+			</div>
 		</div>
 	);
 }

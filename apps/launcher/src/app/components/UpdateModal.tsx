@@ -2,10 +2,10 @@
  * Fenêtre de mise à jour du launcher : progression du téléchargement et redémarrage.
  */
 import { CircleNotchIcon as Loader2, WarningIcon as AlertTriangle, ArrowSquareOutIcon as ExternalLink } from "@phosphor-icons/react";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import type { UpdateState } from "../hooks/useUpdater";
+import { useDialog } from "./Modal";
 
 type UpdateModalProps = {
   state: UpdateState;
@@ -15,16 +15,9 @@ type UpdateModalProps = {
 export function UpdateModal({ state, onDismiss }: UpdateModalProps) {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (state.status !== "error") return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onDismiss();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [state.status, onDismiss]);
+  const dialogRef = useDialog(state.status !== "idle", () => {
+    if (state.status === "error") onDismiss();
+  });
 
   if (state.status === "idle") {
     return null;
@@ -38,11 +31,11 @@ export function UpdateModal({ state, onDismiss }: UpdateModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-[500px] rounded-2xl border border-divider bg-surface p-7 shadow-2xl flex flex-col gap-6 text-neutral-200">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Mise à jour du launcher" tabIndex={-1} className="relative w-full max-w-[500px] rounded-2xl border border-divider bg-surface p-7 shadow-2xl flex flex-col gap-6 text-neutral-200">
         
         <div className="flex flex-col gap-2.5">
           <h2 className="text-lg font-mono font-bold tracking-wider text-ink uppercase">
-            UPDATE {state.status === "available" ? state.version : ""}
+            Mise à jour {state.status === "available" ? state.version : ""}
           </h2>
           
           <div className="text-sm min-h-[60px] max-h-[180px] overflow-y-auto pr-1">

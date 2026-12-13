@@ -55,7 +55,7 @@ export function CosmeticCard({ item, selected, owned, worn, working, affordable,
       </span>
 
       {worn && (
-        <span className="relative mt-2 rounded-[8px] bg-accent py-1 text-center text-[11px] font-bold text-on-accent">EQUIPE</span>
+        <span className="relative mt-2 rounded-[8px] bg-accent py-1 text-center text-[11px] font-bold text-on-accent">ÉQUIPÉ</span>
       )}
     </button>
   );

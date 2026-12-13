@@ -60,7 +60,7 @@ function sers(reglage: Reglage): Faux {
 
     if (chemin === "/health") {
       res.writeHead(200, { "content-type": "application/json" });
-      return res.end(JSON.stringify({ status: "ok" }));
+      return res.end(JSON.stringify({ status: "ok", service: "paranoia-backend" }));
     }
 
     if (chemin === "/v1/auth/accounts") {

@@ -26,6 +26,27 @@ export async function completeMicrosoftCallback(
   });
 }
 
+export type CodeConnexion = {
+  userCode: string;
+  deviceCode: string;
+  verificationUri: string;
+  interval: number;
+  expiresIn: number;
+};
+
+export async function startDeviceLogin(): Promise<CodeConnexion> {
+  return apiRequest<CodeConnexion>("/v1/auth/microsoft/device", { method: "POST" });
+}
+
+/** null tant que le code n'est pas validé. */
+export async function pollDeviceLogin(deviceCode: string): Promise<MicrosoftAccount | null> {
+  const res = await apiRequest<MicrosoftAccount | { pending: true }>("/v1/auth/microsoft/device/poll", {
+    method: "POST",
+    body: JSON.stringify({ deviceCode }),
+  });
+  return "pending" in res ? null : res;
+}
+
 export async function listSavedAccounts(): Promise<MicrosoftAccount[]> {
   return apiRequest<MicrosoftAccount[]>("/v1/auth/accounts");
 }

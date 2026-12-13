@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { ClientModArtifact } from "@paranoia/contracts";
 import { instanceDir, paranoiaDataDir } from "../launcher/paths.js";
 
@@ -54,39 +54,11 @@ export async function modManifest(mc: string, fresh = false): Promise<UpdateMani
 	return manifest;
 }
 
-const versionParts = (name: string) => (name.match(/\d+/g) ?? []).map(Number);
-const newer = (a: string, b: string) => {
-	const x = versionParts(a), y = versionParts(b);
-	for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
-	return 0;
-};
-
-/** Hors ligne : le jar le plus récent de cette version déjà dans runtime/ (téléchargé ou embarqué dans l'installeur). */
-export function localParanoiaMod(minecraftVersion: string): ClientModArtifact | null {
-	const dir = path.join(paranoiaDataDir(), "runtime");
-	const suffix = `+${minecraftVersion}.jar`.toLowerCase();
-	let names: string[];
-	try {
-		names = fs.readdirSync(dir).filter((n) => /^paranoiamod-.*\.jar$/i.test(n) && n.toLowerCase().endsWith(suffix));
-	} catch {
-		return null;
-	}
-	const best = names.sort(newer).at(-1);
-	if (!best) return null;
-	const data = fs.readFileSync(path.join(dir, best));
-	return {
-		fileName: best,
-		downloadUrl: `${API}/v1/update/jar?mc=${encodeURIComponent(minecraftVersion)}`,
-		sha256: createHash("sha256").update(data).digest("hex"),
-		size: data.length,
-	};
-}
-
 /** Le jar ParanoiaMod pour cette version de Minecraft, ou null si elle n'est pas couverte. */
 export async function paranoiaModArtifact(minecraftVersion: string, fresh = false): Promise<ClientModArtifact | null> {
 	const m = await modManifest(minecraftVersion, fresh);
-	if (m === "offline") return localParanoiaMod(minecraftVersion);
-	if (!m) return null;
+	// jamais de copie gardée chez le joueur : sans serveur, pas de mod
+	if (m === "offline" || !m) return null;
 	const version = m.version.includes("+") ? m.version : `${m.version}+${minecraftVersion}`;
 	return {
 		fileName: `ParanoiaMod-${version.replace(/[^0-9A-Za-z.+-]/g, "")}.jar`,
@@ -108,21 +80,6 @@ export async function paranoiaModVersions(): Promise<string[]> {
 		return [];
 	}
 	return versionsCache.list;
-}
-
-/** Supprime du dossier runtime les anciens jars ParanoiaMod de la même version de Minecraft (les autres versions restent). */
-export function pruneOldJars(keep: string, minecraftVersion: string): void {
-	const dir = path.join(paranoiaDataDir(), "runtime");
-	const suffix = `+${minecraftVersion}.jar`.toLowerCase();
-	try {
-		for (const name of fs.readdirSync(dir)) {
-			const n = name.toLowerCase();
-			if (name === keep || !/^paranoiamod-.*\.jar$/.test(n)) continue;
-			if (n.endsWith(suffix) || !n.includes("+")) fs.rmSync(path.join(dir, name), { force: true });
-		}
-	} catch {
-		// dossier absent : rien à nettoyer
-	}
 }
 
 /**

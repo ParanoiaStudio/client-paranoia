@@ -70,9 +70,7 @@ export function ParametresTab({ importJson, setImportJson, handleImportProfile, 
         )}
         {show("behavior") && (
           <BehaviorSection
-            keepOpen={v.keepOpen}
             autoConnect={v.autoConnect}
-            onKeepOpen={(keepOpen) => patch({ keepOpen })}
             onAutoConnect={(autoConnect) => patch({ autoConnect })}
           />
         )}

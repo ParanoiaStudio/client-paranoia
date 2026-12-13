@@ -3,6 +3,8 @@
  * profil du joueur, achat / équipement / retrait d'un emplacement.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { listSavedAccounts } from "../../../../shared/api/authClient";
+import { compteActif } from "../../../../shared/api/compteActif";
 import { apiRequest } from "../../../../shared/api/http";
 import type { CosmeticItem, CosmeticType, CosmeticsProfile } from "./shared";
 
@@ -29,8 +31,8 @@ export function useCosmetics() {
       setCatalog(items);
       setProfile(me);
       try {
-        const accounts = await apiRequest<{ skinUrl?: string }[]>("/v1/auth/accounts");
-        setSkinUrl(accounts[0]?.skinUrl);
+        const [accounts, activeId] = await Promise.all([listSavedAccounts(), compteActif()]);
+        setSkinUrl((accounts.find((account) => account.id === activeId) ?? accounts[0])?.skinUrl);
       } catch {
         setSkinUrl(undefined);
       }
@@ -62,6 +64,7 @@ export function useCosmetics() {
 
   /** Achète si besoin, puis équipe (un seul objet par type) ou retire s'il est déjà porté. */
   async function act(item: CosmeticItem) {
+    if (busy) return;
     setBusy(item.id);
     setError(null);
     try {
@@ -75,6 +78,8 @@ export function useCosmetics() {
       await putEquipped(next);
       await refresh();
     } catch (err) {
+      // L'achat a pu réussir avant l'échec : recharger évite de le proposer à nouveau.
+      await refresh();
       setError(errMsg(err));
     } finally {
       setBusy(null);
@@ -82,6 +87,8 @@ export function useCosmetics() {
   }
 
   async function clearSlot(type: CosmeticType) {
+    if (busy) return;
+    setError(null);
     setBusy(`slot-${type}`);
     try {
       await putEquipped([...equipped].filter((id) => typeOf(id) !== type));
@@ -93,5 +100,5 @@ export function useCosmetics() {
     }
   }
 
-  return { catalog, profile, busy, error, loading, skinUrl, setSkinUrl, owned, equipped, equippedByType, act, clearSlot };
+  return { catalog, profile, busy, error, loading, refresh, skinUrl, setSkinUrl, owned, equipped, equippedByType, act, clearSlot };
 }

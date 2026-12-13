@@ -48,6 +48,20 @@ writeFileSync(
         previewUrl: "https://example.invalid/autre.png",
         rarity: "rare",
       },
+      {
+        id: "mod_paranoia",
+        type: "cape",
+        name: "Paranoia",
+        previewUrl: "https://example.invalid/paranoia.png",
+        rarity: "legendary",
+      },
+      {
+        id: "mod_pet_dragon",
+        type: "pet",
+        name: "Shenron",
+        previewUrl: "https://example.invalid/dragon.png",
+        rarity: "legendary",
+      },
     ],
     players: {
       [UUID]: { owned: ["cape_fondateur"], equipped: ["cape_fondateur"] },
@@ -237,7 +251,9 @@ describe("API Paranoia", () => {
     assert.equal(res.status, 200);
 
     const items = await res.json();
-    assert.equal(items.length, 2);
+    assert.equal(items.length, 4);
+    // sans prix, seuls les cosmétiques du mod sont à tout le monde
+    assert.deepEqual(store.ownedBy(AUTRE_UUID), ["mod_paranoia", "mod_pet_dragon"]);
     assert.equal(items[0].id, "cape_fondateur");
   });
 

@@ -89,7 +89,7 @@ export function ModConflictModal({ state, onClose, onResolved }: Props) {
 						? `${issues.length === 1 ? "un problème a été trouvé" : `${issues.length} problèmes ont été trouvés`} dans les mods de « ${state.profile.name} » (Minecraft ${report?.minecraftVersion}). ${
 								blocking ? "Le jeu ne démarrera pas sans correction." : "Le jeu peut démarrer, mais mieux vaut faire le ménage."
 							} Choisis comment les régler.`
-						: "Fabric a refusé les mods de cette instance, mais la cause n'a pas pu être identifiée automatiquement. Le détail est dans l'onglet Logs."}
+						: "Fabric a refusé les mods de cette instance, mais la cause n'a pas pu être identifiée automatiquement. Le détail est dans l'onglet Journaux."}
 				</p>
 
 				{issues.map((issue) => (

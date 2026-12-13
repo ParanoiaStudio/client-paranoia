@@ -9,6 +9,7 @@ import type { LauncherProfile } from "@paranoia/contracts";
 import { importProfile } from "../../../shared/api/profilesClient";
 import { ParametresTab } from "../tabs/ParametresTab";
 import { ScreenHeader } from "./ScreenHeader";
+import { useConfirm } from "./useConfirm";
 
 type SettingsScreenProps = {
 	error: string | null;
@@ -27,6 +28,7 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
 	const { t } = useTranslation();
 	const [importJson, setImportJson] = useState("");
+	const [confirmLogout, setConfirmLogout] = useConfirm();
 
 	async function handleImportProfile() {
 		try {
@@ -36,8 +38,8 @@ export function SettingsScreen({
 				!parsed.minecraftVersion ||
 				!parsed.profileTypeId ||
 				!parsed.graphicsModeId ||
-				!parsed.ramMb ||
-				!parsed.resolution
+				parsed.ramMb === undefined ||
+				parsed.resolution === undefined
 			) {
 				throw new Error(t("settings.import_error"));
 			}
@@ -53,7 +55,7 @@ export function SettingsScreen({
 			await refreshProfiles();
 		} catch (e) {
 			setError(
-				e instanceof Error ? e.message : t("settings.import_format_error"),
+				e instanceof Error && !(e instanceof SyntaxError) ? e.message : t("settings.import_format_error"),
 			);
 		}
 	}
@@ -66,11 +68,11 @@ export function SettingsScreen({
 			>
 				<button
 					type="button"
-					onClick={onLogout}
+					onClick={() => (confirmLogout ? onLogout() : setConfirmLogout(true))}
 					className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-divider px-3 py-2 text-[13.5px] font-medium text-neutral-300 transition-colors hover:border-danger hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
 				>
 					<LogOut className="size-3.5" />
-					Déconnexion
+					{confirmLogout ? "Confirmer la déconnexion" : "Déconnexion"}
 				</button>
 			</ScreenHeader>
 

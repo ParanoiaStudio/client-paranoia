@@ -25,6 +25,7 @@ export function LanguageSection({ lang, onChange }: { lang: Lang; onChange: (l: 
               key={l.id}
               type="button"
               onClick={() => onChange(l.id)}
+              aria-pressed={lang === l.id}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${FOCUS} ${
                 lang === l.id
                   ? "bg-accent/20 text-ink border border-accent/40 shadow-xs"

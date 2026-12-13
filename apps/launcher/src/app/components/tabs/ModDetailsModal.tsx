@@ -53,7 +53,7 @@ export function ModDetailsModal({ hit, isOpen, onClose, onInstall, isInstalling,
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} title={hit.title} maxWidth="max-w-5xl">
+      <Modal isOpen={isOpen} onClose={selectedImage ? () => setSelectedImage(null) : onClose} title={hit.title} maxWidth="max-w-5xl">
         <div className="flex flex-col h-full max-h-[80vh] overflow-hidden">
           <ModHeader
             hit={hit}

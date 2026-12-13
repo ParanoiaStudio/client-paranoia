@@ -49,7 +49,7 @@ jobs:
     uses: ./.github/workflows/build-mod.yml
 
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     needs: [checks, mod]
 
     steps:
@@ -132,6 +132,8 @@ jobs:
         run: node apps/backend/scripts/inject-client-mod.mjs mod-jars ${{ steps.release.outputs.tag }} ${{ github.repository }}
 
       - name: Build backend sidecar
+        env:
+          DISCORD_BUG_WEBHOOK_URL: ${{ secrets.DISCORD_BUG_WEBHOOK_URL }}
         run: |
           pnpm --filter @paranoia/backend build:sidecar
           cd apps/launcher/src-tauri/binaries
@@ -184,9 +186,6 @@ jobs:
           echo "catalogue: OK"
 
           kill -9 $PID 2>/dev/null || true
-
-      - name: Fetch ParanoiaMod jars to bundle
-        run: node scripts/fetch-paranoia-mod.mjs
 
       - name: Build macOS bundle
         working-directory: apps/launcher

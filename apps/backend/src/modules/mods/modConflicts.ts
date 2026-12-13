@@ -125,6 +125,8 @@ function readJar(zip: AdmZip, file: string, nested: boolean, depth = 0): LoadedM
 	return out;
 }
 
+const scanned = new Map<string, { stamp: string; all: LoadedMod[] }>();
+
 function scanJars(modsDir: string): TopJar[] {
 	if (!fs.existsSync(modsDir)) return [];
 	const jars: TopJar[] = [];
@@ -132,9 +134,15 @@ function scanJars(modsDir: string): TopJar[] {
 		if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".jar")) continue;
 		const full = path.join(modsDir, entry.name);
 		try {
-			const all = readJar(new AdmZip(full), entry.name, false);
+			const stat = fs.statSync(full);
+			const stamp = `${stat.size}:${stat.mtimeMs}`;
+			let all = scanned.get(full)?.stamp === stamp ? scanned.get(full)!.all : null;
+			if (!all) {
+				all = readJar(new AdmZip(full), entry.name, false);
+				scanned.set(full, { stamp, all });
+			}
 			const top = all[0];
-			if (top) jars.push({ file: entry.name, mtime: fs.statSync(full).mtimeMs, mod: top, all });
+			if (top) jars.push({ file: entry.name, mtime: stat.mtimeMs, mod: top, all });
 		} catch {
 			// Jar illisible : Fabric le signalera lui-même, on ne devine rien.
 		}
@@ -224,7 +232,7 @@ async function findDependency(id: string, mc: string, hints: string[]): Promise<
 
 const remove = (file: string): ConflictAction => ({ type: "delete", file });
 
-export async function analyzeInstance(profileId: string, mc: string, loaderVersion: string | null): Promise<ConflictReport> {
+export async function analyzeInstance(profileId: string, mc: string, loaderVersion: string | null, lookup = true): Promise<ConflictReport> {
 	const modsDir = path.join(instanceDir(profileId), "mods");
 	const jars = scanJars(modsDir);
 	const issues: ConflictIssue[] = [];
@@ -266,8 +274,8 @@ export async function analyzeInstance(profileId: string, mc: string, loaderVersi
 	if (loaderVersion) builtins.set("fabricloader", loaderVersion);
 
 	const hashes = new Map<string, string>();
-	await Promise.all(active.map(async (j) => hashes.set(j.file, await hashFile(path.join(modsDir, j.file), "sha1"))));
-	const modrinth = await lookupModrinth([...hashes.values()], mc);
+	if (lookup) await Promise.all(active.map(async (j) => hashes.set(j.file, await hashFile(path.join(modsDir, j.file), "sha1"))));
+	const modrinth = lookup ? await lookupModrinth([...hashes.values()], mc) : { updates: new Map(), current: new Map(), offline: true };
 	const updateOf = (file: string) => modrinth.updates.get(hashes.get(file) ?? "");
 	const updateOption = (j: TopJar, why: string): ConflictOption | null => {
 		const v = updateOf(j.file);
@@ -283,6 +291,8 @@ export async function analyzeInstance(profileId: string, mc: string, loaderVersi
 		const m = j.mod;
 		for (const [dep, predicate] of Object.entries(m.depends)) {
 			if (dep === "java") continue;
+			// Fournis par Fabric Loader lui-meme : jamais absents, meme quand sa version est encore inconnue.
+			if ((dep === "fabricloader" || dep === "mixinextras") && !builtins.has(dep) && !providers.has(dep)) continue;
 			const wanted = describePredicate(predicate);
 
 			const builtin = builtins.get(dep);

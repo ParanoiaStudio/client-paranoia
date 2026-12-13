@@ -1,7 +1,7 @@
 //! Résolution d'une version Minecraft : JSON Mojang/Fabric fusionné, règles
 //! par OS, bibliothèques, natives, assets, téléchargement et construction des arguments du jeu.
 
-use super::net::{download, file_ok, get_json, Algo};
+use super::net::{download, file_ok, get_json, safe_join, Algo};
 use futures_util::{stream, StreamExt};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -73,6 +73,46 @@ pub async fn load_vanilla(root: &Path, mc: &str) -> Result<Value, String> {
     tokio::fs::create_dir_all(path.parent().unwrap()).await.map_err(|e| e.to_string())?;
     tokio::fs::write(&path, serde_json::to_vec(&json).unwrap()).await.map_err(|e| e.to_string())?;
     Ok(json)
+}
+
+/// log4j < 2.17 (Log4Shell) : la parade est la configuration Mojang, que le jeu ne charge pas tout seul.
+fn vulnerable_log4j(libraries: &Value) -> bool {
+    libraries.as_array().into_iter().flatten().any(|l| {
+        let version = l["name"].as_str().and_then(|n| n.strip_prefix("org.apache.logging.log4j:log4j-core:"));
+        version.and_then(|v| v.split(['.', '-']).nth(1)?.parse::<u32>().ok()).is_some_and(|minor| minor < 17)
+    })
+}
+
+/// La console de Mojang sort en XML ; on lui donne le format texte de son fichier, que le launcher sait lire.
+fn text_console(xml: &str) -> Result<String, String> {
+    let layout = xml
+        .lines()
+        .map(str::trim)
+        .find(|l| l.starts_with("<PatternLayout "))
+        .ok_or("configuration log4j inattendue")?;
+    Ok(xml.replace("<XMLLayout />", layout).replace("<LegacyXMLLayout />", layout))
+}
+
+/// Argument JVM de la configuration de journalisation, pour les versions vulnérables seulement.
+pub async fn log_config(root: &Path, vanilla: &Value) -> Result<Option<String>, String> {
+    if !vulnerable_log4j(&vanilla["libraries"]) {
+        return Ok(None);
+    }
+    let client = &vanilla["logging"]["client"];
+    let (file, argument) = (&client["file"], client["argument"].as_str());
+    let (Some(id), Some(url), Some(argument)) = (file["id"].as_str(), file["url"].as_str(), argument) else {
+        return Err("configuration de securite log4j absente du manifeste".into());
+    };
+    let dir = root.join("assets").join("log_configs");
+    let original = safe_join(&dir, id)?;
+    let digest = file["sha1"].as_str().map(|h| (Algo::Sha1, h));
+    if !file_ok(&original, 0, digest).await {
+        download(url, &original, digest).await?;
+    }
+    let xml = tokio::fs::read_to_string(&original).await.map_err(|e| e.to_string())?;
+    let patched = safe_join(&dir, &format!("paranoia-{id}"))?;
+    tokio::fs::write(&patched, text_console(&xml)?).await.map_err(|e| e.to_string())?;
+    Ok(Some(argument.replace("${path}", &patched.to_string_lossy())))
 }
 
 pub async fn resolve(root: &Path, mc: &str, custom: Option<&str>) -> Result<Resolved, String> {
@@ -191,8 +231,10 @@ pub fn plan_libraries(root: &Path, libs: &[Value]) -> Libs {
 /// Télécharge en parallèle ce qui manque. Un fichier déjà présent à la bonne taille n'est jamais retouché.
 async fn fetch_all(items: Vec<Item>, label: &str, progress: &(dyn Fn(String, u32) + Send + Sync)) -> Result<(), String> {
     let mut missing = vec![];
+    // Deux objets d'assets peuvent partager une empreinte : un seul téléchargement par fichier.
+    let mut seen = HashSet::new();
     for it in items {
-        if !file_ok(&it.dest, it.size, None).await {
+        if seen.insert(it.dest.clone()) && !file_ok(&it.dest, it.size, None).await {
             missing.push(it);
         }
     }
@@ -343,4 +385,23 @@ pub fn build_args(i: ArgsInput) -> Vec<String> {
         args.push("--fullscreen".into());
     }
     args
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn secures_old_log4j_only() {
+        let libs = |v: &str| serde_json::json!([{ "name": format!("org.apache.logging.log4j:log4j-core:{v}") }]);
+        for v in ["2.0-beta9", "2.8.1", "2.14.1"] {
+            assert!(vulnerable_log4j(&libs(v)), "{v}");
+        }
+        assert!(!vulnerable_log4j(&libs("2.17.0")));
+        assert!(!vulnerable_log4j(&libs("2.25.2")));
+        let xml = "<Console>\n  <LegacyXMLLayout />\n</Console>\n  <PatternLayout pattern=\"%msg{nolookups}%n\" />\n";
+        let out = text_console(xml).unwrap();
+        assert!(!out.contains("XMLLayout"));
+        assert_eq!(out.matches("%msg{nolookups}").count(), 2);
+    }
 }

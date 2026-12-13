@@ -2,9 +2,10 @@
  * Stockage des profils d'instance (fichier JSON) : lecture, création avec
  * identifiant unique, mise à jour et date de dernière partie.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { paranoiaDataDir } from "../launcher/paths.js";
+import { instanceDir, paranoiaDataDir } from "../launcher/paths.js";
+import { readList, writeList } from "../launcher/jsonList.js";
 
 export interface StoredLauncherProfile {
   id: string;
@@ -13,8 +14,11 @@ export interface StoredLauncherProfile {
   profileTypeId: string;
   graphicsModeId: string;
   favorite: boolean;
+  /** 0 = réglage global */
   ramMb: number;
+  /** vide = réglage global */
   resolution: string;
+  v?: 2;
   optionsTxtPath?: string | undefined;
   createdAt: string;
   updatedAt: string;
@@ -34,15 +38,34 @@ function ensureStore() {
   }
 }
 
+// Avant la v2, chaque instance portait 4096 / 1920x1080 sans que le joueur l'ait
+// choisi, et les réglages globaux ne servaient à rien. Ces valeurs deviennent « global ».
+function migrate(p: StoredLauncherProfile): StoredLauncherProfile {
+  if (p.v === 2) return p;
+  return {
+    ...p,
+    v: 2,
+    ramMb: p.ramMb === 4096 ? 0 : p.ramMb,
+    resolution: p.resolution === "1920x1080" ? "" : p.resolution,
+  };
+}
+
 function readAll(): StoredLauncherProfile[] {
   ensureStore();
-  const raw = readFileSync(DB_PATH, "utf-8");
-  return JSON.parse(raw) as StoredLauncherProfile[];
+  return readList<StoredLauncherProfile>(DB_PATH).map(migrate);
 }
 
 function writeAll(profiles: StoredLauncherProfile[]) {
   ensureStore();
-  writeFileSync(DB_PATH, JSON.stringify(profiles, null, 2), "utf-8");
+  writeList(DB_PATH, profiles);
+}
+
+/** Fenêtre propre à l'instance (« 1600x900 »), sinon celle des réglages. */
+export function windowSize(resolution: string, fallback: { width: number; height: number }) {
+  const own = /^\s*(\d{3,4})\s*[x×]\s*(\d{3,4})\s*$/i.exec(resolution);
+  return own
+    ? { width: Number(own[1]), height: Number(own[2]) }
+    : { width: fallback.width, height: fallback.height };
 }
 
 export function listProfiles(): StoredLauncherProfile[] {
@@ -83,11 +106,13 @@ function slugify(text: string): string {
 
 function generateProfileId(name: string, existingIds: Set<string>): string {
   const base = slugify(name);
-  if (!existingIds.has(base)) {
+  // Une instance supprimée garde son dossier : la suivante ne doit pas en hériter.
+  const taken = (id: string) => existingIds.has(id) || existsSync(instanceDir(id));
+  if (!taken(base)) {
     return base;
   }
   let counter = 2;
-  while (existingIds.has(`${base}-${counter}`)) {
+  while (taken(`${base}-${counter}`)) {
     counter++;
   }
   return `${base}-${counter}`;
@@ -107,6 +132,7 @@ export function createProfile(
     favorite: profiles.length === 0,
     createdAt: now,
     updatedAt: now,
+    v: 2,
     ...input,
   };
 

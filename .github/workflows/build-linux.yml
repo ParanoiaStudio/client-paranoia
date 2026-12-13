@@ -136,6 +136,8 @@ jobs:
         run: node apps/backend/scripts/inject-client-mod.mjs mod-jars ${{ steps.release.outputs.tag }} ${{ github.repository }}
 
       - name: Build backend sidecar
+        env:
+          DISCORD_BUG_WEBHOOK_URL: ${{ secrets.DISCORD_BUG_WEBHOOK_URL }}
         run: |
           pnpm --filter @paranoia/backend build:sidecar
           ls -la apps/launcher/src-tauri/binaries/
@@ -190,9 +192,6 @@ jobs:
 
           kill -9 $PID 2>/dev/null || true
 
-      - name: Fetch ParanoiaMod jars to bundle
-        run: node scripts/fetch-paranoia-mod.mjs
-
       - name: Build Linux bundle
         working-directory: apps/launcher
         env:
@@ -230,7 +229,9 @@ jobs:
             exit 1
           fi
 
+          # GitHub remplace les espaces par des points dans le nom des fichiers publies.
           archive_name=$(basename "$archive")
+          archive_name="${archive_name// /.}"
           signature=$(tr -d '\r\n' < "$sig")
           version="${RELEASE_TAG#v}"
           pub_date=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
@@ -284,7 +285,6 @@ jobs:
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           name: Paranoia Client ${{ steps.release.outputs.tag }}
-          generate_release_notes: true
           prerelease: true
           fail_on_unmatched_files: false
           files: |

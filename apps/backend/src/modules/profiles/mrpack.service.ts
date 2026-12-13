@@ -2,14 +2,13 @@
  * Import d'un .mrpack : lit l'index, télécharge les fichiers listés et
  * copie les surcharges en refusant les chemins qui sortent de l'instance.
  */
-import { existsSync, mkdirSync, createWriteStream, writeFileSync } from "node:fs";
-import { dirname, resolve, sep } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve, sep } from "node:path";
 import AdmZip from "adm-zip";
-import axios from "axios";
+import { downloadVerified } from "../launcher/verifiedDownload.js";
 import { createProfile } from "./profiles.store.js";
 import { ensureInstanceLayout, instanceDir } from "../launcher/paths.js";
-import { ensureFabricApi } from "../launcher/fabricApi.js";
-import { pipeline } from "node:stream/promises";
+import { ensureFabricApi, findInstalledFabricApi } from "../launcher/fabricApi.js";
 import { logger } from "../../logger.js";
 
 function insideInstance(root: string, relative: string): string | null {
@@ -46,65 +45,55 @@ export async function importMrPack(archivePath: string) {
     minecraftVersion: minecraftVersion,
     profileTypeId: profileType,
     graphicsModeId: "fancy",
-    ramMb: 4096,
-    resolution: "1920x1080",
+    ramMb: 0,
+    resolution: "",
   });
   
   await ensureInstanceLayout(profile.id);
   const instDir = instanceDir(profile.id);
 
-  if (Array.isArray(indexData.files)) {
-    for (const file of indexData.files) {
-      if (file.downloads && file.downloads.length > 0) {
-        const url = file.downloads[0];
-        const targetPath = insideInstance(instDir, file.path);
-        if (!targetPath) {
-          logger.warn(`Chemin suspect ignore dans le mrpack: ${file.path}`);
-          continue;
-        }
-        const targetDir = dirname(targetPath);
-        
-        if (!existsSync(targetDir)) {
-          mkdirSync(targetDir, { recursive: true });
-        }
-        
-        try {
-          logger.info(`Téléchargement de ${url} vers ${targetPath}`);
-          const response = await axios({
-            url,
-            method: 'GET',
-            responseType: 'stream'
-          });
-          
-          await pipeline(response.data, createWriteStream(targetPath));
-        } catch (e) {
-          console.error(`Échec du téléchargement de ${url}:`, e);
-        }
-      }
+  const failed: string[] = [];
+  for (const file of Array.isArray(indexData.files) ? indexData.files : []) {
+    const url = file.downloads?.[0];
+    if (!url || file.env?.client === "unsupported") continue;
+    const targetPath = insideInstance(instDir, file.path);
+    if (!targetPath) {
+      logger.warn(`Chemin suspect ignore dans le mrpack: ${file.path}`);
+      continue;
+    }
+    const digest = file.hashes?.sha512
+      ? { algorithm: "sha512" as const, value: file.hashes.sha512 }
+      : { algorithm: "sha1" as const, value: String(file.hashes?.sha1 ?? "") };
+    try {
+      // un second essai absorbe une coupure passagère du CDN
+      await downloadVerified(url, targetPath, digest).catch(() => downloadVerified(url, targetPath, digest));
+    } catch (err) {
+      logger.warn({ err }, `Echec du telechargement de ${url}`);
+      failed.push(basename(targetPath));
     }
   }
 
-  const overridesPrefix = "overrides/";
-  for (const entry of zipEntries) {
-    if (entry.entryName.startsWith(overridesPrefix) && !entry.isDirectory) {
-      const relativePath = entry.entryName.substring(overridesPrefix.length);
-      const targetPath = insideInstance(instDir, relativePath);
+  // client-overrides passe après : il a le dernier mot sur overrides.
+  for (const prefix of ["overrides/", "client-overrides/"]) {
+    for (const entry of zipEntries) {
+      if (!entry.entryName.startsWith(prefix) || entry.isDirectory) continue;
+      const targetPath = insideInstance(instDir, entry.entryName.substring(prefix.length));
       if (!targetPath) {
         logger.warn(`Chemin suspect ignore dans les overrides: ${entry.entryName}`);
         continue;
       }
-      const targetDir = dirname(targetPath);
-
-      if (!existsSync(targetDir)) {
-        mkdirSync(targetDir, { recursive: true });
-      }
-
+      mkdirSync(dirname(targetPath), { recursive: true });
       writeFileSync(targetPath, entry.getData());
     }
   }
 
+  // La version livrée par le pack reste : ensureFabricApi la remplacerait par la plus récente.
+  if (fabricVersion && !findInstalledFabricApi(instDir)) {
+    void ensureFabricApi(instDir, minecraftVersion, () => {}).catch(e => console.warn(e));
+  }
 
-  void ensureFabricApi(instDir, minecraftVersion, () => {}).catch(e => console.warn(e));
-
-  return profile;
+  const warnings = failed.length
+    ? [`${failed.length} fichier(s) non telecharge(s), le modpack est incomplet : ${failed.join(", ")}`]
+    : [];
+  return { profile, warnings };
 }

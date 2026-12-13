@@ -20,10 +20,14 @@ const TOKEN_ENDPOINT = () => `${LIVE()}/oauth20_token.srf`;
 export class EchecRenouvellement extends Error {
   readonly definitif: boolean;
 
-  constructor(message: string, definitif: boolean) {
+  /** Code OAuth renvoye par Microsoft (authorization_pending, invalid_grant...). */
+  readonly code: string;
+
+  constructor(message: string, definitif: boolean, code = "") {
     super(message);
     this.name = "EchecRenouvellement";
     this.definitif = definitif;
+    this.code = code;
   }
 }
 
@@ -76,6 +80,7 @@ async function requestOauthTokens(
     throw new EchecRenouvellement(
       `Microsoft a refuse le renouvellement (${response.status}${code ? ` ${code}` : ""})`,
       code === "invalid_grant",
+      code,
     );
   }
 
@@ -99,7 +104,7 @@ async function etape(
   }
 
   if (!response.ok) {
-    throw new EchecRenouvellement(`${nom} a repondu ${response.status}`, false);
+    throw new EchecRenouvellement(`${nom} a repondu ${response.status}`, false, String(response.status));
   }
   return response;
 }
@@ -108,7 +113,8 @@ async function resolveMinecraftAccount(
   oauthToken: string,
   refreshToken: string,
 ): Promise<MinecraftAccountTokens> {
-  const xblRes = await etape("Xbox Live", `${XBL()}/user/authenticate`, {
+  // Prefixe du ticket selon la connexion: "d=" (page web), "t=" (connexion par code).
+  const xbox = (prefixe: string) => etape("Xbox Live", `${XBL()}/user/authenticate`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json; charset=utf-8",
@@ -118,11 +124,15 @@ async function resolveMinecraftAccount(
       Properties: {
         AuthMethod: "RPS",
         SiteName: "user.auth.xboxlive.com",
-        RpsTicket: `d=${oauthToken}`,
+        RpsTicket: `${prefixe}=${oauthToken}`,
       },
       RelyingParty: "http://auth.xboxlive.com",
       TokenType: "JWT",
     }),
+  });
+  const xblRes = await xbox("d").catch((err) => {
+    if (err instanceof EchecRenouvellement && err.code === "400") return xbox("t");
+    throw err;
   });
   const xblData = await xblRes.json();
 
@@ -201,6 +211,49 @@ export async function completeMicrosoftCallback(opts: {
   );
 
   return resolveMinecraftAccount(oauthToken, refreshToken);
+}
+
+/**
+ * Connexion par code (device flow): le joueur saisit un code sur
+ * microsoft.com/link, sur n'importe quel appareil. Contourne les PC ou la page
+ * de connexion Microsoft repond "Bad Request".
+ */
+export async function startDeviceLogin() {
+  const res = await etape("Microsoft", `${LIVE()}/oauth20_connect.srf`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: MINECRAFT_CLIENT_ID,
+      scope: "service::user.auth.xboxlive.com::MBI_SSL",
+      response_type: "device_code",
+    }).toString(),
+  });
+  const data = await res.json();
+  return {
+    userCode: String(data.user_code),
+    deviceCode: String(data.device_code),
+    verificationUri: String(data.verification_uri),
+    interval: Number(data.interval) || 5,
+    expiresIn: Number(data.expires_in) || 900,
+  };
+}
+
+/** null tant que le joueur n'a pas valide le code. */
+export async function pollDeviceLogin(deviceCode: string): Promise<MinecraftAccountTokens | null> {
+  let tokens;
+  try {
+    tokens = await requestOauthTokens(
+      new URLSearchParams({
+        client_id: MINECRAFT_CLIENT_ID,
+        device_code: deviceCode,
+        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+      }),
+    );
+  } catch (err) {
+    if (err instanceof EchecRenouvellement && (err.code === "authorization_pending" || err.code === "slow_down")) return null;
+    throw err;
+  }
+  return resolveMinecraftAccount(tokens.oauthToken, tokens.refreshToken);
 }
 
 export async function refreshMicrosoftAccount(

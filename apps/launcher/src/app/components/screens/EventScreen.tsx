@@ -8,6 +8,7 @@ import { CircleNotchIcon as Loader2, PlayIcon as Play, SquareIcon as Square } fr
 import type { EventConfiguration, LauncherProfile } from "@paranoia/contracts";
 
 import { Mascotte } from "../shell/Mascotte";
+import { useConfirm } from "./useConfirm";
 import type { LaunchStatusResponse } from "../../../shared/api/launcherClient";
 import { importUrl } from "../../../shared/api/profilesClient";
 
@@ -32,12 +33,20 @@ export function EventScreen({ event, profiles, running, status, onRefresh, onPla
 	useEffect(() => {
 		if (!intro) return;
 		const timer = setTimeout(() => setIntro(false), 10_000);
-		const skip = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") setIntro(false); };
+		const skip = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") setIntro(false); };
 		window.addEventListener("keydown", skip);
 		return () => { clearTimeout(timer); window.removeEventListener("keydown", skip); };
 	}, [intro]);
 
 	const racine = useRef<HTMLDivElement>(null);
+
+	// Couper un jeu ouvert perd la progression non sauvegardée : on confirme.
+	const [confirmStop, setConfirmStop] = useConfirm();
+	function stop() {
+		if (status.state === "running" && !confirmStop) return setConfirmStop(true);
+		setConfirmStop(null);
+		onStop();
+	}
 
 	useLayoutEffect(() => {
 		if (intro || !event) return;
@@ -118,14 +127,14 @@ export function EventScreen({ event, profiles, running, status, onRefresh, onPla
 					<div className="relative flex flex-col items-start gap-2">
 						<button
 							type="button"
-							onClick={running ? onStop : () => void play()}
+							onClick={running ? stop : () => void play()}
 							disabled={!running && installing}
 							className={`flex min-h-12 items-center gap-2 rounded-full px-8 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
 								running ? "bg-red-700 text-white hover:bg-red-800" : "bg-ink text-ground hover:opacity-85"
 							}`}
 						>
 							{running ? <Square className="size-4" weight="fill" /> : installing ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" weight="fill" />}
-							{running ? "Arrêter" : installing ? "Téléchargement du pack" : "Jouer"}
+							{running ? (confirmStop && status.state === "running" ? "Confirmer l'arrêt" : "Arrêter") : installing ? "Téléchargement du pack" : "Jouer"}
 						</button>
 						{running && status.text && <p role="status" className="m-0 text-sm text-neutral-300">{status.text}</p>}
 						{failure && <p role="alert" className="m-0 text-sm text-danger">{failure}</p>}

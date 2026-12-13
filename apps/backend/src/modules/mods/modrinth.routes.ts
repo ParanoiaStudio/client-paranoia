@@ -6,6 +6,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { exportProfile } from "../profiles/profiles.store.js";
 import { ModpackError, installModpack } from "./modpacks.service.js";
+import { UnknownArchiveError } from "../profiles/archive.importer.js";
 import { getManifest } from "../catalog/catalog.routes.js";
 import { analyzeInstance, applyFixes, resolveLoaderVersion } from "./modConflicts.js";
 import {
@@ -16,6 +17,7 @@ import {
   removeMod,
   searchMods,
   toggleMod,
+  ModToggleConflictError,
   type ModContentType,
 } from "./modrinth.service.js";
 
@@ -97,7 +99,7 @@ modsRouter.post("/modpacks/install", async (req, res, next) => {
     const { profile, warnings } = await installModpack(modpackSchema.parse(req.body));
     return res.status(201).json({ ...profile, warnings });
   } catch (err) {
-    if (err instanceof ModpackError) {
+    if (err instanceof ModpackError || err instanceof UnknownArchiveError) {
       return res.status(422).json({ message: err.message });
     }
     return next(err);
@@ -125,6 +127,7 @@ modsRouter.post("/installed/:profileId/:fileName/toggle", async (req, res, next)
     }
     return res.json(updated);
   } catch (err) {
+    if (err instanceof ModToggleConflictError) return res.status(409).json({ message: err.message });
     return next(err);
   }
 });
@@ -151,7 +154,9 @@ modsRouter.get("/conflicts/:profileId", async (req, res, next) => {
     }
     const manifest = getManifest(profile.minecraftVersion, profile.profileTypeId, profile.graphicsModeId);
     const loader = resolveLoaderVersion(profile.minecraftVersion, manifest.fabricLoaderVersion);
-    return res.json(await analyzeInstance(profile.id, profile.minecraftVersion, loader));
+    // Modrinth ne sert qu'à proposer des correctifs : inutile de l'interroger si rien n'est à corriger.
+    const quick = await analyzeInstance(profile.id, profile.minecraftVersion, loader, false);
+    return res.json(quick.issues.length ? await analyzeInstance(profile.id, profile.minecraftVersion, loader) : quick);
   } catch (err) {
     return next(err);
   }

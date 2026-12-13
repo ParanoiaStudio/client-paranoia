@@ -121,6 +121,7 @@ export function ModsScreen({
 	}, [profile?.id, kind, isModpack, profile]);
 
 	async function loadMore() {
+		const id = requestId.current;
 		setLoadingMore(true);
 		try {
 			const result = await searchMods({
@@ -131,8 +132,10 @@ export function ModsScreen({
 				limit: PAGE_SIZE,
 				offset: hits.length,
 			});
+			if (id !== requestId.current) return;
 			setHits((current) => [...current, ...result.hits.filter((h) => !current.some((c) => c.projectId === h.projectId))]);
 		} catch (err) {
+			if (id !== requestId.current) return;
 			setNotice({ tone: "error", text: err instanceof Error ? err.message : "Chargement impossible" });
 		} finally {
 			setLoadingMore(false);
@@ -159,11 +162,11 @@ export function ModsScreen({
 			const loader = kind === "mod" ? "fabric" : undefined;
 
 			let versions = await listProjectVersions(hit.projectId, { gameVersion: profile.minecraftVersion, loader });
-			if (versions.length === 0 && kind === "mod") versions = await listProjectVersions(hit.projectId, { loader });
-			if (versions.length === 0) versions = await listProjectVersions(hit.projectId, {});
+			// Un mod d'une autre version ferait planter le jeu ; packs et shaders, eux, restent tolérants.
+			if (versions.length === 0 && kind !== "mod") versions = await listProjectVersions(hit.projectId, {});
 
 			const version = versions[0];
-			if (!version) throw new Error(`Aucune version téléchargeable pour « ${hit.title} ».`);
+			if (!version) throw new Error(`« ${hit.title} » n'a pas de version pour Minecraft ${profile.minecraftVersion}.`);
 
 			const result = await installMod({
 				profileId: profile.id,
@@ -265,7 +268,7 @@ export function ModsScreen({
 				</p>
 			</div>
 
-			<div aria-live="polite">
+			<div aria-live="polite" className="sticky -top-6 z-10 bg-ground">
 				{notice && (
 					<div
 						role={notice.tone === "error" ? "alert" : "status"}
@@ -441,6 +444,7 @@ function ResultRow({
 				type="button"
 				onClick={onInstall}
 				disabled={disabled || installed}
+				aria-label={`${busy ? "Installation de" : installed ? "Déjà installé :" : isModpack ? "Créer l'instance" : "Installer"} ${hit.title}`}
 				className={`flex h-9 shrink-0 items-center gap-2 rounded-md border px-3.5 text-[13px] font-medium transition-[background-color,border-color,transform] active:scale-[0.98] disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
 					installed
 						? "border-transparent text-neutral-400"

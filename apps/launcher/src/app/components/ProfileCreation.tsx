@@ -34,6 +34,7 @@ type ProfileCreationProps = {
 	keybindSource: string;
 	setKeybindSource: (v: string) => void;
 	detectedProfiles: DetectedProfile[];
+	detectionDone: boolean;
 	ownProfiles: LauncherProfile[];
 	profileType: string;
 	setProfileType: (t: string) => void;
@@ -68,6 +69,7 @@ export function ProfileCreation({
 	keybindSource,
 	setKeybindSource,
 	detectedProfiles,
+	detectionDone,
 	ownProfiles,
 	profileType,
 	setProfileType,
@@ -96,7 +98,7 @@ export function ProfileCreation({
 				} else if (canCreate) handleInstall();
 			}}
 		>
-			<fieldset disabled={installing} className="flex min-h-[26rem] flex-1 flex-col gap-6 p-6">
+			<fieldset disabled={installing} className="flex h-[min(28rem,calc(90vh-11rem))] min-h-0 flex-col gap-4 p-6">
 				<p className="m-0 text-xs font-black uppercase text-neutral-400">
 					{step + 1} / {STEPS.length} · {STEPS[step]}
 				</p>
@@ -176,20 +178,14 @@ export function ProfileCreation({
 
 					{step === 2 && (
 					<div>
-						<Label>{t("wizard.version_label")}</Label>
-						<VersionPicker config={config} value={minecraftVersion} onChange={setMinecraftVersion} />
-						{noClientMod && (
-							<p className="mt-2 text-xs text-warning/90">
-								Pas de client Paranoia pour cette version : l'instance se lancera en Minecraft normal.
-								Versions couvertes : {config?.clientModVersions?.join(", ")}.
-							</p>
-						)}
-						{config?.latestSnapshot === minecraftVersion && (
-							<p className="mt-2 text-xs text-warning/90">
-								Version de test de Mojang. Fabric et les mods d'optimisation manquent parfois, et un monde
-								ouvert dans une snapshot ne se rouvre pas toujours avant. À réserver à un profil dédié.
-							</p>
-						)}
+						<VersionPicker
+							config={config}
+							value={minecraftVersion}
+							onChange={(v) => {
+								setMinecraftVersion(v);
+								setStep(3); // choisir une version = « Suivant »
+							}}
+						/>
 					</div>
 					)}
 
@@ -225,7 +221,7 @@ export function ProfileCreation({
 								)}
 								<option value="auto">{t("wizard.auto")}</option>
 								<optgroup label={t("wizard.detected")}>
-									{detectedProfiles.length === 0 && <option disabled>{t("wizard.searching")}</option>}
+									{detectedProfiles.length === 0 && <option disabled>{detectionDone ? "Aucun autre launcher détecté" : t("wizard.searching")}</option>}
 									{detectedProfiles.map((p) => (
 										<option key={p.id} value={p.id}>
 											{p.label}
@@ -235,6 +231,21 @@ export function ProfileCreation({
 							</select>
 						)}
 					</div>
+					)}
+					{step >= 2 && (
+						<div>
+						{noClientMod && (
+							<p className="mt-2 text-xs text-warning/90">
+								Pas de client Paranoia pour cette version : l'instance se lancera en Minecraft normal.
+							</p>
+						)}
+						{config?.latestSnapshot === minecraftVersion && (
+							<p className="mt-2 text-xs text-warning/90">
+								Version de test de Mojang. Fabric et les mods d'optimisation manquent parfois, et un monde
+								ouvert dans une snapshot ne se rouvre pas toujours avant. À réserver à un profil dédié.
+							</p>
+						)}
+						</div>
 					)}
 				</div>
 			</fieldset>
