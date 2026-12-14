@@ -1,6 +1,6 @@
 //! Racine : amorçage, connexion, navigation entre écrans et fenêtres superposées (comme `App.tsx`).
 
-use crate::overlays::{AppOverlays, ModConflictModal, UpdateModal};
+use crate::overlays::{AppOverlays, UpdateModal};
 use crate::screens::*;
 use crate::shell::{mascotte::Mascotte, sidebar::Sidebar, title_bar::TitleBar};
 use crate::state::{App as AppState, Screen};
@@ -75,7 +75,6 @@ fn Shell() -> impl IntoView {
                 }}
             </div>
             <UpdateModal/>
-            <ModConflictModal/>
             <AppOverlays/>
         </div>
     }

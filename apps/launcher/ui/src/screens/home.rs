@@ -11,7 +11,6 @@ fn fallback_status(state: &str) -> &'static str {
         "downloading_assets" => "Téléchargement des ressources…",
         "launching" => "Démarrage du jeu…",
         "running" => "Minecraft en cours d'exécution",
-        "mod_conflict" => "Des mods ne sont pas compatibles",
         "error" => "Le lancement a échoué",
         _ => "Prêt",
     }

@@ -197,60 +197,6 @@ pub struct ModProject {
     pub updated: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "lowercase")]
-pub enum ConflictAction {
-    Delete { file: String },
-    Install {
-        #[serde(rename = "versionId")]
-        version_id: String,
-    },
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
-#[serde(default)]
-pub struct ConflictOption {
-    pub id: String,
-    pub label: String,
-    pub actions: Vec<ConflictAction>,
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
-#[serde(default)]
-pub struct ConflictIssue {
-    pub id: String,
-    pub kind: String,
-    pub blocking: bool,
-    pub title: String,
-    pub explanation: String,
-    pub files: Vec<String>,
-    pub options: Vec<ConflictOption>,
-    pub recommended: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
-#[serde(rename_all = "camelCase", default)]
-pub struct ConflictReport {
-    pub minecraft_version: String,
-    pub loader_version: Option<String>,
-    pub mod_count: u32,
-    pub issues: Vec<ConflictIssue>,
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
-#[serde(default)]
-pub struct FixFailure {
-    pub label: String,
-    pub error: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
-#[serde(default)]
-pub struct FixResult {
-    pub applied: u32,
-    pub failed: Vec<FixFailure>,
-}
-
 #[derive(Debug, Clone, PartialEq, Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LogFile {

@@ -5,9 +5,7 @@
 mod auth;
 pub mod ban;
 mod catalog;
-mod conflicts;
 mod cosmetics;
-mod fabric_version;
 mod imports;
 mod instance;
 pub mod launch_plan;
@@ -120,9 +118,6 @@ pub async fn api(method: String, path: String, body: Option<Value>) -> ApiResult
         ("POST", ["profiles", "migrate"]) => imports::migrate(body),
         ("POST", ["profiles", "import"]) => json(&profiles::create(body)?),
         ("POST", ["profiles", id, "import-keybinds"]) => imports::import_keybinds(id, &body),
-
-        ("GET", ["mods", "conflicts", id]) => conflicts::analyze(id).await,
-        ("POST", ["mods", "conflicts", id, "fix"]) => conflicts::apply_fixes(id, &body).await,
 
         ("GET", ["news"]) => Ok(site::news().await),
         ("POST", ["reports", "bug"]) => site::bug_report(&body).await,

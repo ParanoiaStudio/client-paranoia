@@ -211,14 +211,6 @@ pub async fn install_modpack(project_id: &str, version_id: Option<String>, name:
     post("/v1/mods/modpacks/install", json!({ "projectId": project_id, "versionId": version_id, "name": name })).await
 }
 
-pub async fn mod_conflicts(profile_id: &str) -> ApiResult<ConflictReport> {
-    get(&format!("/v1/mods/conflicts/{}", enc(profile_id))).await
-}
-
-pub async fn fix_conflicts(profile_id: &str, groups: Value) -> ApiResult<FixResult> {
-    post(&format!("/v1/mods/conflicts/{}/fix", enc(profile_id)), json!({ "groups": groups })).await
-}
-
 // Lancement, journaux, Java
 
 pub async fn launch(profile_id: &str, minecraft_version: &str, ram_mb: u32, account_id: &str) -> ApiResult<()> {

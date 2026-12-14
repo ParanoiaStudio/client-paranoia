@@ -45,13 +45,6 @@ pub enum Overlay {
 }
 
 #[derive(Clone, PartialEq, Debug)]
-pub struct ConflictState {
-    pub profile: Profile,
-    pub report: Option<ConflictReport>,
-    pub after_crash: bool,
-}
-
-#[derive(Clone, PartialEq, Debug)]
 pub enum UpdateState {
     Idle,
     Available { version: String, notes: String },
@@ -101,7 +94,6 @@ pub struct App {
 
     pub running: RwSignal<bool>,
     pub status: RwSignal<LaunchStatus>,
-    pub conflict: RwSignal<Option<ConflictState>>,
     pub mod_count: RwSignal<Option<usize>>,
     pub lobby_cape: RwSignal<Option<String>>,
     pub update: RwSignal<UpdateState>,
@@ -147,7 +139,6 @@ impl App {
             processing: RwSignal::new(false),
             running: RwSignal::new(false),
             status: RwSignal::new(LaunchStatus { state: "idle".into(), ..Default::default() }),
-            conflict: RwSignal::new(None),
             mod_count: RwSignal::new(None),
             lobby_cape: RwSignal::new(None),
             update: RwSignal::new(UpdateState::Idle),
@@ -528,10 +519,6 @@ impl App {
                 let Ok(next) = api::launch_status(&id).await else { return };
                 let was_running = self.running.get_untracked();
                 match next.state.as_str() {
-                    "mod_conflict" if was_running => {
-                        self.running.set(false);
-                        self.open_conflict_after_crash();
-                    }
                     "error" if was_running => {
                         self.running.set(false);
                         self.set_error(next.text.clone());
@@ -554,32 +541,15 @@ impl App {
         self.profiles.with_untracked(|ps| ps.iter().find(|p| p.id == sel).or_else(|| ps.first()).map(|p| p.id.clone()))
     }
 
-    fn open_conflict_after_crash(self) {
-        let Some(profile) = self.main_profile_untracked().and_then(|id| self.profiles.with_untracked(|ps| ps.iter().find(|p| p.id == id).cloned())) else { return };
-        spawn_local(async move {
-            let report = api::mod_conflicts(&profile.id).await.ok();
-            self.conflict.set(Some(ConflictState { profile, report, after_crash: true }));
-        });
-    }
-
     pub fn play(self, profile: Profile) {
         self.overlay.set(Overlay::None);
         self.screen.set(Screen::Home);
-        self.launch(profile, false);
+        self.launch(profile);
     }
 
-    pub fn launch(self, target: Profile, skip_conflict_check: bool) {
+    pub fn launch(self, target: Profile) {
         let Some(account) = self.account.get_untracked() else { return };
         spawn_local(async move {
-            if !skip_conflict_check {
-                if let Ok(report) = api::mod_conflicts(&target.id).await {
-                    if needs_attention(&target.id, &report) {
-                        self.conflict.set(Some(ConflictState { profile: target, report: Some(report), after_crash: false }));
-                        return;
-                    }
-                }
-            }
-            self.conflict.set(None);
             self.running.set(true);
             self.status.set(LaunchStatus { state: "idle".into(), progress: 0.0, text: "Initialisation...".into() });
             if let Err(e) = api::launch(&target.id, &target.minecraft_version, target.ram_mb, &account.id).await {
@@ -599,20 +569,6 @@ impl App {
             }
         });
     }
-}
-
-fn ignored_key(profile_id: &str) -> String {
-    format!("paranoia.ignoredModIssues.{profile_id}")
-}
-
-pub fn ignore_mod_issues(profile_id: &str, report: &ConflictReport) {
-    let ids: Vec<&str> = report.issues.iter().map(|i| i.id.as_str()).collect();
-    util::storage_set(&ignored_key(profile_id), &serde_json::to_string(&ids).unwrap_or_default());
-}
-
-fn needs_attention(profile_id: &str, report: &ConflictReport) -> bool {
-    let ignored: Vec<String> = util::storage_get(&ignored_key(profile_id)).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-    report.issues.iter().any(|i| i.blocking || !ignored.contains(&i.id))
 }
 
 fn replace_account(list: &mut [Account], usable: &Account) {
