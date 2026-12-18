@@ -6,6 +6,8 @@ import path from "node:path";
 import JSZip from "jszip";
 import { createProfile } from "./profiles.store.js";
 import { instanceDir } from "../launcher/paths.js";
+import { resolveInsideRoot } from "../launcher/verifiedDownload.js";
+import { logger } from "../../logger.js";
 
 async function resolveModrinthHash(hash: string): Promise<string | null> {
 	try {
@@ -41,8 +43,8 @@ export async function importLunarPack(filePath: string) {
 		minecraftVersion: metadata.gameVersion || metadata.majorGameVersion || "1.21.1",
 		profileTypeId: metadata.loaders?.includes("fabric") ? "fabric" : "vanilla",
 		graphicsModeId: "fast",
-		ramMb: 4096,
-		resolution: "1920x1080"
+		ramMb: 0,
+		resolution: ""
 	});
 
 	const targetDir = instanceDir(profile.id);
@@ -51,7 +53,14 @@ export async function importLunarPack(filePath: string) {
 	const extractPromises = Object.entries(zip.files)
 		.filter(([rel, f]) => rel.startsWith("overrides/") && !f.dir)
 		.map(async ([rel, f]) => {
-			const targetPath = path.join(targetDir, rel.replace(/^overrides\//, ""));
+			let targetPath: string;
+			try {
+				// JSZip ne neutralise pas les "..\" : sous Windows ils sortiraient de l'instance.
+				targetPath = resolveInsideRoot(targetDir, rel.slice("overrides/".length));
+			} catch {
+				logger.warn(`Chemin suspect ignore dans les overrides: ${rel}`);
+				return;
+			}
 			fs.mkdirSync(path.dirname(targetPath), { recursive: true });
 			const buffer = await f.async("nodebuffer");
 			fs.writeFileSync(targetPath, buffer);

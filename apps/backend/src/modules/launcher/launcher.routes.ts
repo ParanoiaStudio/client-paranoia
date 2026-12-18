@@ -10,7 +10,7 @@ import {
 	clearGameLogs,
 	getLiteralLogFile,
 } from "./launcher.service.js";
-import { markProfilePlayed } from "../profiles/profiles.store.js";
+import { markProfilePlayed, windowSize } from "../profiles/profiles.store.js";
 import { detecteJava, sondeJava } from "./javaDetect.js";
 import { sessionDeLancement } from "../auth/auth.session.js";
 import { EchecRenouvellement } from "../auth/auth.microsoft.js";
@@ -24,7 +24,7 @@ import { prepareInstanceOptions } from "./launcher.instance.js";
 import { exportProfile } from "../profiles/profiles.store.js";
 import { readSettings } from "../settings/settings.store.js";
 import { getManifest } from "../catalog/catalog.routes.js";
-import { disableInstanceCopies, paranoiaModArtifact, pruneOldJars } from "../paranoiaMod/paranoiaMod.service.js";
+import { disableInstanceCopies, paranoiaModArtifact } from "../paranoiaMod/paranoiaMod.service.js";
 import { minecraftVersionType } from "../catalog/minecraftVersions.js";
 import { setIdlePresence, setPlayingPresence } from "../discord/discord.service.js";
 
@@ -39,7 +39,7 @@ const profileIdSchema = z
 const playSchema = z.object({
 	profileId: profileIdSchema,
 	minecraftVersion: z.string().min(1).max(64).regex(/^[A-Za-z0-9._-]+$/),
-	ramMb: z.number().int().min(512).max(131072),
+	ramMb: z.union([z.literal(0), z.number().int().min(512).max(131072)]),
 	account: z.object({
 		id: z.string().optional(),
 		minecraftUuid: z.string().min(1).max(64).regex(/^[A-Za-z0-9-]+$/),
@@ -131,9 +131,10 @@ launcherRouter.post("/plan", async (req, res, next) => {
 		// ParanoiaMod remplace l'ancien mod client là où il couvre la version ; ailleurs, l'ancien reste.
 		// toujours redemandé au lancement : une version publiée il y a une minute doit être prise
 		const paranoiaMod = await paranoiaModArtifact(profile.minecraftVersion, true);
-		if (paranoiaMod) pruneOldJars(paranoiaMod.fileName, profile.minecraftVersion);
 		const clientMod = paranoiaMod ?? manifest.clientMod ?? null;
 		const settings = readSettings();
+		const userJvmArgs = settings.jvmArgs.split(/\s+/).filter(Boolean);
+		const flags = tuningFlags(8, userJvmArgs);
 		const gameDir = instanceDir(body.profileId);
 		if (paranoiaMod) disableInstanceCopies(gameDir, addLog);
 		await prepareInstanceOptions(gameDir, profile, settings, addLog);
@@ -152,12 +153,11 @@ launcherRouter.post("/plan", async (req, res, next) => {
 			clientMod,
 			ramMaxMb: body.ramMb || settings.ramMaxMb,
 			ramMinMb: Math.min(settings.ramMinMb, body.ramMb || settings.ramMaxMb),
-			width: settings.width,
-			height: settings.height,
+			...windowSize(profile.resolution, settings),
 			fullscreen: settings.fullscreen,
 			// le launcher installe et met à jour ParanoiaMod : son auto-update reste coupé
-			tuningFlags: paranoiaMod ? [...tuningFlags(8), "-Daurora.managed=true"] : tuningFlags(8),
-			userJvmArgs: settings.jvmArgs.split(/\s+/).filter(Boolean),
+			tuningFlags: paranoiaMod ? [...flags, "-Daurora.managed=true"] : flags,
+			userJvmArgs,
 			banCheck: Boolean(env.BAN_API_URL),
 		});
 	} catch (err) {
@@ -173,7 +173,7 @@ launcherRouter.post("/plan", async (req, res, next) => {
 });
 
 launcherRouter.post("/logs/append", (req, res) => {
-	const { lines } = z.object({ lines: z.array(z.string().max(8192)).max(2000) }).parse(req.body);
+	const { lines } = z.object({ lines: z.array(z.string().transform((line) => line.slice(0, 8192))).max(2000) }).parse(req.body);
 	for (const line of lines) addLog(line);
 	res.json({ status: "ok" });
 });

@@ -9,11 +9,15 @@ import { importLunarPack } from "./lunar.importer.js";
 import { importArchive } from "./archive.importer.js";
 import { logger } from "../../logger.js";
 
-export async function importProfilesFromPaths(paths: string[]) {
+/** Un fichier raté n'arrête pas les autres ; les problèmes sont rendus pour être affichés. */
+export async function importProfilesFromPaths(paths: string[]): Promise<string[]> {
+	const problems: string[] = [];
 	for (const filePath of paths) {
+		const name = path.basename(filePath);
+		try {
 		logger.info({ filePath }, "[Import] Traitement du fichier");
 		if (!fs.existsSync(filePath)) {
-			console.error("[Import] Le fichier n'existe pas:", filePath);
+			problems.push(`${name} : fichier introuvable`);
 			continue;
 		}
 
@@ -28,8 +32,8 @@ export async function importProfilesFromPaths(paths: string[]) {
 				minecraftVersion: content.minecraftVersion || "1.20.4",
 				profileTypeId: content.profileTypeId || "vanilla",
 				graphicsModeId: content.graphicsModeId || "fast",
-				ramMb: content.ramMb || 4096,
-				resolution: content.resolution || "1920x1080",
+				ramMb: content.ramMb || 0,
+				resolution: content.resolution || "",
 				optionsTxtPath: content.optionsTxtPath
 			});
 		} else if (ext === ".lcpack") {
@@ -37,19 +41,24 @@ export async function importProfilesFromPaths(paths: string[]) {
 			await importLunarPack(filePath);
 		} else if (ext === ".mrpack" || ext === ".zip") {
 			const { warnings } = await importArchive(filePath);
-			for (const warning of warnings) {
-				logger.warn({ filePath }, `[Import] ${warning}`);
-			}
+			problems.push(...warnings.map((w) => `${name} : ${w}`));
 		} else if (fs.statSync(filePath).isDirectory()) {
 			createProfile({
 				name: path.basename(filePath),
 				minecraftVersion: "1.20.4",
 				profileTypeId: "vanilla",
 				graphicsModeId: "fast",
-				ramMb: 4096,
-				resolution: "1920x1080",
+				ramMb: 0,
+				resolution: "",
 				optionsTxtPath: path.join(filePath, "options.txt")
 			});
+		} else {
+			problems.push(`${name} : format non reconnu`);
+		}
+		} catch (err) {
+			logger.warn({ err, filePath }, "[Import] echec");
+			problems.push(`${name} : ${err instanceof Error ? err.message : String(err)}`);
 		}
 	}
+	return problems;
 }

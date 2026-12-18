@@ -3,8 +3,8 @@
 //! et enchaînement installation → arguments → processus Minecraft.
 
 mod java;
-mod mods;
-mod net;
+pub(crate) mod mods;
+pub mod net;
 mod version;
 
 use serde::{Deserialize, Serialize};
@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
+use tauri::{Emitter, Manager};
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::sync::{mpsc, Notify};
 
@@ -93,8 +94,21 @@ fn log(line: impl Into<String>) {
     let _ = log_sender().send(line.into());
 }
 
+const SPLASH: &str = "splash";
+
+fn splash(app: &tauri::AppHandle, text: &str, progress: u32) {
+    let _ = app.emit_to(SPLASH, "splash", json!({ "text": text, "progress": progress }));
+}
+
+fn close_splash(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window(SPLASH) {
+        let _ = w.close();
+    }
+}
+
 #[derive(Clone)]
 struct Ctx {
+    app: tauri::AppHandle,
     state: Arc<LaunchState>,
     profile: String,
     last: Arc<Mutex<String>>,
@@ -110,6 +124,9 @@ impl Ctx {
                 *last = line.clone();
                 log(line);
             }
+        }
+        if !matches!(state, "running" | "idle" | "error" | "mod_conflict") {
+            splash(&self.app, &text, progress * 3 / 10);
         }
         self.state
             .statuses
@@ -143,12 +160,17 @@ pub fn stop_all(state: &LaunchState) {
 }
 
 #[tauri::command]
+pub fn game_running(state: tauri::State<'_, Arc<LaunchState>>) -> bool {
+    !state.running.lock().unwrap().is_empty()
+}
+
+#[tauri::command]
 pub fn stop_all_games(state: tauri::State<'_, Arc<LaunchState>>) {
     stop_all(&state);
 }
 
 #[tauri::command]
-pub fn launch_game(state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Result<(), String> {
+pub fn launch_game(app: tauri::AppHandle, state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Result<(), String> {
     let running = Running { cancel: Arc::new(Notify::new()), canceled: Arc::new(AtomicBool::new(false)) };
     {
         let mut map = state.running.lock().unwrap();
@@ -158,8 +180,19 @@ pub fn launch_game(state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Res
         map.insert(plan.profile_id.clone(), Running { cancel: running.cancel.clone(), canceled: running.canceled.clone() });
     }
     let state: Arc<LaunchState> = state.inner().clone();
-    let ctx = Ctx { state: state.clone(), profile: plan.profile_id.clone(), last: Arc::default() };
+    let ctx = Ctx { app: app.clone(), state: state.clone(), profile: plan.profile_id.clone(), last: Arc::default() };
+    ctx.set("downloading_assets", 0, "Initialisation du lancement...");
     tauri::async_runtime::spawn(async move {
+        if app.get_webview_window(SPLASH).is_none() {
+            let _ = tauri::WebviewWindowBuilder::new(&app, SPLASH, tauri::WebviewUrl::App("index.html#splash".into()))
+                .title("Paranoia Client")
+                .inner_size(plan.width as f64, plan.height as f64)
+                .fullscreen(plan.fullscreen)
+                .resizable(false)
+                .decorations(false)
+                .center()
+                .build();
+        }
         let profile = plan.profile_id.clone();
         if let Err(err) = run(&ctx, plan, &running).await {
             if running.canceled.load(Ordering::SeqCst) {
@@ -167,8 +200,12 @@ pub fn launch_game(state: tauri::State<'_, Arc<LaunchState>>, plan: Plan) -> Res
             } else {
                 ctx.set("error", 0, err.clone());
                 log(format!("[Launcher] Erreur de lancement: {err}"));
+                if let Some(main) = app.get_webview_window("main") {
+                    let _ = main.set_focus();
+                }
             }
         }
+        close_splash(&app);
         state.running.lock().unwrap().remove(&profile);
     });
     Ok(())
@@ -190,9 +227,16 @@ fn check_cancel(r: &Running) -> Result<(), String> {
     if r.canceled.load(Ordering::SeqCst) { Err("Lancement annulé".into()) } else { Ok(()) }
 }
 
+/// Rend "Annuler" effectif pendant les téléchargements, pas seulement entre deux étapes.
+async fn cancellable<F: std::future::Future>(r: &Running, work: F) -> Result<F::Output, String> {
+    tokio::select! {
+        v = work => Ok(v),
+        _ = r.cancel.notified() => Err("Lancement annulé".into()),
+    }
+}
+
 async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     let root = plan.root_path.clone();
-    ctx.set("downloading_assets", 0, "Initialisation du lancement...");
 
     // Vérification de ban en parallèle de la préparation, attendue juste avant le démarrage.
     let ban = plan.ban_check.then(|| {
@@ -205,23 +249,35 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     let vanilla = version::load_vanilla(&root, &mc).await?;
     let java_major = plan.java_major_hint.max(vanilla["javaVersion"]["majorVersion"].as_u64().unwrap_or(0) as u32).max(8);
 
+    // Avant la 1.19, Mojang ne livre que des natives x64 sur Mac : Java x64 via Rosetta.
+    let x64 = cfg!(all(target_os = "macos", target_arch = "aarch64"))
+        && !vanilla["libraries"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|l| l["name"].as_str().is_some_and(|n| n.ends_with(":natives-macos-arm64")));
+
     let mods_fut = async {
         let custom = mods::prepare_fabric(&root, &mc, plan.fabric_loader_version.as_deref(), &|t| ctx.assets(t, 0)).await;
         tokio::fs::create_dir_all(&plan.game_dir).await.map_err(|e| e.to_string())?;
         mods::download_artifacts(&plan.game_dir, &plan.artifacts, &|t, p| ctx.assets(t, p)).await;
         let fabric_api = if custom.is_some() { mods::ensure_fabric_api(&plan.game_dir, &mc, &|t| ctx.assets(t, 0)).await } else { None };
-        let client_mod = mods::ensure_client_mod(&root, plan.client_mod.as_ref(), &mc, &|t, p| ctx.assets(t, p)).await;
+        let client_mod = mods::ensure_client_mod(&root, plan.client_mod.as_ref(), &|t, p| ctx.assets(t, p)).await;
         Ok::<_, String>((custom, fabric_api, client_mod))
     };
 
-    let (java, mods_res) = tokio::join!(
-        java::ensure(java_major, &root, &plan.java_path, &|l| log(l)),
-        mods_fut
-    );
+    let (java, mods_res) = cancellable(r, async {
+        tokio::join!(java::ensure(java_major, x64, &root, &plan.java_path, &|l| log(l)), mods_fut)
+    })
+    .await?;
     let java = java?;
     check_cancel(r)?;
     let (custom, fabric_api, mut client_mod) = mods_res?;
 
+    // Sans Fabric, une instance moddée démarrerait en vanilla sans rien dire.
+    if custom.is_none() && (client_mod.is_some() || mods::installed_fabric_api(&plan.game_dir).is_some()) {
+        return Err("Fabric n'a pas pu être installé. Vérifie ta connexion Internet puis relance.".into());
+    }
     if client_mod.is_some() && fabric_api.is_none() {
         log("[Launcher] Fabric API absent: le client Paranoia ne sera pas charge");
         client_mod = None;
@@ -233,7 +289,7 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     let natives = libs.natives.clone();
     let mut classpath = libs.classpath.clone();
     ctx.assets("Verification des fichiers du jeu...".into(), 0);
-    let jar = version::download_game(&root, &resolved, libs, &|t, p| ctx.assets(t, p)).await?;
+    let jar = cancellable(r, version::download_game(&root, &resolved, libs, &|t, p| ctx.assets(t, p))).await??;
     classpath.push(jar);
     version::extract_natives(&natives, &natives_dir).await?;
     check_cancel(r)?;
@@ -273,10 +329,12 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
         extra.extend(plan.tuning_flags.clone());
     }
     extra.extend(plan.user_jvm_args.clone());
+    // après les arguments du joueur : ils ne doivent pas annuler la parade Log4Shell
+    extra.extend(cancellable(r, version::log_config(&root, &vanilla)).await??);
     // Pas de fenêtre d'erreur Fabric : le launcher ouvre sa propre page de résolution des conflits.
     extra.push("-Dfabric.noGui=true".to_string());
     if let Some(p) = &client_mod {
-        extra.push(format!("-Dfabric.addMods={}", p.display()));
+        extra.push(format!("-Dfabric.addMods={}", p.0.display()));
     }
     let args = version::build_args(version::ArgsInput {
         resolved: &resolved,
@@ -306,15 +364,27 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     let mut child = cmd.spawn().map_err(|e| format!("Impossible de demarrer Java ({}): {e}", java.display()))?;
 
+    splash(&ctx.app, "Demarrage de Java...", 35);
+
     let mod_conflict = Arc::new(AtomicBool::new(false));
     let mut readers = Vec::new();
     for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn tokio::io::AsyncRead + Unpin + Send>), child.stderr.take().map(|s| Box::new(s) as _)].into_iter().flatten() {
         let mod_conflict = mod_conflict.clone();
+        let app = ctx.app.clone();
         readers.push(tokio::spawn(async move {
-            let mut lines = BufReader::new(stream).lines();
-            while let Ok(Some(line)) = lines.next_line().await {
+            let mut reader = BufReader::new(stream);
+            let mut bytes = Vec::new();
+            // Java sous Windows n'écrit pas toujours en UTF-8 : une ligne accentuée ne doit pas couper la lecture.
+            while reader.read_until(b'\n', &mut bytes).await.is_ok_and(|n| n > 0) {
+                let line = String::from_utf8_lossy(&bytes).trim_end_matches(['\r', '\n']).to_string();
+                bytes.clear();
                 if is_mod_conflict_line(&line) {
                     mod_conflict.store(true, Ordering::SeqCst);
+                }
+                if let Some((text, progress)) = splash_step(&line) {
+                    splash(&app, &text, progress);
+                } else if line.contains("Backend library:") || line.contains("LWJGL Version: ") {
+                    close_splash(&app);
                 }
                 log(format!("[📝 Log Jeu] {line}"));
             }
@@ -363,6 +433,16 @@ async fn run(ctx: &Ctx, plan: Plan, r: &Running) -> Result<(), String> {
     Ok(())
 }
 
+fn splash_step(line: &str) -> Option<(String, u32)> {
+    if line.contains("]: Loading Minecraft ") {
+        return Some(("Chargement de Fabric...".into(), 45));
+    }
+    if let Some(n) = line.split("]: Loading ").nth(1).and_then(|r| r.strip_suffix(" mods:")) {
+        return Some((format!("Chargement de {n} mods..."), 55));
+    }
+    line.contains("]: Setting user: ").then(|| ("Demarrage de Minecraft...".into(), 80))
+}
+
 /// Rapport d'échec de résolution des mods de Fabric Loader.
 fn is_mod_conflict_line(line: &str) -> bool {
     const MARKERS: [&str; 4] = [
@@ -377,6 +457,14 @@ fn is_mod_conflict_line(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_splash_steps() {
+        assert_eq!(splash_step("[21:37:55] [main/INFO]: Loading 92 mods:"), Some(("Chargement de 92 mods...".into(), 55)));
+        assert_eq!(splash_step("[21:37:55] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.20.1").map(|s| s.1), Some(45));
+        assert_eq!(splash_step("[21:38:01] [Render thread/INFO]: Setting user: Leoo955").map(|s| s.1), Some(80));
+        assert_eq!(splash_step("[21:38:02] [Render thread/INFO]: Backend library: LWJGL version 3.3.3"), None);
+    }
 
     #[test]
     fn detects_fabric_resolution_failure() {

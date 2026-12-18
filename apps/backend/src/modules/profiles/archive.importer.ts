@@ -66,8 +66,8 @@ async function importCurseForge(zip: AdmZip, manifest: any): Promise<ArchiveImpo
 		minecraftVersion: version,
 		profileTypeId: loader.type,
 		graphicsModeId: "fancy",
-		ramMb: 4096,
-		resolution: "1920x1080",
+		ramMb: 0,
+		resolution: "",
 	});
 	await ensureInstanceLayout(profile.id);
 	const dir = path.resolve(instanceDir(profile.id));
@@ -129,8 +129,8 @@ async function importMmcExport(zip: AdmZip, packJson: any, prefix: string): Prom
 		minecraftVersion: version,
 		profileTypeId: has("net.fabricmc.fabric-loader") ? "fabric" : "vanilla",
 		graphicsModeId: "fancy",
-		ramMb: 4096,
-		resolution: "1920x1080",
+		ramMb: 0,
+		resolution: "",
 	});
 	await ensureInstanceLayout(profile.id);
 	const dir = path.resolve(instanceDir(profile.id));
@@ -147,8 +147,14 @@ export async function importArchive(archivePath: string): Promise<ArchiveImportR
 	}
 	const zip = new AdmZip(archivePath);
 
-	if (zip.getEntry("modrinth.index.json")) {
-		return { profile: await importMrPack(archivePath), warnings: [] };
+	const mrIndex = zip.getEntry("modrinth.index.json");
+	if (mrIndex) {
+		const deps = JSON.parse(mrIndex.getData().toString("utf8")).dependencies ?? {};
+		const loader = ["forge", "neoforge", "quilt-loader"].find((l) => deps[l]);
+		if (loader) {
+			throw new UnknownArchiveError(`Ce modpack utilise ${loader}, le launcher ne gere que Fabric.`);
+		}
+		return importMrPack(archivePath);
 	}
 
 	const manifestEntry = zip.getEntry("manifest.json");

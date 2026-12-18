@@ -11,6 +11,15 @@ const API_BASE_URL =
 
 export { API_BASE_URL };
 
+let token: Promise<string> | undefined;
+
+/** Jeton du service local, connu de Tauri seulement (absent hors du launcher). */
+async function localHeaders(): Promise<Record<string, string>> {
+  if (!("__TAURI_INTERNALS__" in globalThis)) return {};
+  token ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<string>("local_token"));
+  return { "x-paranoia-token": await token };
+}
+
 export class ErreurApi extends Error {
   readonly status: number;
 
@@ -42,11 +51,16 @@ export async function waitForApi(timeoutMs = 30_000): Promise<void> {
 
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`${API_BASE_URL}/health`);
-      if (response.ok) {
+      const response = await fetch(`${API_BASE_URL}/health`, { headers: await localHeaders() });
+      const corps = response.ok ? await response.json().catch(() => null) : null;
+      if (corps?.service === "paranoia-backend" && corps.trusted !== false) {
         return;
       }
-      lastError = new Error(`health ${response.status}`);
+      lastError = new Error(
+        response.ok
+          ? "un autre programme repond sur ce port"
+          : `health ${response.status}`,
+      );
     } catch (err) {
       lastError = err;
     }
@@ -69,6 +83,7 @@ export async function apiRequest<T>(
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(await localHeaders()),
       ...(init?.headers ?? {}),
     },
   });

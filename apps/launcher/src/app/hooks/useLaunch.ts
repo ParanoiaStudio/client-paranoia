@@ -29,19 +29,19 @@ export type InstallState = "idle" | "running" | "done";
 
 const IDLE: LaunchStatusResponse = { state: "idle", progress: 0, text: "" };
 
+/** Ajoute quoi faire aux erreurs brutes venues de Rust. */
+function launchError(text: string): string {
+	if (/error sending request|dns error|timed out|failed to fetch/i.test(text)) {
+		return `Connexion impossible. Vérifie ta connexion Internet puis relance. Détail : ${text}`;
+	}
+	return text.includes("planté") ? `${text}. Le détail est dans l'onglet Journaux.` : text;
+}
+
 const ignoredKey = (profileId: string) => `paranoia.ignoredModIssues.${profileId}`;
 
 /** Problèmes non bloquants que le joueur a choisi d'ignorer pour cette instance. */
 export function ignoreModIssues(profileId: string, report: ModConflictReport) {
 	localStorage.setItem(ignoredKey(profileId), JSON.stringify(report.issues.map((i) => i.id)));
-}
-
-function needsAttention(profileId: string, report: ModConflictReport): boolean {
-	let ignored: string[] = [];
-	try {
-		ignored = JSON.parse(localStorage.getItem(ignoredKey(profileId)) ?? "[]");
-	} catch {}
-	return report.issues.some((i) => i.blocking || !ignored.includes(i.id));
 }
 
 /** Page des conflits : instance concernée, rapport, et si le jeu a déjà échoué. */
@@ -61,10 +61,24 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 	const [installState, setInstallState] = useState<InstallState>("idle");
 	const [status, setStatus] = useState<LaunchStatusResponse>(IDLE);
 	const [conflict, setConflict] = useState<ModConflictState | null>(null);
-	const profileRef = useRef(profile);
-	profileRef.current = profile;
+	const [launched, setLaunched] = useState<LauncherProfile | null>(null);
+	const watched = launched ?? profile;
+	const profileRef = useRef(watched);
+	profileRef.current = watched;
+	const pending = useRef(false);
+	const preparing = useRef<AbortController | null>(null);
+	const launchSeq = useRef(0);
 
-	const profileId = profile?.id;
+	const profileId = watched?.id;
+
+	// Changer d'instance après un lancement terminé : on ne garde pas l'erreur de la précédente.
+	const installRef = useRef(installState);
+	installRef.current = installState;
+	useEffect(() => {
+		if (installRef.current !== "idle") return;
+		setLaunched(null);
+		setStatus(IDLE);
+	}, [profile?.id]);
 
 	const openConflictAfterCrash = useCallback(async () => {
 		const target = profileRef.current;
@@ -79,8 +93,11 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 		let intervalId: ReturnType<typeof setInterval>;
 
 		const checkStatus = async () => {
+			if (pending.current) return;
+			const seq = launchSeq.current;
 			try {
 				const next = await getLaunchStatus(profileId);
+				if (pending.current || seq !== launchSeq.current) return;
 				setStatus(next);
 
 				setInstallState((prev) => {
@@ -89,7 +106,7 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 						return "idle";
 					}
 					if (next.state === "error" && prev === "running") {
-						setError(next.text);
+						setError(launchError(next.text));
 						void selfDestructIfPermaBanned(setError);
 						return "idle";
 					}
@@ -99,6 +116,8 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 					if (
 						next.state !== "idle" &&
 						next.state !== "error" &&
+						// Rust garde ce statut après la fin du jeu : sans ça la modale rouvre sans fin.
+						next.state !== "mod_conflict" &&
 						prev === "idle"
 					) {
 						return "running";
@@ -116,34 +135,44 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 		return () => clearInterval(intervalId);
 	}, [profileId, setError, openConflictAfterCrash]);
 
-	async function launch(target: LauncherProfile, skipConflictCheck = false) {
-		if (!account) return;
-		if (!skipConflictCheck) {
-			// Un backend qui ne répond pas ne doit pas empêcher de jouer : Fabric tranchera.
-			const report = await getModConflicts(target.id).catch(() => null);
-			if (report && needsAttention(target.id, report)) {
-				setConflict({ profile: target, report, afterCrash: false });
-				return;
-			}
-		}
+	async function launch(target: LauncherProfile) {
+		if (!account || pending.current) return;
+		pending.current = true;
+		launchSeq.current += 1;
+		const abort = new AbortController();
 		try {
 			setConflict(null);
+			setLaunched(target);
 			setInstallState("running");
 			setStatus({ state: "idle", progress: 0, text: "Initialisation..." });
+			preparing.current = abort;
 			await launchMinecraftGame(
 				target.id,
 				target.minecraftVersion,
 				target.ramMb,
 				account,
+				abort.signal,
 			);
 		} catch (e) {
-			setError(e instanceof Error ? e.message : "Erreur au lancement du jeu");
-			void selfDestructIfPermaBanned(setError);
+			if (!abort.signal.aborted) {
+				// Tauri rejette avec une chaîne, pas avec une Error.
+				setError(launchError(e instanceof Error ? e.message : typeof e === "string" ? e : "Erreur au lancement du jeu"));
+				void selfDestructIfPermaBanned(setError);
+			}
 			setInstallState("idle");
+		} finally {
+			pending.current = false;
+			preparing.current = null;
 		}
 	}
 
 	async function cancel() {
+		if (preparing.current) {
+			preparing.current.abort();
+			setInstallState("idle");
+			setStatus(IDLE);
+			return;
+		}
 		if (!profileId) return;
 		try {
 			await cancelLaunch(profileId);
@@ -151,6 +180,7 @@ export function useLaunch({ profile, account, setError }: UseLaunchOptions) {
 			setStatus(IDLE);
 		} catch (e) {
 			console.error(e);
+			setError("Impossible d'arrêter le jeu. Ferme la fenêtre de Minecraft.");
 		}
 	}
 

@@ -26,8 +26,10 @@ const PAUSES_RARES = [
   "-XX:+AlwaysPreTouch",
 ];
 
-export function tuningFlags(javaMajor: number): string[] {
-  if (!Number.isFinite(javaMajor) || javaMajor < 8) {
+export function tuningFlags(javaMajor: number, userArgs: string[] = []): string[] {
+  // Deux ramasse-miettes choisis = Java refuse de démarrer : celui du joueur gagne.
+  const otherGc = userArgs.some((a) => /^-XX:\+Use(?!G1GC$)\w+GC$/.test(a));
+  if (otherGc || !Number.isFinite(javaMajor) || javaMajor < 8) {
     return [];
   }
 

@@ -11,10 +11,11 @@ import { importArchive, UnknownArchiveError } from "./archive.importer.js";
 import { describeSource, inspectSourceInstance } from "./sourceInstance.js";
 import { importKeybinds, KeybindImportError } from "./keybinds.service.js";
 import { basename, dirname, join } from "node:path";
+import { cp, readdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import axios from "axios";
-import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { ensurePerformanceMods } from "../launcher/performanceMods.js";
 import {
 	createProfile,
@@ -37,12 +38,28 @@ const profileCreateSchema = z.object({
 	minecraftVersion: identifierSchema,
 	profileTypeId: identifierSchema,
 	graphicsModeId: identifierSchema,
-	ramMb: z.number().int().min(1024).max(65536).default(4096),
-	resolution: z.string().min(3).max(32).default("1920x1080"),
+	ramMb: z.union([z.literal(0), z.number().int().min(1024).max(65536)]).default(0),
+	resolution: z.union([z.literal(""), z.string().min(3).max(32)]).default(""),
 	optionsTxtPath: z.string().max(1024).optional(),
 });
 
 const profilePatchSchema = profileCreateSchema.partial();
+
+// Re-téléchargés par le launcher ou sans intérêt : des Go à ne pas recopier depuis .minecraft.
+const NOT_INSTANCE_DATA = new Set(["versions", "assets", "libraries", "runtime", "webcache", "webcache2", "logs", "crash-reports", "downloads"]);
+
+/** Copie entrée par entrée, pour qu'un fichier verrouillé n'interrompe pas tout. Rend les échecs. */
+async function copyInstanceData(source: string, target: string): Promise<string[]> {
+	const failed: string[] = [];
+	for (const name of await readdir(source)) {
+		if (NOT_INSTANCE_DATA.has(name)) continue;
+		await cp(join(source, name), join(target, name), { recursive: true, force: false }).catch((err) => {
+			logger.warn({ err }, `[Profils] copie impossible: ${name}`);
+			failed.push(name);
+		});
+	}
+	return failed;
+}
 
 profilesRouter.get("/", (_req, res) => {
 	res.json(listProfiles());
@@ -54,17 +71,17 @@ profilesRouter.post("/import-paths", async (req, res) => {
 		const { paths } = req.body;
 		if (!Array.isArray(paths)) {
 			console.error("[Import] Erreur: paths n'est pas un tableau");
-			return res.status(400).json({ error: "paths array required" });
+			return res.status(400).json({ message: "paths array required" });
 		}
 		logger.info({ paths }, "[Import] Chemins à importer");
-		await importProfilesFromPaths(paths);
+		const warnings = await importProfilesFromPaths(paths);
 		logger.info("[Import] Import terminé avec succès !");
-		res.json({ success: true });
+		res.json({ success: true, warnings });
 	} catch (err) {
 		logger.error({ err }, "[Import] Erreur");
 		res
 			.status(500)
-			.json({ error: err instanceof Error ? err.message : String(err) });
+			.json({ message: err instanceof Error ? err.message : String(err) });
 	}
 });
 
@@ -162,7 +179,7 @@ profilesRouter.post("/:id/duplicate", async (req, res, next) => {
 		const targetDir = instanceDir(duplicated.id);
 		if (existsSync(sourceDir)) {
 			try {
-				cpSync(sourceDir, targetDir, { recursive: true });
+				await cp(sourceDir, targetDir, { recursive: true });
 			} catch (e) {
 				logger.warn({ err: e }, "[Profils] Erreur copie dossier instance");
 			}
@@ -311,11 +328,7 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 		const instDir = instanceDir(profile.id);
 
 		const sourceDir = dirname(optionsPath);
-		try {
-			cpSync(sourceDir, instDir, { recursive: true, force: false });
-		} catch (e) {
-			console.error("Failed to copy instance data", e);
-		}
+		const failed = await copyInstanceData(sourceDir, instDir);
 
 		await prepareInstance(profile, {
 			fabricApi: profile.profileTypeId === "fabric",
@@ -324,6 +337,7 @@ profilesRouter.post("/migrate", async (req, res, next) => {
 		const warnings = detected.unsupportedLoader
 			? [`Le loader ${detected.unsupportedLoader} n'est pas gere: les mods de cette instance ne chargeront pas.`]
 			: [];
+		if (failed.length) warnings.push(`Non copie (fichier verrouille ou illisible) : ${failed.join(", ")}`);
 		return res.status(201).json({ ...profile, warnings });
 	} catch (err) {
 		return next(err);

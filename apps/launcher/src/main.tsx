@@ -6,6 +6,7 @@ import ReactDOM from "react-dom/client";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { App } from "./app/App";
+import { Splash } from "./app/components/Splash";
 
 
 import "@fontsource-variable/inter";
@@ -19,6 +20,6 @@ if (isTauri()) getCurrentWebview().setZoom(1.25).catch(console.error);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    {location.hash === "#splash" ? <Splash /> : <App />}
   </React.StrictMode>,
 );

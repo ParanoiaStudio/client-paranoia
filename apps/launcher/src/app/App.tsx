@@ -74,6 +74,7 @@ export function App() {
 		connexionAutomatiqueAutorisee,
 		devModeAvailable,
 		handleMicrosoftConnect,
+		adopte,
 		handleLocalDevContinue,
 		handleSwitchAccount,
 		handleLogout,
@@ -109,7 +110,7 @@ export function App() {
 	// façon l'immense majorité des joueurs.
 	const theme = useTheme(settings?.theme ?? "auto");
 	const saison = bandeauSaison(theme);
-	const { isDragging, isProcessing } = useFileDrop(refreshProfiles);
+	const { isDragging, isProcessing } = useFileDrop(refreshProfiles, setError);
 
 	const mainProfile =
 		profiles.find((p) => p.id === selectedProfileId) ?? profiles[0] ?? null;
@@ -168,12 +169,14 @@ export function App() {
 	if (!connected) {
 		return (
 			<LoginScreen
+				error={error}
 				account={account}
 				accounts={accounts}
 				connectingMicrosoft={connectingMicrosoft}
 				connexionAutomatiqueAutorisee={connexionAutomatiqueAutorisee}
 				devModeAvailable={devModeAvailable}
 				onConnectMicrosoft={handleMicrosoftConnect}
+				onConnected={adopte}
 				onLocalDevContinue={handleLocalDevContinue}
 				onSwitchAccount={handleSwitchAccount}
 				onLogout={handleLogout}
@@ -198,6 +201,10 @@ export function App() {
 					accounts={accounts}
 					onSwitchAccount={handleSwitchAccount}
 					onAddAccount={handleMicrosoftConnect}
+					onReportBug={() => {
+						setBugReportData(undefined);
+						setOverlay("report_bug");
+					}}
 				/>}
 
 				<main key={eventOn ? "event" : "normal"} className={`flex min-w-0 flex-1 flex-col${eventOn ? "" : " enter-rise"}`}>
@@ -323,6 +330,7 @@ export function App() {
 							accounts={accounts}
 							connecting={connectingMicrosoft}
 							onConnect={handleMicrosoftConnect}
+							onConnected={adopte}
 							onSwitch={handleSwitchAccount}
 							onDeleteAccount={handleDeleteAccount}
 						/>
@@ -350,7 +358,7 @@ export function App() {
 			<ModConflictModal
 				state={conflict}
 				onClose={closeConflict}
-				onResolved={(c) => void launch(c.profile, true)}
+				onResolved={(c) => void launch(c.profile)}
 			/>
 
 			<AppOverlays

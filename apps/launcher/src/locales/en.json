@@ -18,6 +18,7 @@
       "devMode": "Dev Mode",
       "connect": "Sign In",
       "connecting": "Connecting...",
+      "session_expired": "{{name}}'s session has expired. Sign in with Microsoft again.",
       "auth_error": "Microsoft connection failed. Try again?",
       "auth_launch_error": "Cannot launch connection."
     },
@@ -109,6 +110,13 @@
       "finish": "Let's go",
       "title3": "Your version",
       "desc3": "Pick your Minecraft version. You can add more later."
+    },
+    "splash": {
+      "preparing": "Preparing launch...",
+      "cancel": "Cancel"
     }
+  },
+  "mods": {
+    "by": "By"
   }
 }

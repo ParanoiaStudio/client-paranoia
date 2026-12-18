@@ -148,8 +148,8 @@ function ActiveProfile({
 
 			<div className="flex min-w-0 flex-col justify-end gap-5">
 				<div className="flex min-w-0 flex-col gap-1.5">
-					<h2 className="m-0 flex items-center gap-2 truncate text-[22px] font-medium">
-						{profile.name}
+					<h2 className="m-0 flex items-center gap-2 text-[22px] font-medium">
+						<span className="truncate" title={profile.name}>{profile.name}</span>
 						{profile.favorite && (
 							<Star aria-label="Favori" className="size-4 shrink-0 fill-accent-300 text-accent-300" />
 						)}
@@ -161,9 +161,9 @@ function ActiveProfile({
 
 				<dl className="m-0 flex flex-wrap gap-x-8 gap-y-3">
 					<Stat label="Mods" value={modCount === undefined ? "" : modCount === null ? "--" : String(modCount)} loading={modCount === undefined} />
-					<Stat label="Mémoire" value={`${Math.round(profile.ramMb / 1024)} Go`} />
+					<Stat label="Mémoire" value={profile.ramMb ? `${Math.round(profile.ramMb / 1024)} Go` : "Global"} />
 					<Stat label="Graphismes" value={profile.graphicsModeId} />
-					<Stat label="Résolution" value={profile.resolution} />
+					<Stat label="Résolution" value={profile.resolution || "Global"} />
 				</dl>
 
 				<div className="flex flex-wrap gap-3">
@@ -225,8 +225,8 @@ function ProfileRow({
 					<Box className="size-[18px]" />
 				</span>
 				<span className="flex min-w-0 flex-1 flex-col gap-px">
-					<span className="flex items-center gap-2 truncate text-[14.5px] font-medium">
-						{profile.name}
+					<span className="flex items-center gap-2 text-[14.5px] font-medium">
+						<span className="truncate">{profile.name}</span>
 						{profile.favorite && <Star aria-label="Favori" className="size-3.5 shrink-0 fill-accent-300 text-accent-300" />}
 					</span>
 					<span className="truncate text-[12.5px] text-neutral-400">
@@ -241,6 +241,7 @@ function ProfileRow({
 			<button
 				type="button"
 				aria-label={`Lancer ${profile.name}`}
+				title={disabled ? "Une partie est déjà en cours" : `Lancer ${profile.name}`}
 				onClick={onPlay}
 				disabled={disabled}
 				className="mr-2 grid size-9 shrink-0 place-items-center rounded-md text-neutral-400 transition-colors hover:bg-accent-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -282,7 +283,7 @@ function EmptyProfiles() {
 		<section className="flex flex-col gap-2 border-b border-divider pb-8">
 			<h2 className="m-0 text-[22px] font-medium">Aucune instance</h2>
 			<p className="m-0 max-w-[48ch] text-[14px] leading-relaxed text-neutral-300">
-				Une instance est un dossier de jeu avec sa version, ses mods et ses options. Crée la première, installe un modpack ou reprends une instance d'un autre launcher : le choix est à droite.
+				Une instance est un dossier de jeu avec sa version, ses mods et ses options. Crée la première, installe un modpack ou reprends une instance d'un autre launcher depuis « Ajouter une instance ».
 			</p>
 		</section>
 	);

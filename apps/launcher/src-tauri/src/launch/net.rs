@@ -12,12 +12,24 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 pub const BACKEND: &str = "http://127.0.0.1:47820/v1/launcher";
 
+/// Secret partagé avec le service local, tiré à chaque démarrage du launcher.
+pub fn local_token() -> &'static str {
+    static TOKEN: OnceLock<String> = OnceLock::new();
+    TOKEN.get_or_init(|| {
+        let mut bytes = [0u8; 32];
+        getrandom::fill(&mut bytes).expect("aléa système");
+        hex::encode(bytes)
+    })
+}
+
 pub fn http() -> &'static reqwest::Client {
     static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
     CLIENT.get_or_init(|| {
         reqwest::Client::builder()
             .user_agent("ParanoiaLauncher")
             .connect_timeout(std::time::Duration::from_secs(10))
+            // Un transfert fige (Wi-Fi coupe) doit echouer au lieu de bloquer le lancement.
+            .read_timeout(std::time::Duration::from_secs(60))
             .build()
             .expect("client http")
     })
@@ -154,6 +166,7 @@ pub async fn get_json(url: &str) -> Result<Value, String> {
 pub async fn backend_post(path: &str, body: &Value) -> Result<Value, String> {
     let resp = http()
         .post(format!("{BACKEND}{path}"))
+        .header("x-paranoia-token", local_token())
         .json(body)
         .send()
         .await
@@ -176,6 +189,7 @@ pub fn safe_join(root: &Path, rel: &str) -> Result<std::path::PathBuf, String> {
 pub async fn backend_get(path: &str) -> Result<Value, String> {
     http()
         .get(format!("{BACKEND}{path}"))
+        .header("x-paranoia-token", local_token())
         .send()
         .await
         .map_err(|e| e.to_string())?

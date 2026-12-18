@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { apiRequest } from "../../shared/api/http";
 
-export function useFileDrop(onImport: () => void) {
+export function useFileDrop(onImport: () => void, onError: (message: string) => void) {
 	const [isHovering, setIsHovering] = useState(false);
 	const [isProcessing, setIsProcessing] = useState(false);
 	const onImportRef = useRef(onImport);
@@ -32,13 +32,14 @@ export function useFileDrop(onImport: () => void) {
 
 				setIsProcessing(true);
 				try {
-					await apiRequest("/v1/profiles/import-paths", {
+					const { warnings } = await apiRequest<{ warnings?: string[] }>("/v1/profiles/import-paths", {
 						method: "POST",
 						body: JSON.stringify({ paths }),
 					});
 					onImportRef.current();
+					if (warnings?.length) onError(warnings.join(" · "));
 				} catch (e) {
-					console.error("Import failed:", e);
+					onError(e instanceof Error ? e.message : "Import impossible");
 				} finally {
 					setIsProcessing(false);
 				}

@@ -10,6 +10,8 @@ import type {
 	NewsItem,
 } from "@paranoia/contracts";
 import { Citrouille } from "../shell/SeasonDecor";
+import { loaderLabel } from "../../lib/profileFormat";
+import { useConfirm } from "./useConfirm";
 
 import type { LaunchStatusResponse } from "../../../shared/api/launcherClient";
 
@@ -65,6 +67,14 @@ export function HomeScreen({
 
 	const racine = useRef<HTMLDivElement>(null);
 
+	// Couper un jeu ouvert perd la progression non sauvegardée : on confirme.
+	const [confirmStop, setConfirmStop] = useConfirm();
+	function stop() {
+		if (status.state === "running" && !confirmStop) return setConfirmStop(true);
+		setConfirmStop(null);
+		onStop();
+	}
+
 	useLayoutEffect(() => {
 		const mm = gsap.matchMedia(racine);
 		mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -96,14 +106,14 @@ export function HomeScreen({
 							</h1>
 							<p className="m-0 text-sm text-neutral-400">
 								{profile
-									? [`Minecraft ${profile.minecraftVersion}`, profile.profileTypeId, modCount === null ? null : `${modCount} mods`].filter(Boolean).join(" · ")
+									? [`Minecraft ${profile.minecraftVersion}`, loaderLabel(profile.profileTypeId), modCount === null ? null : `${modCount} mod${modCount > 1 ? "s" : ""}`].filter(Boolean).join(" · ")
 									: "Crée une instance pour commencer à jouer."}
 							</p>
 						</div>
 
 						<div className="flex max-w-[440px] flex-col gap-1.5">
 							<div role="status" className="flex items-baseline justify-between gap-3 text-sm text-neutral-400">
-								<span className={`min-w-0 truncate ${status.state === "error" ? "text-red-700 font-medium" : ""}`}>
+								<span title={statusText} className={`min-w-0 truncate ${status.state === "error" ? "text-red-700 font-medium" : ""}`}>
 									{statusText}
 								</span>
 								{running && status.state !== "running" && (
@@ -139,7 +149,7 @@ export function HomeScreen({
 							<button
 								type="button"
 								disabled={!profile}
-								onClick={running ? onStop : onPlay}
+								onClick={running ? stop : onPlay}
 								className={`flex min-h-12 items-center rounded-full gap-2 px-6 [@media(max-height:560px)]:min-h-10 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${
 									running ? "bg-red-700 text-white hover:bg-red-800" : "bg-white text-black hover:bg-white/90"
 								}`}
@@ -147,7 +157,7 @@ export function HomeScreen({
 								{running ? (
 									<>
 										<CloseIcon className="size-4" />
-										Arrêter
+										{confirmStop && status.state === "running" ? "Confirmer l'arrêt" : "Arrêter"}
 									</>
 								) : (
 									<>
@@ -163,7 +173,7 @@ export function HomeScreen({
 								className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 text-left rounded-full border border-white/25 text-white hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
 							>
 								<ProfilesIcon className="size-4" />
-								<span className="text-sm font-semibold">Changer de version</span>
+								<span className="text-sm font-semibold">{profile ? "Changer de version" : "Créer une instance"}</span>
 							</button>
 						</div>
 					</div>

@@ -18,6 +18,7 @@
       "devMode": "Dev Mode",
       "connect": "S'identifier",
       "connecting": "Connexion...",
+      "session_expired": "La session de {{name}} a expiré. Reconnecte-toi avec Microsoft.",
       "auth_error": "La connexion Microsoft a échoué. On réessaie ?",
       "auth_launch_error": "Impossible de lancer la connexion."
     },
@@ -109,6 +110,13 @@
       "finish": "C'est parti",
       "title3": "Ta version",
       "desc3": "Choisis ta version de Minecraft. Tu pourras en ajouter d'autres plus tard."
+    },
+    "splash": {
+      "preparing": "Préparation du lancement...",
+      "cancel": "Annuler"
     }
+  },
+  "mods": {
+    "by": "Par"
   }
 }

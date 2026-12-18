@@ -5,7 +5,7 @@
 import { Router } from "express";
 import { z } from "zod";
 
-import { listAccounts, updateAccountSkin } from "../auth/accounts.store.js";
+import { activeAccountId, listAccounts, updateAccountSkin } from "../auth/accounts.store.js";
 import { EchecRenouvellement } from "../auth/auth.microsoft.js";
 import { sessionUtilisable } from "../auth/auth.session.js";
 
@@ -44,7 +44,7 @@ function validateSkinPng(png: Buffer): void {
 
 async function accountFor(accountId: unknown) {
   const id =
-    typeof accountId === "string" && accountId ? accountId : listAccounts()[0]?.id;
+    typeof accountId === "string" && accountId ? accountId : activeAccountId() ?? listAccounts()[0]?.id;
   if (!id) {
     throw new SkinError(409, "Aucun compte Minecraft connecte");
   }

@@ -123,7 +123,7 @@ cosmeticsRouter.delete("/equipped", requireToken, (req, res) => {
 });
 
 /* Publication par l'admin (x-admin-key): image + entrée dans cosmetics.json, rechargé aussitôt. */
-const TYPES = ["cape", "wings", "halo", "hat", "particle", "emote"] as const;
+const TYPES = ["cape", "wings", "halo", "hat", "particle", "emote", "back", "pet", "shield"] as const;
 const RARITIES = ["common", "rare", "epic", "legendary"] as const;
 
 const publishSchema = z.object({

@@ -184,7 +184,7 @@ jobs:
 
             actif=$(printf '%s\n' "$noms" | grep -E "$motif" | head -1 || true)
             if [ -z "$actif" ]; then
-              echo "$plateforme: aucun actif correspondant, ignoree"
+              echo "::warning::$plateforme: aucun actif correspondant, cette plateforme ne recevra pas la mise a jour"
               continue
             fi
             sig="sigs/$actif.sig"

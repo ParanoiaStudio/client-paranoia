@@ -30,7 +30,7 @@ export function SaveBar({ hasChanges, loaded, saveState, saveError, onReset, onS
               Modifications non enregistrées
             </span>
           ) : (
-            <span className="text-xs text-neutral-400">Tous les paramètres sont à jour.</span>
+            <span role="status" className="text-xs text-neutral-400">{loaded ? "Tous les paramètres sont à jour." : saveState === "error" ? "Réglages non chargés." : "Chargement des réglages…"}</span>
           )}
         </div>
 
@@ -48,19 +48,19 @@ export function SaveBar({ hasChanges, loaded, saveState, saveError, onReset, onS
           <button
             type="button"
             onClick={onSave}
-            disabled={!loaded || saveState === "saving"}
+            disabled={saveState === "saving" || (!loaded && saveState !== "error")}
             className={`px-5 py-2.5 bg-accent hover:bg-accent-600 disabled:opacity-50 disabled:cursor-not-allowed text-on-accent text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer shadow-md ${FOCUS}`}
           >
             {saveState === "saving" && <Loader2 className="w-4 h-4 animate-spin" />}
             {saveState === "saved" && <Check className="w-4 h-4 text-success" />}
             {saveState === "error" && <AlertTriangle className="w-4 h-4 text-danger" />}
-            {SAVE_LABEL[saveState]}
+            {!loaded && saveState === "error" ? "Réessayer le chargement" : SAVE_LABEL[saveState]}
           </button>
         </div>
       </div>
 
       {saveState === "error" && saveError && (
-        <div className="fixed bottom-20 right-6 z-20 p-3 rounded-lg border border-danger/30 bg-danger/10 text-xs text-danger flex items-center gap-2 shadow-lg">
+        <div role="alert" className="fixed bottom-20 right-6 z-20 p-3 rounded-lg border border-danger/30 bg-danger/10 text-xs text-danger flex items-center gap-2 shadow-lg">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{saveError}</span>
         </div>

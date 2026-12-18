@@ -2,7 +2,7 @@
  * Section « Installations Java » : runtimes recommandés (installation en un
  * clic), choix automatique ou manuel du binaire, chemin et arguments JVM.
  */
-import { CheckIcon as Check, CaretDownIcon as ChevronDown, CoffeeIcon as Coffee, DownloadSimpleIcon as Download, CircleNotchIcon as Loader2, ArrowCounterClockwiseIcon as RotateCcw, MagnifyingGlassIcon as Search, TerminalWindowIcon as Terminal } from "@phosphor-icons/react";
+import { CheckIcon as Check, CaretDownIcon as ChevronDown, CoffeeIcon as Coffee, WarningIcon as AlertTriangle, DownloadSimpleIcon as Download, CircleNotchIcon as Loader2, ArrowCounterClockwiseIcon as RotateCcw, MagnifyingGlassIcon as Search, TerminalWindowIcon as Terminal } from "@phosphor-icons/react";
 import { MANAGED_JAVA_TARGETS } from "../parametres.constants";
 import type { useJavaInstaller } from "./useJavaInstaller";
 import { FIELD, FOCUS, SectionCard } from "./ui";
@@ -25,7 +25,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
       <button
         type="button"
         onClick={java.installAll}
-        disabled={installingAll}
+        disabled={installingAll || found === null || Object.values(installing).some(Boolean)}
         className="px-3 py-1.5 rounded-lg bg-accent/20 hover:bg-accent/30 text-accent-200 border border-accent/40 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
         title="Télécharger automatiquement toutes les versions recommandées non encore installées"
       >
@@ -53,9 +53,9 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
       actions={actions}
     >
       {notice && (
-        <div className="p-3 rounded-lg border border-divider bg-well/40 text-xs text-ink flex items-center gap-2">
-          <Check className="w-4 h-4 text-success shrink-0" />
-          <span>{notice}</span>
+        <div role={notice.ok ? "status" : "alert"} className="p-3 rounded-lg border border-divider bg-well/40 text-xs text-ink flex items-center gap-2">
+          {notice.ok ? <Check className="w-4 h-4 text-success shrink-0" /> : <AlertTriangle className="w-4 h-4 text-danger shrink-0" />}
+          <span>{notice.text}</span>
         </div>
       )}
 
@@ -90,7 +90,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
                       </span>
                     ) : (
                       <span className="text-[10px] text-neutral-400 bg-well px-2 py-0.5 rounded-full border border-divider">
-                        Non installé
+                        {found === null ? "Détection…" : "Non installé"}
                       </span>
                     )}
                   </div>
@@ -115,7 +115,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
                     <button
                       type="button"
                       onClick={() => java.install(target.major)}
-                      disabled={isBusy || installingAll}
+                      disabled={isBusy || installingAll || found === null}
                       className="text-xs px-3 py-1.5 rounded-md bg-accent hover:bg-accent-600 disabled:opacity-50 text-on-accent font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
@@ -164,6 +164,7 @@ export function JavaSection({ java, javaPath, jvmArgs, showAdvanced, onJavaPath,
         <button
           type="button"
           onClick={onToggleAdvanced}
+          aria-expanded={showAdvanced}
           className="text-xs font-medium text-neutral-300 hover:text-ink flex items-center justify-between w-full py-1 cursor-pointer transition-colors rounded"
         >
           <span className="flex items-center gap-2">

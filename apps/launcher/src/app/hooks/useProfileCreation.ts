@@ -38,11 +38,16 @@ export function useProfileCreation({
 	const [detectedProfiles, setDetectedProfiles] = useState<DetectedProfile[]>(
 		[],
 	);
+	const [detectionDone, setDetectionDone] = useState(false);
 
 	useEffect(() => {
 		if (!config) return;
 		const saved = localStorage.getItem("paranoia.versionPreferee");
-		const version = saved && config.supportedMinecraftVersions.includes(saved) ? saved : config.supportedMinecraftVersions[0];
+		// Sans choix enregistré : la plus récente qui a le client Paranoia, pas la plus récente tout court.
+		const version =
+			saved && config.supportedMinecraftVersions.includes(saved)
+				? saved
+				: (config.supportedMinecraftVersions.find((v) => config.clientModVersions?.includes(v)) ?? config.supportedMinecraftVersions[0]);
 		if (version) setMinecraftVersion(version);
 		const type = config.profileTypes[0];
 		if (type) setProfileType(type.id);
@@ -56,7 +61,8 @@ export function useProfileCreation({
 			.then(setDetectedProfiles)
 			.catch((err: unknown) =>
 				console.error("Erreur de detection des profils :", err),
-			);
+			)
+			.finally(() => setDetectionDone(true));
 	}, [importSettings, detectedProfiles.length]);
 
 	const selectedType = useMemo(
@@ -93,7 +99,7 @@ export function useProfileCreation({
 				minecraftVersion,
 				profileTypeId: profileType,
 				graphicsModeId: graphicsMode,
-				ramMb: 4096,
+				ramMb: 0,
 				optionsTxtPath: optionsTxtPath(),
 			});
 			// L'instance existe deja : un echec d'import des touches ne doit pas faire croire que la creation a echoue.
@@ -138,6 +144,7 @@ export function useProfileCreation({
 		keybindSource,
 		setKeybindSource,
 		detectedProfiles,
+		detectionDone,
 		ownProfiles: profiles,
 		selectedType,
 		selectedGraphics,

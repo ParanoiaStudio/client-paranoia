@@ -119,11 +119,11 @@ export function ProfileScreen({
 				</span>
 
 				<div className="flex min-w-0 flex-col gap-1.5">
-					<h1 className="m-0 flex items-center gap-2 truncate text-[24px] font-medium tracking-[-0.01em]">
-						{profile.name}
+					<h1 className="m-0 flex items-center gap-2 text-[24px] font-medium tracking-[-0.01em]">
+						<span className="truncate" title={profile.name}>{profile.name}</span>
 					</h1>
 					<p className="m-0 text-[13px] text-neutral-400">
-						{loaderLabel(profile.profileTypeId)} · {Math.round(profile.ramMb / 1024)} Go · {profile.resolution} · {lastPlayedLabel(profile).toLowerCase()}
+						{loaderLabel(profile.profileTypeId)} · {profile.ramMb ? `${Math.round(profile.ramMb / 1024)} Go` : "RAM globale"} · {profile.resolution || "résolution globale"} · {lastPlayedLabel(profile).toLowerCase()}
 					</p>
 				</div>
 
@@ -247,7 +247,7 @@ export function ProfileScreen({
 						<ul className="m-0 flex list-none flex-col divide-y divide-divider p-0">
 							{visible.map((item) => (
 								<ContentRow
-									key={item.fileName}
+									key={item.fileName.replace(/\.disabled$/, "")}
 									item={item}
 									kind={tab}
 									profileId={profile.id}

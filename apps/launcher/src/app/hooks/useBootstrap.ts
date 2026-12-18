@@ -3,6 +3,7 @@
  * les profils et les réglages avant d'afficher l'interface.
  */
 import { useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import type { NewsItem, RemoteConfiguration } from "@paranoia/contracts";
 
 import { fetchRemoteConfiguration } from "../../shared/api/catalogClient";
@@ -34,6 +35,7 @@ export function useBootstrap({
 			setError(null);
 			setFailed(false);
 			try {
+				if (attempt > 0) await invoke("restart_backend").catch(console.warn);
 				await waitForApi();
 				const [remoteConfig, latestNews] = await Promise.all([
 					fetchRemoteConfiguration(),

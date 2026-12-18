@@ -518,6 +518,12 @@ export async function listInstalledMods(
   return mods.sort((a, b) => (a.name || a.fileName).localeCompare(b.name || b.fileName));
 }
 
+export class ModToggleConflictError extends Error {
+  constructor(fileName: string) {
+    super(`${fileName} existe déjà : supprime l'un des deux fichiers.`);
+  }
+}
+
 export async function toggleMod(
   profileId: string,
   fileName: string,
@@ -536,6 +542,8 @@ export async function toggleMod(
     ? cleanName.replace(/\.disabled$/, "")
     : `${cleanName}.disabled`;
   const target = resolveInsideRoot(dir, newName);
+  // rename écraserait sans prévenir l'autre fichier.
+  if (fs.existsSync(target)) throw new ModToggleConflictError(newName);
 
   await fs.promises.rename(source, target);
 

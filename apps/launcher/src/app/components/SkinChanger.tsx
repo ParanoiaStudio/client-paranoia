@@ -30,6 +30,7 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
   const [pending, setPending] = useState<"png" | "username" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const objectUrl = useRef<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -46,6 +47,7 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
     releaseObjectUrl();
     setPng(null);
     setPending(null);
+    setConfirmRemove(false);
     setError(null);
     onPreview(null);
     if (fileInput.current) fileInput.current.value = "";
@@ -59,7 +61,7 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
       return;
     }
     if (file.size > 24 * 1024) {
-      setError("Image trop lourde: un skin pese moins de 24 Ko.");
+      setError("Image trop lourde: un skin pèse moins de 24 Ko.");
       return;
     }
 
@@ -154,6 +156,7 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && previewUsername()}
+          aria-label="Pseudo du joueur dont copier le skin"
           placeholder="ou le pseudo d'un joueur"
           maxLength={16}
           className="min-w-0 flex-1 rounded-lg border border-divider bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
@@ -184,7 +187,7 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
         ))}
       </div>
 
-      {error && <p className="text-[11px] text-danger">{error}</p>}
+      {error && <p role="alert" className="text-[11px] text-danger">{error}</p>}
 
       <div className="flex gap-1.5">
         <button
@@ -212,10 +215,10 @@ export function SkinChanger({ onPreview, onApplied }: SkinChangerProps) {
       <button
         type="button"
         disabled={busy}
-        onClick={() => void restoreDefault()}
+        onClick={() => (confirmRemove ? void restoreDefault() : setConfirmRemove(true))}
         className="w-full text-center text-[11px] text-neutral-500 hover:text-danger disabled:opacity-50"
       >
-        Retirer mon skin personnalisé
+        {confirmRemove ? "Cliquer encore pour retirer le skin" : "Retirer mon skin personnalisé"}
       </button>
     </div>
   );

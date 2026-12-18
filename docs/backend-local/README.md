@@ -17,7 +17,7 @@ Serveur Node/Express lancé en sidecar par le launcher, sur `127.0.0.1:47820`. I
 | `/v1/server-status`, `/v1/updates`, `/v1/telemetry`, `/v1/reports` | | État serveur, dernière version, crash reports, rapports de bug |
 
 ## Variables d'environnement (`src/config/env.ts`)
-`PORT` (47820), `CORS_ALLOWED_ORIGINS`, `MICROSOFT_CLIENT_ID/SECRET/REDIRECT_URI`, `SITE_API_URL` (défaut `https://paranoiastudio.fr/api`), `BAN_API_URL` (défaut `<SITE_API_URL>/launcher/verify`), `NEWS_API_URL`, `SHOP_API_URL`, `BUG_REPORT_API_URL`, `BUG_REPORT_WEBHOOK_URL`, `CRASH_REPORT_WEBHOOK_URL`, `LAUNCHER_API_SECRET`.
+`PORT` (47820), `CORS_ALLOWED_ORIGINS`, `MICROSOFT_CLIENT_ID/SECRET/REDIRECT_URI`, `SITE_API_URL` (défaut `https://paranoiastudio.fr/api`), `BAN_API_URL` (défaut `<SITE_API_URL>/launcher/verify`), `NEWS_API_URL`, `SHOP_API_URL`, `BUG_REPORT_WEBHOOK_URL`, `CRASH_REPORT_WEBHOOK_URL`, `LAUNCHER_API_SECRET`.
 
 ## Données
 Dossier Paranoia par OS (`modules/launcher/paths.ts`) : une sous-arborescence par instance (mods, shaders, saves…).

@@ -121,9 +121,10 @@ export async function inspectSources(paths: string[]): Promise<SourceInfo[]> {
   });
 }
 
-export async function importPaths(paths: string[]): Promise<void> {
-  await apiRequest<unknown>("/v1/profiles/import-paths", {
+export async function importPaths(paths: string[]): Promise<string[]> {
+  const { warnings } = await apiRequest<{ warnings?: string[] }>("/v1/profiles/import-paths", {
     method: "POST",
     body: JSON.stringify({ paths }),
   });
+  return warnings ?? [];
 }

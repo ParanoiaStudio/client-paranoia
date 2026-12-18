@@ -28,10 +28,22 @@ export async function sessionUtilisable(
     return compte;
   }
 
+  let enCours = renouvellements.get(compte.id);
+  if (!enCours) {
+    enCours = renouveler(compte).finally(() => renouvellements.delete(compte.id));
+    renouvellements.set(compte.id, enCours);
+  }
+  return enCours;
+}
+
+// Microsoft remplace le jeton à chaque usage : deux demandes en parallèle avec
+// l'ancien feraient refuser la seconde, et le compte serait supprimé à tort.
+const renouvellements = new Map<string, Promise<StoredAccount>>();
+
+async function renouveler(compte: StoredAccount): Promise<StoredAccount> {
   try {
     return saveAccount(await refreshMicrosoftAccount(compte.refreshToken));
   } catch (err) {
-    
     if (err instanceof EchecRenouvellement && err.definitif) {
       deleteAccount(compte.id);
     }

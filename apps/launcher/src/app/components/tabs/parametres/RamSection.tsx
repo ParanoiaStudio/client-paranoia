@@ -57,6 +57,7 @@ export function RamSection({ ramMin, ramMax, onMin, onMax, onPreset }: Props) {
               key={preset.label}
               type="button"
               onClick={() => onPreset(preset.min, preset.max)}
+              aria-pressed={ramMin === preset.min && ramMax === preset.max}
               className={`p-2.5 text-left ${choice(ramMin === preset.min && ramMax === preset.max)}`}
             >
               <div className="flex items-center justify-between">

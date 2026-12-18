@@ -3,6 +3,8 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
+import i18n from "../../i18n";
+import { waitForApi } from "../../shared/api/http";
 import {
 	fetchSettings,
 	type LauncherSettings,
@@ -13,7 +15,10 @@ export function useSettings() {
 
 	const reload = useCallback(async () => {
 		try {
-			setSettings(await fetchSettings());
+			await waitForApi();
+			const loaded = await fetchSettings();
+			setSettings(loaded);
+			void i18n.changeLanguage(loaded.language);
 		} catch {
 		}
 	}, []);

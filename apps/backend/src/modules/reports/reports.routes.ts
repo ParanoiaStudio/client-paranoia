@@ -142,46 +142,11 @@ reportsRouter.post("/bug", async (req, res, next) => {
       fileName = fileInfo.fileName;
     }
 
-    const sitePayload = {
-      title: data.title,
-      description: data.description,
-      category: data.category,
-      accountName: data.accountName,
-      systemInfo: {
-        ...data.systemInfo,
-        cpu: cpuInfo,
-        ramSystem: `${totalRamGb} Go (Libre : ${freeRamGb} Go)`,
-        ramAllocated: `${Math.round(allocatedRamMb / 1024)} Go (${allocatedRamMb} Mo)`,
-        osInfo,
-        jvmArgs: settings.jvmArgs,
-        javaPath: settings.javaPath,
-      },
-      logs: literalLogs,
-      logFileName: fileName,
-    };
-
-    if (env.BUG_REPORT_API_URL) {
-      try {
-        const siteResponse = await fetch(env.BUG_REPORT_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(sitePayload),
-        });
-
-        if (siteResponse.ok) {
-          return res.json({ success: true });
-        }
-        logger.warn({ status: siteResponse.status }, "Échec envoi rapport vers le site web");
-      } catch (err) {
-        logger.warn({ err }, "Impossible de joindre l'API du site web");
-      }
-    }
-
     const webhookUrl = env.BUG_REPORT_WEBHOOK_URL;
     if (!webhookUrl) {
-      return res.json({
-        success: true,
-        warning: "Signalement enregistré localement (aucun récepteur distant actif).",
+      return res.status(503).json({
+        success: false,
+        message: "Signalement non envoyé : aucun salon Discord n'est configuré.",
       });
     }
 

@@ -153,6 +153,11 @@ if (!jvmDisponible()) {
   );
 }
 
+// Un autre GC demandé par le joueur retire nos réglages G1 ; redemander G1 les garde.
+if (tuningFlags(21, ["-XX:+UseZGC"]).length !== 0 || tuningFlags(21, ["-XX:+UseG1GC", "-Xss2m"]).length === 0) {
+  throw new Error("GC du joueur mal pris en compte");
+}
+
 console.log(
   echecs === 0
     ? "\nTout est vert."

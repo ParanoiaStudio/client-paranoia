@@ -1,7 +1,7 @@
 /** Types, constantes et petits composants partagés de l'écran Cosmétiques. */
 import { CheckIcon as Check } from "@phosphor-icons/react";
 
-export type CosmeticType = "cape" | "wings" | "halo" | "hat" | "particle" | "emote";
+export type CosmeticType = "cape" | "wings" | "halo" | "hat" | "particle" | "emote" | "back" | "pet" | "shield";
 
 export interface CosmeticItem {
   id: string;
@@ -26,24 +26,31 @@ export interface CosmeticsProfile {
 export const RARITY: Record<CosmeticItem["rarity"], { label: string; color: string; glow: string }> = {
   common: { label: "Commun", color: "#8d84a8", glow: "rgba(139,139,150,.35)" },
   rare: { label: "Rare", color: "#4a9eff", glow: "rgba(74,158,255,.35)" },
-  epic: { label: "Epique", color: "#8b5cf6", glow: "rgba(147,9,239,.45)" },
-  legendary: { label: "Legendaire", color: "#ffb020", glow: "rgba(255,176,32,.45)" },
+  epic: { label: "Épique", color: "#8b5cf6", glow: "rgba(147,9,239,.45)" },
+  legendary: { label: "Légendaire", color: "#ffb020", glow: "rgba(255,176,32,.45)" },
 };
 
 export const CATEGORIES: { id: CosmeticType | "tout"; label: string }[] = [
   { id: "tout", label: "Tout" },
   { id: "cape", label: "Capes" },
   { id: "wings", label: "Ailes" },
-  { id: "halo", label: "Aureoles" },
+  { id: "halo", label: "Tête" },
   { id: "hat", label: "Chapeaux" },
-  { id: "particle", label: "Particules" },
-  { id: "emote", label: "Emotes" },
+  { id: "particle", label: "Auras" },
+  { id: "back", label: "Dos" },
+  { id: "pet", label: "Familiers" },
+  { id: "shield", label: "Boucliers" },
+  { id: "emote", label: "Émotes" },
 ];
 
 export const SLOTS: { type: CosmeticType; label: string }[] = [
   { type: "cape", label: "Cape" },
   { type: "wings", label: "Ailes" },
-  { type: "halo", label: "Aureole" },
+  { type: "halo", label: "Tête" },
+  { type: "particle", label: "Aura" },
+  { type: "back", label: "Dos" },
+  { type: "pet", label: "Familier" },
+  { type: "shield", label: "Bouclier" },
   { type: "hat", label: "Chapeau" },
 ];
 
@@ -69,7 +76,7 @@ export function Price({ value, owned }: { value: number; owned: boolean }) {
   if (owned) {
     return (
       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success">
-        <Check className="h-3 w-3" /> Possede
+        <Check className="h-3 w-3" /> Possédé
       </span>
     );
   }

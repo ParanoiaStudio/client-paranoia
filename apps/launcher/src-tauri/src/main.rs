@@ -3,17 +3,15 @@
 //! Point d'entrée Tauri du launcher.
 //!
 //! Démarre le backend Node (sidecar), ouvre la fenêtre de connexion Microsoft,
-//! expose les commandes utilisées par l'interface (téléchargement vérifié,
-//! ouverture de dossiers, auto-destruction en cas de bannissement) et délègue
-//! le lancement du jeu à `launch` et la détection des instances à `detect_profiles`.
+//! expose les commandes utilisées par l'interface (ouverture de dossiers,
+//! auto-destruction en cas de bannissement) et délègue le lancement du jeu à `launch`
+//! et la détection des instances à `detect_profiles`.
 
 mod detect_profiles;
 mod launch;
 
-use sha2::{Digest, Sha256};
 use std::env;
 use std::fs;
-use std::io::Write;
 use std::path::Path;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -23,44 +21,6 @@ use tauri_plugin_shell::ShellExt;
 const BACKEND_PORT: &str = "47820";
 
 struct BackendProcess(Mutex<Option<CommandChild>>);
-
-#[tauri::command]
-async fn download_and_verify(
-    url: String,
-    destination: String,
-    expected_sha256: String,
-) -> Result<(), String> {
-    let mut response = reqwest::get(&url)
-        .await
-        .map_err(|e| format!("download error: {e}"))?;
-
-    if let Some(parent) = std::path::Path::new(&destination).parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("create dir error: {e}"))?;
-    }
-
-    let mut file = fs::File::create(&destination).map_err(|e| format!("file create error: {e}"))?;
-    let mut hasher = Sha256::new();
-
-    while let Some(chunk) = response
-        .chunk()
-        .await
-        .map_err(|e| format!("chunk error: {e}"))?
-    {
-        hasher.update(&chunk);
-        file.write_all(&chunk)
-            .map_err(|e| format!("file write error: {e}"))?;
-    }
-
-    let actual = hex::encode(hasher.finalize());
-
-    if actual != expected_sha256.to_lowercase() {
-        drop(file);
-        let _ = fs::remove_file(&destination);
-        return Err("sha256 mismatch".into());
-    }
-
-    Ok(())
-}
 
 static OUVERTURES_CONNEXION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
@@ -91,6 +51,8 @@ async fn open_microsoft_login(app: tauri::AppHandle, url: String) -> Result<Stri
     )
     .title("Connexion Microsoft")
     .inner_size(500.0, 600.0)
+    // Profil vierge: des cookies login.live.com trop lourds donnent "Bad Request" chez Microsoft.
+    .incognito(true)
     .on_navigation(move |nav_url| {
         let url_str = nav_url.as_str();
         if url_str.starts_with("https://login.live.com/oauth20_desktop.srf") {
@@ -181,6 +143,23 @@ fn open_instance_folder(profile_id: String) -> Result<(), String> {
     Ok(())
 }
 
+/// L'AppImage à supprimer, seulement si c'est la nôtre : `APPIMAGE` s'hérite du
+/// programme parent (éditeur ou terminal livré lui aussi en AppImage).
+#[cfg(any(target_os = "linux", test))]
+fn own_appimage(
+    exe: &std::path::Path,
+    appimage: Option<std::ffi::OsString>,
+    appdir: Option<std::ffi::OsString>,
+) -> Option<std::path::PathBuf> {
+    let appdir = std::path::PathBuf::from(appdir.filter(|d| !d.is_empty())?);
+    exe.starts_with(appdir).then_some(appimage?.into())
+}
+
+#[tauri::command]
+fn local_token() -> &'static str {
+    launch::net::local_token()
+}
+
 #[tauri::command]
 fn self_destruct(app: tauri::AppHandle) -> Result<(), String> {
     if let Some(child) = app.state::<BackendProcess>().0.lock().unwrap().take() {
@@ -201,7 +180,7 @@ fn self_destruct(app: tauri::AppHandle) -> Result<(), String> {
     }
     #[cfg(target_os = "linux")]
     {
-        if let Some(appimage) = env::var_os("APPIMAGE") {
+        if let Some(appimage) = own_appimage(&exe, env::var_os("APPIMAGE"), env::var_os("APPDIR")) {
             fs::remove_file(appimage).map_err(|e| e.to_string())?;
         }
     }
@@ -217,9 +196,11 @@ fn spawn_backend(app: &tauri::AppHandle) -> Result<CommandChild, String> {
         .map_err(|e| format!("sidecar introuvable: {e}"))?
         .env("PORT", BACKEND_PORT)
         .env("TAURI_SIDECAR", "true")
+        .env("PARANOIA_LOCAL_TOKEN", launch::net::local_token())
         .spawn()
         .map_err(|e| format!("demarrage du backend impossible: {e}"))?;
 
+    let app = app.clone();
     tauri::async_runtime::spawn(async move {
         while let Some(event) = rx.recv().await {
             match event {
@@ -228,6 +209,7 @@ fn spawn_backend(app: &tauri::AppHandle) -> Result<CommandChild, String> {
                 }
                 CommandEvent::Terminated(payload) => {
                     eprintln!("[backend] arrete (code {:?})", payload.code);
+                    app.state::<BackendProcess>().0.lock().unwrap().take();
                 }
                 _ => {}
             }
@@ -237,40 +219,25 @@ fn spawn_backend(app: &tauri::AppHandle) -> Result<CommandChild, String> {
     Ok(child)
 }
 
-/// Copie les jars ParanoiaMod embarqués dans runtime/, pour les versions de Minecraft qui n'y ont
-/// encore aucun jar : premier lancement possible hors ligne. Un jar plus récent déjà téléchargé est gardé.
-fn seed_bundled_mods(app: &tauri::AppHandle) {
-    let (Ok(res), Some(data)) = (app.path().resource_dir(), paranoia_data_dir()) else { return };
-    let Ok(entries) = fs::read_dir(res.join("paranoia-mod")) else { return };
-    let dst = data.join("runtime");
-    let _ = fs::create_dir_all(&dst);
-    let present: Vec<String> = fs::read_dir(&dst)
-        .map(|r| r.flatten().map(|e| e.file_name().to_string_lossy().to_lowercase()).collect())
-        .unwrap_or_default();
-    for e in entries.flatten() {
-        let name = e.file_name().to_string_lossy().to_string();
-        let lower = name.to_lowercase();
-        let Some(mc) = lower
-            .strip_prefix("paranoiamod-")
-            .and_then(|r| r.strip_suffix(".jar"))
-            .and_then(|r| r.split_once('+'))
-            .map(|(_, mc)| mc.to_string())
-        else {
-            continue;
-        };
-        let suffix = format!("+{mc}.jar");
-        if present.iter().any(|n| n.starts_with("paranoiamod-") && n.ends_with(&suffix)) {
-            continue;
-        }
-        let part = dst.join(format!("{name}.part"));
-        if fs::copy(e.path(), &part).is_ok() {
-            let _ = fs::rename(&part, dst.join(&name));
-        }
+#[tauri::command]
+fn restart_backend(app: tauri::AppHandle) -> Result<(), String> {
+    let state = app.state::<BackendProcess>();
+    let mut slot = state.0.lock().unwrap();
+    if slot.is_none() {
+        *slot = Some(spawn_backend(&app)?);
     }
+    Ok(())
 }
 
 fn main() {
     tauri::Builder::default()
+        // en premier : un second lancement s'arrête ici, avant de toucher au service ou aux mods
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -278,8 +245,9 @@ fn main() {
         .manage(BackendProcess(Mutex::new(None)))
         .manage(std::sync::Arc::new(launch::LaunchState::default()))
         .setup(|app| {
-            let seed = app.handle().clone();
-            std::thread::spawn(move || seed_bundled_mods(&seed));
+            if let Some(data) = paranoia_data_dir() {
+                launch::mods::purge_client_mods(&data);
+            }
             let handle = app.handle();
             match spawn_backend(handle) {
                 Ok(child) => {
@@ -313,17 +281,37 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            local_token,
             launch::launch_game,
             launch::launch_status,
             launch::cancel_launch,
             launch::stop_all_games,
-            download_and_verify,
+            launch::game_running,
             detect_profiles::get_detected_profiles,
             open_microsoft_login,
             open_instance_folder,
             open_external_url,
+            restart_backend,
             self_destruct
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod appimage_tests {
+    use super::own_appimage;
+    use std::path::Path;
+
+    #[test]
+    fn only_deletes_its_own_appimage() {
+        let image = Some("/home/a/Paranoia.AppImage".into());
+        let exe = Path::new("/tmp/.mount_Par/usr/bin/paranoia-launcher");
+        assert!(own_appimage(exe, image.clone(), Some("/tmp/.mount_Par".into())).is_some());
+        // installé en .deb, lancé depuis un éditeur en AppImage
+        let installed = Path::new("/usr/bin/paranoia-launcher");
+        assert!(own_appimage(installed, image.clone(), Some("/tmp/.mount_Edit".into())).is_none());
+        assert!(own_appimage(installed, image.clone(), Some("".into())).is_none());
+        assert!(own_appimage(installed, image, None).is_none());
+    }
 }

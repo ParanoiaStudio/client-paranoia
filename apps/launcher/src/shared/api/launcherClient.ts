@@ -24,9 +24,11 @@ export async function launchMinecraftGame(
 	minecraftVersion: string,
 	ramMb: number,
 	account: MicrosoftAccount,
+	signal?: AbortSignal,
 ): Promise<void> {
 	const plan = await apiRequest<unknown>("/v1/launcher/plan", {
 		method: "POST",
+		signal: signal ?? null,
 		body: JSON.stringify({
 			profileId,
 			minecraftVersion,
@@ -39,6 +41,7 @@ export async function launchMinecraftGame(
 			},
 		}),
 	});
+	signal?.throwIfAborted();
 	await invoke("launch_game", { plan });
 }
 
@@ -54,10 +57,6 @@ export async function cancelLaunch(profileId: string): Promise<void> {
 
 export async function getBanStatus(): Promise<{ permanent: boolean; reason: string | null }> {
 	return apiRequest("/v1/launcher/ban");
-}
-
-export async function stopAllGames(): Promise<void> {
-	await invoke("stop_all_games");
 }
 
 export async function getGameLogs(): Promise<{ logs: string[] }> {

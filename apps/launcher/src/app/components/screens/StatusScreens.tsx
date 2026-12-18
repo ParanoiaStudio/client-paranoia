@@ -1,6 +1,7 @@
 /**
  * Écrans d'état plein cadre : erreur d'amorçage, chargement et connexion.
  */
+import { ConnexionParCode } from "../ConnexionParCode";
 import { useEffect, useRef } from "react";
 import { WarningIcon as AlertTriangle, SignInIcon as LogIn, HammerIcon as Pickaxe } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
@@ -13,8 +14,8 @@ function Frame({ children }: { children: React.ReactNode }) {
 	return (
 		<div className="flex h-screen w-full flex-col overflow-hidden bg-ground">
 			<TitleBar />
-			<div className="flex min-h-0 flex-1 items-center justify-center p-8">
-				{children}
+			<div className="flex min-h-0 flex-1 overflow-auto p-8">
+				<div className="m-auto flex w-full justify-center">{children}</div>
 			</div>
 		</div>
 	);
@@ -57,7 +58,7 @@ export function LoadingScreen() {
 
 	return (
 		<Frame>
-			<div className="flex flex-col items-center gap-4">
+			<div role="status" className="flex flex-col items-center gap-4">
 				<Pickaxe
 					className="size-16 animate-bounce text-accent-600"
 					strokeWidth={2.5}
@@ -71,23 +72,27 @@ export function LoadingScreen() {
 }
 
 type LoginScreenProps = {
+	error: string | null;
 	account: MicrosoftAccount | null;
 	accounts: MicrosoftAccount[];
 	connectingMicrosoft: boolean;
 	connexionAutomatiqueAutorisee: boolean;
 	devModeAvailable: boolean;
 	onConnectMicrosoft: () => void;
+	onConnected: (account: MicrosoftAccount) => void;
 	onLocalDevContinue: () => void;
 	onSwitchAccount: (account: MicrosoftAccount) => void;
 	onLogout: () => void;
 };
 
 export function LoginScreen({
+	error,
 	accounts,
 	connectingMicrosoft,
 	connexionAutomatiqueAutorisee,
 	devModeAvailable,
 	onConnectMicrosoft,
+	onConnected,
 	onLocalDevContinue,
 	onSwitchAccount,
 }: LoginScreenProps) {
@@ -127,6 +132,14 @@ export function LoginScreen({
 					<LogIn className="size-4" />
 					{connectingMicrosoft ? "Connexion…" : "Se connecter avec Microsoft"}
 				</button>
+
+				{error && (
+					<p role="alert" className="m-0 text-sm text-danger">
+						{error}
+					</p>
+				)}
+
+				<ConnexionParCode onConnected={onConnected} />
 
 				{accounts.length > 0 && (
 					<div className="flex w-full flex-col gap-2">

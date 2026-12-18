@@ -14,7 +14,7 @@ import { playerState } from "./state.store.js";
 
 const itemSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(["cape", "wings", "halo", "hat", "particle", "emote"]),
+  type: z.enum(["cape", "wings", "halo", "hat", "particle", "emote", "back", "pet", "shield"]),
   name: z.string().min(1),
   previewUrl: z.string().url(),
   textureUrl: z.string().url().optional(),
@@ -159,6 +159,12 @@ export function ownedBy(uuid: string): string[] {
   const union = new Set(grantedFor(uuid).owned);
   for (const id of playerState(uuid).owned) {
     union.add(id);
+  }
+  // « mod_ » : les cosmétiques livrés avec ParanoiaMod, à tout le monde sans achat
+  for (const item of catalog.items) {
+    if (item.id.startsWith("mod_")) {
+      union.add(item.id);
+    }
   }
   return [...union];
 }

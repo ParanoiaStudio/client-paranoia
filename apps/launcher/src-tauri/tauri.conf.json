@@ -48,9 +48,6 @@
         "installerHooks": "installer/hooks.nsh"
       }
     },
-    "resources": {
-      "resources/paranoia-mod/": "paranoia-mod/"
-    },
     "externalBin": [
       "binaries/paranoia-server"
     ],

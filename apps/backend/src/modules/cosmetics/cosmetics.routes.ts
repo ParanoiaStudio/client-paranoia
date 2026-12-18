@@ -5,7 +5,8 @@
 import { Router } from "express";
 import { z } from "zod";
 
-import { listAccounts, type StoredAccount } from "../auth/accounts.store.js";
+import { activeAccountId, listAccounts, type StoredAccount } from "../auth/accounts.store.js";
+import { sessionUtilisable } from "../auth/auth.session.js";
 import {
   fetchCatalog,
   fetchProfile,
@@ -16,22 +17,25 @@ import {
 
 export const cosmeticsRouter = Router();
 
-function resolveAccount(accountId: unknown): StoredAccount | null {
+async function resolveAccount(accountId: unknown): Promise<StoredAccount | null> {
   const accounts = listAccounts();
-  if (typeof accountId === "string" && accountId.length > 0) {
-    return accounts.find((account) => account.id === accountId) ?? null;
-  }
-  return accounts[0] ?? null;
+  const chosen =
+    typeof accountId === "string" && accountId.length > 0
+      ? accounts.find((account) => account.id === accountId)
+      : (accounts.find((account) => account.id === activeAccountId()) ?? accounts[0]);
+  if (!chosen) return null;
+  // jeton expiré : renouvelé avant d'appeler l'API ; en cas d'échec, l'API répondra elle-même
+  return sessionUtilisable(chosen.id).catch(() => chosen);
 }
 
 function fail(res: Parameters<Parameters<Router["get"]>[1]>[1], err: unknown): void {
   if (err instanceof ParanoiaApiError) {
-    res.status(err.status === 401 ? 502 : err.status).json({ error: err.message });
+    res.status(err.status === 401 ? 502 : err.status).json({ message: err.message });
     return;
   }
 
   res.status(502).json({
-    error: "Service Paranoia injoignable. Reessaie dans un instant.",
+    message: "Service Paranoia injoignable. Reessaie dans un instant.",
   });
 }
 
@@ -44,9 +48,9 @@ cosmeticsRouter.get("/catalog", async (_req, res) => {
 });
 
 cosmeticsRouter.get("/me", async (req, res) => {
-  const account = resolveAccount(req.query.accountId);
+  const account = await resolveAccount(req.query.accountId);
   if (!account) {
-    res.status(409).json({ error: "Aucun compte Minecraft connecte" });
+    res.status(409).json({ message: "Aucun compte Minecraft connecte" });
     return;
   }
 
@@ -62,13 +66,13 @@ const purchaseSchema = z.object({ id: z.string().min(1), accountId: z.string().o
 cosmeticsRouter.post("/purchase", async (req, res) => {
   const parsed = purchaseSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Requete invalide" });
+    res.status(400).json({ message: "Requete invalide" });
     return;
   }
 
-  const account = resolveAccount(parsed.data.accountId);
+  const account = await resolveAccount(parsed.data.accountId);
   if (!account) {
-    res.status(409).json({ error: "Aucun compte Minecraft connecte" });
+    res.status(409).json({ message: "Aucun compte Minecraft connecte" });
     return;
   }
 
@@ -87,13 +91,13 @@ const equipSchema = z.object({
 cosmeticsRouter.put("/equipped", async (req, res) => {
   const parsed = equipSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Requete invalide" });
+    res.status(400).json({ message: "Requete invalide" });
     return;
   }
 
-  const account = resolveAccount(parsed.data.accountId);
+  const account = await resolveAccount(parsed.data.accountId);
   if (!account) {
-    res.status(409).json({ error: "Aucun compte Minecraft connecte" });
+    res.status(409).json({ message: "Aucun compte Minecraft connecte" });
     return;
   }
 

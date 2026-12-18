@@ -1,7 +1,7 @@
 /**
  * Écran d'import : détecte les instances d'autres launchers et importe le profil choisi.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { WarningIcon as AlertTriangle, ArrowLeftIcon as ArrowLeft, CheckIcon as Check, FileArrowUpIcon as FileUp, CircleNotchIcon as Loader2, ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react";
@@ -51,6 +51,7 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 	const [failure, setFailure] = useState<string | null>(null);
 	const [packUrl, setPackUrl] = useState("");
 	const [result, setResult] = useState<Result | null>(null);
+	const panel = useRef<HTMLElement>(null);
 
 	const detect = useCallback(async () => {
 		setStatus("loading");
@@ -90,6 +91,8 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 		setName(displayName(source));
 		setFailure(null);
 		setResult(null);
+		// En fenêtre étroite le panneau passe sous la liste : on l'amène à l'écran.
+		requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "nearest" }));
 	}
 
 	async function importInstance() {
@@ -102,8 +105,8 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 				minecraftVersion: selected.info?.minecraftVersion ?? "1.21.1",
 				profileTypeId: selected.info?.profileTypeId ?? "vanilla",
 				graphicsModeId: "fancy",
-				ramMb: 4096,
-				resolution: "1920x1080",
+				ramMb: 0,
+				resolution: "",
 				optionsTxtPath: selected.options_path,
 			});
 			await onRefresh();
@@ -131,9 +134,9 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 				await onRefresh();
 				setResult({ profile, warnings: profile.warnings ?? [] });
 			} else {
-				await importPaths([file]);
+				const warnings = await importPaths([file]);
 				await onRefresh();
-				setResult({ profile: null, warnings: [] });
+				setResult({ profile: null, warnings });
 			}
 		} catch (err) {
 			setFailure(err instanceof Error ? err.message : "Import impossible");
@@ -148,6 +151,7 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 		setResult(null);
 		try {
 			const profile = await importUrl(packUrl.trim());
+			setPackUrl("");
 			await onRefresh();
 			setResult({ profile, warnings: profile.warnings ?? [] });
 		} catch (err) {
@@ -228,7 +232,7 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 				</section>
 
 				<aside aria-label="Import" className="flex flex-col gap-8 lg:sticky lg:top-0 lg:self-start">
-					<section className="flex flex-col gap-4" aria-live="polite">
+					<section ref={panel} className="flex flex-col gap-4" aria-live="polite">
 						<h2 className="m-0 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-400">
 							Instance à reprendre
 						</h2>
@@ -242,6 +246,13 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 									<Fact label="Loader" value={selected.info ? loaderLabel(selected.info.profileTypeId ?? (selected.info.unsupportedLoader ?? "vanilla")) : "inconnu"} />
 									<Fact label="Mods" value={selected.info ? String(selected.info.modCount) : "--"} />
 								</dl>
+
+								{!selected.info?.minecraftVersion && (
+									<p className="m-0 flex items-start gap-2 text-[13px] leading-snug text-danger">
+										<AlertTriangle className="mt-0.5 size-4 shrink-0" />
+										Version non détectée : l'instance sera créée en Minecraft 1.21.1. Vérifie-la après l'import.
+									</p>
+								)}
 
 								{selected.info?.unsupportedLoader && (
 									<p className="m-0 flex items-start gap-2 text-[13px] leading-snug text-danger">
@@ -305,6 +316,7 @@ export function ImportScreen({ onBack, onRefresh, onOpenProfile }: ImportScreenP
 								placeholder="https://cdn.modrinth.com/….mrpack"
 								value={packUrl}
 								onChange={(e) => setPackUrl(e.target.value)}
+								onKeyDown={(e) => e.key === "Enter" && busy === null && packUrl.trim() && void importFromUrl()}
 								className="min-w-0 flex-1 rounded-md border border-divider bg-well px-3 py-2 text-[13px] outline-none focus:border-accent"
 							/>
 							<button
